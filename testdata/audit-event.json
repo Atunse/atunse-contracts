@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "eventId": {
+    "value": "a61f5c13-e9df-4e8d-a5e7-8808862fb922"
+  },
+  "orgId": {
+    "value": "ef913cb1-23a5-43d6-a93d-23775122a891"
+  },
+  "occurredAt": "2026-12-09T08:00:00Z",
+  "actorType": "AUDIT_ACTOR_TYPE_SYSTEM",
+  "actorId": "control-plane",
+  "action": "case.state_changed",
+  "resourceType": "case",
+  "resourceId": "c809ec05-5b58-462b-94f1-38d13e59ee31",
+  "outcome": "success",
+  "trace": {
+    "traceId": "trace-01",
+    "spanId": "span-01"
+  },
+  "details": {
+    "state": "IN_PROGRESS"
+  }
+}

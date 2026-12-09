@@ -1,0 +1,138 @@
+syntax = "proto3";
+
+package atunse.events.v1;
+
+import "atunse/cases/v1/types.proto";
+import "atunse/core/v1/types.proto";
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/jamesadewara/atunse-contracts/gen/go/atunse/events/v1;eventsv1";
+
+enum ToolCallStatus {
+  TOOL_CALL_STATUS_UNSPECIFIED = 0;
+  TOOL_CALL_STATUS_SUCCEEDED = 1;
+  TOOL_CALL_STATUS_FAILED = 2;
+}
+
+enum AuditActorType {
+  AUDIT_ACTOR_TYPE_UNSPECIFIED = 0;
+  AUDIT_ACTOR_TYPE_USER = 1;
+  AUDIT_ACTOR_TYPE_SERVICE = 2;
+  AUDIT_ACTOR_TYPE_SYSTEM = 3;
+}
+
+message CaseStateChanged {
+  atunse.cases.v1.CaseState previous_state = 1;
+  atunse.cases.v1.CaseState current_state = 2;
+  string reason = 3 [(atunse.core.v1.sensitive) = true];
+}
+
+message ToolCallStarted {
+  atunse.core.v1.ToolCallId tool_call_id = 1;
+  string tool_name = 2;
+  string input_summary = 3 [(atunse.core.v1.sensitive) = true];
+  google.protobuf.Timestamp started_at = 4;
+}
+
+message ToolCallFinished {
+  atunse.core.v1.ToolCallId tool_call_id = 1;
+  ToolCallStatus status = 2;
+  string output_summary = 3 [(atunse.core.v1.sensitive) = true];
+  atunse.core.v1.Error error = 4;
+  google.protobuf.Timestamp finished_at = 5;
+}
+
+message EvidenceAdded {
+  atunse.cases.v1.EvidenceRef evidence = 1;
+}
+
+message DiagnosisPublished {
+  atunse.cases.v1.DiagnosisReport report = 1;
+}
+
+message FixProposalPublished {
+  atunse.cases.v1.FixProposal proposal = 1;
+}
+
+message ApprovalRecorded {
+  atunse.cases.v1.ApprovalBinding approval = 1;
+}
+
+message CostUpdated {
+  atunse.cases.v1.CostUpdate update = 1;
+}
+
+message GrantChanged {
+  atunse.cases.v1.Grant grant = 1;
+}
+
+message SnapshotTaken {
+  atunse.core.v1.SnapshotId snapshot_id = 1;
+  atunse.core.v1.PlanId plan_id = 2;
+  google.protobuf.Timestamp taken_at = 3;
+}
+
+message PlanApplied {
+  atunse.core.v1.PlanId plan_id = 1;
+  string plan_hash = 2;
+  google.protobuf.Timestamp applied_at = 3;
+}
+
+message VerificationCompleted {
+  atunse.core.v1.PlanId plan_id = 1;
+  bool passed = 2;
+  string summary = 3 [(atunse.core.v1.sensitive) = true];
+  google.protobuf.Timestamp verified_at = 4;
+}
+
+message PlanRestored {
+  atunse.core.v1.PlanId plan_id = 1;
+  atunse.core.v1.SnapshotId snapshot_id = 2;
+  bool verified = 3;
+  google.protobuf.Timestamp restored_at = 4;
+}
+
+message CaseClosed {
+  string outcome = 1 [(atunse.core.v1.sensitive) = true];
+  google.protobuf.Timestamp closed_at = 2;
+}
+
+message CaseEvent {
+  uint32 schema_version = 1;
+  atunse.core.v1.EventId event_id = 2;
+  atunse.core.v1.OrgId org_id = 3;
+  atunse.core.v1.CaseId case_id = 4;
+  google.protobuf.Timestamp occurred_at = 5;
+  atunse.core.v1.TraceContext trace = 6;
+  oneof payload {
+    CaseStateChanged state_changed = 10;
+    ToolCallStarted tool_call_started = 11;
+    ToolCallFinished tool_call_finished = 12;
+    EvidenceAdded evidence_added = 13;
+    DiagnosisPublished diagnosis_published = 14;
+    FixProposalPublished fix_proposal_published = 15;
+    ApprovalRecorded approval_recorded = 16;
+    CostUpdated cost_updated = 17;
+    GrantChanged grant_changed = 18;
+    SnapshotTaken snapshot_taken = 19;
+    PlanApplied plan_applied = 20;
+    VerificationCompleted verification_completed = 21;
+    PlanRestored plan_restored = 22;
+    CaseClosed case_closed = 23;
+  }
+}
+
+message AuditEvent {
+  uint32 schema_version = 1;
+  atunse.core.v1.EventId event_id = 2;
+  atunse.core.v1.OrgId org_id = 3;
+  google.protobuf.Timestamp occurred_at = 4;
+  AuditActorType actor_type = 5;
+  string actor_id = 6 [(atunse.core.v1.sensitive) = true];
+  string action = 7;
+  string resource_type = 8;
+  string resource_id = 9 [(atunse.core.v1.sensitive) = true];
+  string outcome = 10 [(atunse.core.v1.sensitive) = true];
+  atunse.core.v1.TraceContext trace = 11;
+  map<string, string> details = 12 [(atunse.core.v1.sensitive) = true];
+}

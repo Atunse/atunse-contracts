@@ -1,0 +1,145 @@
+syntax = "proto3";
+
+package atunse.cases.v1;
+
+import "atunse/core/v1/types.proto";
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/jamesadewara/atunse-contracts/gen/go/atunse/cases/v1;casesv1";
+
+enum DiagnosisConfidence {
+  DIAGNOSIS_CONFIDENCE_UNSPECIFIED = 0;
+  DIAGNOSIS_CONFIDENCE_LOW = 1;
+  DIAGNOSIS_CONFIDENCE_MEDIUM = 2;
+  DIAGNOSIS_CONFIDENCE_HIGH = 3;
+}
+
+enum Fixability {
+  FIXABILITY_UNSPECIFIED = 0;
+  FIXABILITY_AUTOMATABLE = 1;
+  FIXABILITY_GUIDED = 2;
+  FIXABILITY_NOT_RECOMMENDED = 3;
+  FIXABILITY_UNKNOWN = 4;
+}
+
+enum RiskLevel {
+  RISK_LEVEL_UNSPECIFIED = 0;
+  RISK_LEVEL_LOW = 1;
+  RISK_LEVEL_MEDIUM = 2;
+  RISK_LEVEL_HIGH = 3;
+}
+
+enum CaseState {
+  CASE_STATE_UNSPECIFIED = 0;
+  CASE_STATE_CREATED = 1;
+  CASE_STATE_IN_PROGRESS = 2;
+  CASE_STATE_AWAITING_APPROVAL = 3;
+  CASE_STATE_APPLYING = 4;
+  CASE_STATE_VERIFYING = 5;
+  CASE_STATE_RESTORING = 6;
+  CASE_STATE_COMPLETED = 7;
+  CASE_STATE_FAILED = 8;
+  CASE_STATE_CANCELLED = 9;
+}
+
+enum ApprovalDecision {
+  APPROVAL_DECISION_UNSPECIFIED = 0;
+  APPROVAL_DECISION_APPROVED = 1;
+  APPROVAL_DECISION_REJECTED = 2;
+}
+
+enum GrantState {
+  GRANT_STATE_UNSPECIFIED = 0;
+  GRANT_STATE_ACTIVE = 1;
+  GRANT_STATE_EXPIRED = 2;
+  GRANT_STATE_REVOKED = 3;
+}
+
+message EvidenceRef {
+  atunse.core.v1.EvidenceId evidence_id = 1;
+  string source = 2 [(atunse.core.v1.sensitive) = true];
+  string summary = 3 [(atunse.core.v1.sensitive) = true];
+  string locator = 4 [(atunse.core.v1.sensitive) = true];
+}
+
+message DiagnosisReport {
+  atunse.core.v1.ReportId report_id = 1;
+  atunse.core.v1.OrgId org_id = 2;
+  atunse.core.v1.CaseId case_id = 3;
+  string summary = 4 [(atunse.core.v1.sensitive) = true];
+  string root_cause = 5 [(atunse.core.v1.sensitive) = true];
+  string business_impact = 6 [(atunse.core.v1.sensitive) = true];
+  DiagnosisConfidence confidence = 7;
+  Fixability fixability = 8;
+  repeated EvidenceRef evidence = 9;
+  google.protobuf.Timestamp created_at = 10;
+}
+
+message PlanAction {
+  string action_id = 1;
+  string connector_id = 2;
+  string operation = 3;
+  string description = 4 [(atunse.core.v1.sensitive) = true];
+  map<string, string> parameters = 5 [(atunse.core.v1.sensitive) = true];
+  bool mutates_external_state = 6;
+}
+
+message Plan {
+  atunse.core.v1.PlanId plan_id = 1;
+  atunse.core.v1.OrgId org_id = 2;
+  atunse.core.v1.CaseId case_id = 3;
+  string plan_hash = 4;
+  repeated PlanAction actions = 5;
+  google.protobuf.Timestamp created_at = 6;
+  google.protobuf.Timestamp expires_at = 7;
+}
+
+message FixProposal {
+  atunse.core.v1.ProposalId proposal_id = 1;
+  atunse.core.v1.OrgId org_id = 2;
+  atunse.core.v1.CaseId case_id = 3;
+  string summary = 4 [(atunse.core.v1.sensitive) = true];
+  string rationale = 5 [(atunse.core.v1.sensitive) = true];
+  RiskLevel risk = 6;
+  repeated EvidenceRef evidence = 7;
+  Plan plan = 8;
+  google.protobuf.Timestamp created_at = 9;
+}
+
+message ApprovalBinding {
+  atunse.core.v1.ApprovalId approval_id = 1;
+  atunse.core.v1.OrgId org_id = 2;
+  atunse.core.v1.CaseId case_id = 3;
+  atunse.core.v1.PlanId plan_id = 4;
+  string plan_hash = 5;
+  atunse.core.v1.UserId actor_id = 6 [(atunse.core.v1.sensitive) = true];
+  ApprovalDecision decision = 7;
+  string reason = 8 [(atunse.core.v1.sensitive) = true];
+  google.protobuf.Timestamp decided_at = 9;
+}
+
+message Grant {
+  atunse.core.v1.GrantId grant_id = 1;
+  atunse.core.v1.OrgId org_id = 2;
+  atunse.core.v1.CaseId case_id = 3;
+  string provider = 4;
+  string resource_ref = 5 [(atunse.core.v1.sensitive) = true];
+  repeated string scopes = 6 [(atunse.core.v1.sensitive) = true];
+  GrantState state = 7;
+  google.protobuf.Timestamp granted_at = 8;
+  google.protobuf.Timestamp expires_at = 9;
+  google.protobuf.Timestamp revoked_at = 10;
+}
+
+message CostUpdate {
+  atunse.core.v1.EventId event_id = 1;
+  atunse.core.v1.OrgId org_id = 2;
+  atunse.core.v1.CaseId case_id = 3;
+  string source = 4;
+  string model = 5;
+  uint64 input_tokens = 6;
+  uint64 output_tokens = 7;
+  uint64 cached_input_tokens = 8;
+  atunse.core.v1.Money amount = 9;
+  google.protobuf.Timestamp occurred_at = 10;
+}
