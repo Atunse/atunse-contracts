@@ -621,6 +621,314 @@ func (x *SnapshotId) GetValue() string {
 	return ""
 }
 
+type QuoteId struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Value         string                 `protobuf:"bytes,1,opt,name=value,proto3" json:"value,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *QuoteId) Reset() {
+	*x = QuoteId{}
+	mi := &file_atunse_core_v1_types_proto_msgTypes[12]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *QuoteId) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*QuoteId) ProtoMessage() {}
+
+func (x *QuoteId) ProtoReflect() protoreflect.Message {
+	mi := &file_atunse_core_v1_types_proto_msgTypes[12]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use QuoteId.ProtoReflect.Descriptor instead.
+func (*QuoteId) Descriptor() ([]byte, []int) {
+	return file_atunse_core_v1_types_proto_rawDescGZIP(), []int{12}
+}
+
+func (x *QuoteId) GetValue() string {
+	if x != nil {
+		return x.Value
+	}
+	return ""
+}
+
+type HoldId struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Value         string                 `protobuf:"bytes,1,opt,name=value,proto3" json:"value,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *HoldId) Reset() {
+	*x = HoldId{}
+	mi := &file_atunse_core_v1_types_proto_msgTypes[13]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *HoldId) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*HoldId) ProtoMessage() {}
+
+func (x *HoldId) ProtoReflect() protoreflect.Message {
+	mi := &file_atunse_core_v1_types_proto_msgTypes[13]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use HoldId.ProtoReflect.Descriptor instead.
+func (*HoldId) Descriptor() ([]byte, []int) {
+	return file_atunse_core_v1_types_proto_rawDescGZIP(), []int{13}
+}
+
+func (x *HoldId) GetValue() string {
+	if x != nil {
+		return x.Value
+	}
+	return ""
+}
+
+type PaymentId struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Value         string                 `protobuf:"bytes,1,opt,name=value,proto3" json:"value,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *PaymentId) Reset() {
+	*x = PaymentId{}
+	mi := &file_atunse_core_v1_types_proto_msgTypes[14]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PaymentId) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PaymentId) ProtoMessage() {}
+
+func (x *PaymentId) ProtoReflect() protoreflect.Message {
+	mi := &file_atunse_core_v1_types_proto_msgTypes[14]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PaymentId.ProtoReflect.Descriptor instead.
+func (*PaymentId) Descriptor() ([]byte, []int) {
+	return file_atunse_core_v1_types_proto_rawDescGZIP(), []int{14}
+}
+
+func (x *PaymentId) GetValue() string {
+	if x != nil {
+		return x.Value
+	}
+	return ""
+}
+
+type MediaId struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Value         string                 `protobuf:"bytes,1,opt,name=value,proto3" json:"value,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *MediaId) Reset() {
+	*x = MediaId{}
+	mi := &file_atunse_core_v1_types_proto_msgTypes[15]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *MediaId) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*MediaId) ProtoMessage() {}
+
+func (x *MediaId) ProtoReflect() protoreflect.Message {
+	mi := &file_atunse_core_v1_types_proto_msgTypes[15]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use MediaId.ProtoReflect.Descriptor instead.
+func (*MediaId) Descriptor() ([]byte, []int) {
+	return file_atunse_core_v1_types_proto_rawDescGZIP(), []int{15}
+}
+
+func (x *MediaId) GetValue() string {
+	if x != nil {
+		return x.Value
+	}
+	return ""
+}
+
+type UploadId struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Value         string                 `protobuf:"bytes,1,opt,name=value,proto3" json:"value,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UploadId) Reset() {
+	*x = UploadId{}
+	mi := &file_atunse_core_v1_types_proto_msgTypes[16]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UploadId) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UploadId) ProtoMessage() {}
+
+func (x *UploadId) ProtoReflect() protoreflect.Message {
+	mi := &file_atunse_core_v1_types_proto_msgTypes[16]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UploadId.ProtoReflect.Descriptor instead.
+func (*UploadId) Descriptor() ([]byte, []int) {
+	return file_atunse_core_v1_types_proto_rawDescGZIP(), []int{16}
+}
+
+func (x *UploadId) GetValue() string {
+	if x != nil {
+		return x.Value
+	}
+	return ""
+}
+
+type OrganizationId struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Value         string                 `protobuf:"bytes,1,opt,name=value,proto3" json:"value,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *OrganizationId) Reset() {
+	*x = OrganizationId{}
+	mi := &file_atunse_core_v1_types_proto_msgTypes[17]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *OrganizationId) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*OrganizationId) ProtoMessage() {}
+
+func (x *OrganizationId) ProtoReflect() protoreflect.Message {
+	mi := &file_atunse_core_v1_types_proto_msgTypes[17]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use OrganizationId.ProtoReflect.Descriptor instead.
+func (*OrganizationId) Descriptor() ([]byte, []int) {
+	return file_atunse_core_v1_types_proto_rawDescGZIP(), []int{17}
+}
+
+func (x *OrganizationId) GetValue() string {
+	if x != nil {
+		return x.Value
+	}
+	return ""
+}
+
+type MembershipId struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Value         string                 `protobuf:"bytes,1,opt,name=value,proto3" json:"value,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *MembershipId) Reset() {
+	*x = MembershipId{}
+	mi := &file_atunse_core_v1_types_proto_msgTypes[18]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *MembershipId) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*MembershipId) ProtoMessage() {}
+
+func (x *MembershipId) ProtoReflect() protoreflect.Message {
+	mi := &file_atunse_core_v1_types_proto_msgTypes[18]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use MembershipId.ProtoReflect.Descriptor instead.
+func (*MembershipId) Descriptor() ([]byte, []int) {
+	return file_atunse_core_v1_types_proto_rawDescGZIP(), []int{18}
+}
+
+func (x *MembershipId) GetValue() string {
+	if x != nil {
+		return x.Value
+	}
+	return ""
+}
+
 type Money struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	MinorUnits    int64                  `protobuf:"varint,1,opt,name=minor_units,json=minorUnits,proto3" json:"minor_units,omitempty"`
@@ -631,7 +939,7 @@ type Money struct {
 
 func (x *Money) Reset() {
 	*x = Money{}
-	mi := &file_atunse_core_v1_types_proto_msgTypes[12]
+	mi := &file_atunse_core_v1_types_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -643,7 +951,7 @@ func (x *Money) String() string {
 func (*Money) ProtoMessage() {}
 
 func (x *Money) ProtoReflect() protoreflect.Message {
-	mi := &file_atunse_core_v1_types_proto_msgTypes[12]
+	mi := &file_atunse_core_v1_types_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -656,7 +964,7 @@ func (x *Money) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Money.ProtoReflect.Descriptor instead.
 func (*Money) Descriptor() ([]byte, []int) {
-	return file_atunse_core_v1_types_proto_rawDescGZIP(), []int{12}
+	return file_atunse_core_v1_types_proto_rawDescGZIP(), []int{19}
 }
 
 func (x *Money) GetMinorUnits() int64 {
@@ -683,7 +991,7 @@ type TimeRange struct {
 
 func (x *TimeRange) Reset() {
 	*x = TimeRange{}
-	mi := &file_atunse_core_v1_types_proto_msgTypes[13]
+	mi := &file_atunse_core_v1_types_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -695,7 +1003,7 @@ func (x *TimeRange) String() string {
 func (*TimeRange) ProtoMessage() {}
 
 func (x *TimeRange) ProtoReflect() protoreflect.Message {
-	mi := &file_atunse_core_v1_types_proto_msgTypes[13]
+	mi := &file_atunse_core_v1_types_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -708,7 +1016,7 @@ func (x *TimeRange) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TimeRange.ProtoReflect.Descriptor instead.
 func (*TimeRange) Descriptor() ([]byte, []int) {
-	return file_atunse_core_v1_types_proto_rawDescGZIP(), []int{13}
+	return file_atunse_core_v1_types_proto_rawDescGZIP(), []int{20}
 }
 
 func (x *TimeRange) GetStartsAt() *timestamppb.Timestamp {
@@ -737,7 +1045,7 @@ type Error struct {
 
 func (x *Error) Reset() {
 	*x = Error{}
-	mi := &file_atunse_core_v1_types_proto_msgTypes[14]
+	mi := &file_atunse_core_v1_types_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -749,7 +1057,7 @@ func (x *Error) String() string {
 func (*Error) ProtoMessage() {}
 
 func (x *Error) ProtoReflect() protoreflect.Message {
-	mi := &file_atunse_core_v1_types_proto_msgTypes[14]
+	mi := &file_atunse_core_v1_types_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -762,7 +1070,7 @@ func (x *Error) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Error.ProtoReflect.Descriptor instead.
 func (*Error) Descriptor() ([]byte, []int) {
-	return file_atunse_core_v1_types_proto_rawDescGZIP(), []int{14}
+	return file_atunse_core_v1_types_proto_rawDescGZIP(), []int{21}
 }
 
 func (x *Error) GetCode() ErrorCode {
@@ -803,7 +1111,7 @@ type PageRequest struct {
 
 func (x *PageRequest) Reset() {
 	*x = PageRequest{}
-	mi := &file_atunse_core_v1_types_proto_msgTypes[15]
+	mi := &file_atunse_core_v1_types_proto_msgTypes[22]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -815,7 +1123,7 @@ func (x *PageRequest) String() string {
 func (*PageRequest) ProtoMessage() {}
 
 func (x *PageRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_atunse_core_v1_types_proto_msgTypes[15]
+	mi := &file_atunse_core_v1_types_proto_msgTypes[22]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -828,7 +1136,7 @@ func (x *PageRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PageRequest.ProtoReflect.Descriptor instead.
 func (*PageRequest) Descriptor() ([]byte, []int) {
-	return file_atunse_core_v1_types_proto_rawDescGZIP(), []int{15}
+	return file_atunse_core_v1_types_proto_rawDescGZIP(), []int{22}
 }
 
 func (x *PageRequest) GetPageSize() int32 {
@@ -855,7 +1163,7 @@ type PageInfo struct {
 
 func (x *PageInfo) Reset() {
 	*x = PageInfo{}
-	mi := &file_atunse_core_v1_types_proto_msgTypes[16]
+	mi := &file_atunse_core_v1_types_proto_msgTypes[23]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -867,7 +1175,7 @@ func (x *PageInfo) String() string {
 func (*PageInfo) ProtoMessage() {}
 
 func (x *PageInfo) ProtoReflect() protoreflect.Message {
-	mi := &file_atunse_core_v1_types_proto_msgTypes[16]
+	mi := &file_atunse_core_v1_types_proto_msgTypes[23]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -880,7 +1188,7 @@ func (x *PageInfo) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PageInfo.ProtoReflect.Descriptor instead.
 func (*PageInfo) Descriptor() ([]byte, []int) {
-	return file_atunse_core_v1_types_proto_rawDescGZIP(), []int{16}
+	return file_atunse_core_v1_types_proto_rawDescGZIP(), []int{23}
 }
 
 func (x *PageInfo) GetNextPageToken() string {
@@ -908,7 +1216,7 @@ type TraceContext struct {
 
 func (x *TraceContext) Reset() {
 	*x = TraceContext{}
-	mi := &file_atunse_core_v1_types_proto_msgTypes[17]
+	mi := &file_atunse_core_v1_types_proto_msgTypes[24]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -920,7 +1228,7 @@ func (x *TraceContext) String() string {
 func (*TraceContext) ProtoMessage() {}
 
 func (x *TraceContext) ProtoReflect() protoreflect.Message {
-	mi := &file_atunse_core_v1_types_proto_msgTypes[17]
+	mi := &file_atunse_core_v1_types_proto_msgTypes[24]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -933,7 +1241,7 @@ func (x *TraceContext) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TraceContext.ProtoReflect.Descriptor instead.
 func (*TraceContext) Descriptor() ([]byte, []int) {
-	return file_atunse_core_v1_types_proto_rawDescGZIP(), []int{17}
+	return file_atunse_core_v1_types_proto_rawDescGZIP(), []int{24}
 }
 
 func (x *TraceContext) GetTraceId() string {
@@ -1007,6 +1315,20 @@ const file_atunse_core_v1_types_proto_rawDesc = "" +
 	"\x05value\x18\x01 \x01(\tR\x05value\"\"\n" +
 	"\n" +
 	"SnapshotId\x12\x14\n" +
+	"\x05value\x18\x01 \x01(\tR\x05value\"\x1f\n" +
+	"\aQuoteId\x12\x14\n" +
+	"\x05value\x18\x01 \x01(\tR\x05value\"\x1e\n" +
+	"\x06HoldId\x12\x14\n" +
+	"\x05value\x18\x01 \x01(\tR\x05value\"!\n" +
+	"\tPaymentId\x12\x14\n" +
+	"\x05value\x18\x01 \x01(\tR\x05value\"\x1f\n" +
+	"\aMediaId\x12\x14\n" +
+	"\x05value\x18\x01 \x01(\tR\x05value\" \n" +
+	"\bUploadId\x12\x14\n" +
+	"\x05value\x18\x01 \x01(\tR\x05value\"&\n" +
+	"\x0eOrganizationId\x12\x14\n" +
+	"\x05value\x18\x01 \x01(\tR\x05value\"$\n" +
+	"\fMembershipId\x12\x14\n" +
 	"\x05value\x18\x01 \x01(\tR\x05value\"M\n" +
 	"\x05Money\x12\x1f\n" +
 	"\vminor_units\x18\x01 \x01(\x03R\n" +
@@ -1057,7 +1379,7 @@ func file_atunse_core_v1_types_proto_rawDescGZIP() []byte {
 }
 
 var file_atunse_core_v1_types_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
-var file_atunse_core_v1_types_proto_msgTypes = make([]protoimpl.MessageInfo, 18)
+var file_atunse_core_v1_types_proto_msgTypes = make([]protoimpl.MessageInfo, 25)
 var file_atunse_core_v1_types_proto_goTypes = []any{
 	(ErrorCode)(0),                    // 0: atunse.core.v1.ErrorCode
 	(*OrgId)(nil),                     // 1: atunse.core.v1.OrgId
@@ -1072,20 +1394,27 @@ var file_atunse_core_v1_types_proto_goTypes = []any{
 	(*ApprovalId)(nil),                // 10: atunse.core.v1.ApprovalId
 	(*ToolCallId)(nil),                // 11: atunse.core.v1.ToolCallId
 	(*SnapshotId)(nil),                // 12: atunse.core.v1.SnapshotId
-	(*Money)(nil),                     // 13: atunse.core.v1.Money
-	(*TimeRange)(nil),                 // 14: atunse.core.v1.TimeRange
-	(*Error)(nil),                     // 15: atunse.core.v1.Error
-	(*PageRequest)(nil),               // 16: atunse.core.v1.PageRequest
-	(*PageInfo)(nil),                  // 17: atunse.core.v1.PageInfo
-	(*TraceContext)(nil),              // 18: atunse.core.v1.TraceContext
-	(*timestamppb.Timestamp)(nil),     // 19: google.protobuf.Timestamp
-	(*descriptorpb.FieldOptions)(nil), // 20: google.protobuf.FieldOptions
+	(*QuoteId)(nil),                   // 13: atunse.core.v1.QuoteId
+	(*HoldId)(nil),                    // 14: atunse.core.v1.HoldId
+	(*PaymentId)(nil),                 // 15: atunse.core.v1.PaymentId
+	(*MediaId)(nil),                   // 16: atunse.core.v1.MediaId
+	(*UploadId)(nil),                  // 17: atunse.core.v1.UploadId
+	(*OrganizationId)(nil),            // 18: atunse.core.v1.OrganizationId
+	(*MembershipId)(nil),              // 19: atunse.core.v1.MembershipId
+	(*Money)(nil),                     // 20: atunse.core.v1.Money
+	(*TimeRange)(nil),                 // 21: atunse.core.v1.TimeRange
+	(*Error)(nil),                     // 22: atunse.core.v1.Error
+	(*PageRequest)(nil),               // 23: atunse.core.v1.PageRequest
+	(*PageInfo)(nil),                  // 24: atunse.core.v1.PageInfo
+	(*TraceContext)(nil),              // 25: atunse.core.v1.TraceContext
+	(*timestamppb.Timestamp)(nil),     // 26: google.protobuf.Timestamp
+	(*descriptorpb.FieldOptions)(nil), // 27: google.protobuf.FieldOptions
 }
 var file_atunse_core_v1_types_proto_depIdxs = []int32{
-	19, // 0: atunse.core.v1.TimeRange.starts_at:type_name -> google.protobuf.Timestamp
-	19, // 1: atunse.core.v1.TimeRange.ends_at:type_name -> google.protobuf.Timestamp
+	26, // 0: atunse.core.v1.TimeRange.starts_at:type_name -> google.protobuf.Timestamp
+	26, // 1: atunse.core.v1.TimeRange.ends_at:type_name -> google.protobuf.Timestamp
 	0,  // 2: atunse.core.v1.Error.code:type_name -> atunse.core.v1.ErrorCode
-	20, // 3: atunse.core.v1.sensitive:extendee -> google.protobuf.FieldOptions
+	27, // 3: atunse.core.v1.sensitive:extendee -> google.protobuf.FieldOptions
 	4,  // [4:4] is the sub-list for method output_type
 	4,  // [4:4] is the sub-list for method input_type
 	4,  // [4:4] is the sub-list for extension type_name
@@ -1104,7 +1433,7 @@ func file_atunse_core_v1_types_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_atunse_core_v1_types_proto_rawDesc), len(file_atunse_core_v1_types_proto_rawDesc)),
 			NumEnums:      1,
-			NumMessages:   18,
+			NumMessages:   25,
 			NumExtensions: 1,
 			NumServices:   0,
 		},

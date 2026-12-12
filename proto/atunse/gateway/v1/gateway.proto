@@ -1,0 +1,119 @@
+syntax = "proto3";
+
+package atunse.gateway.v1;
+
+import "atunse/cases/v1/types.proto";
+import "atunse/core/v1/types.proto";
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/jamesadewara/atunse-contracts/gen/go/atunse/gateway/v1;gatewayv1";
+
+enum PublicCheckKind {
+  PUBLIC_CHECK_KIND_UNSPECIFIED = 0;
+  PUBLIC_CHECK_KIND_DNS = 1;
+  PUBLIC_CHECK_KIND_TLS = 2;
+  PUBLIC_CHECK_KIND_HTTP = 3;
+  PUBLIC_CHECK_KIND_MX = 4;
+  PUBLIC_CHECK_KIND_SPF = 5;
+  PUBLIC_CHECK_KIND_DKIM = 6;
+  PUBLIC_CHECK_KIND_DMARC = 7;
+}
+
+message PublicCheckRequest {
+  string hostname = 1 [(atunse.core.v1.sensitive) = true];
+  PublicCheckKind kind = 2;
+}
+
+message PublicObservation {
+  string name = 1;
+  string value = 2 [(atunse.core.v1.sensitive) = true];
+  string status = 3;
+}
+
+message PublicCheckResponse {
+  bool completed = 1;
+  repeated PublicObservation observations = 2;
+  google.protobuf.Timestamp checked_at = 3;
+}
+
+message ReadProviderRequest {
+  atunse.core.v1.GrantId grant_id = 1;
+  string resource_type = 2;
+  string resource_ref = 3 [(atunse.core.v1.sensitive) = true];
+  map<string, string> query = 4 [(atunse.core.v1.sensitive) = true];
+}
+
+message ProviderResource {
+  string resource_type = 1;
+  string resource_ref = 2 [(atunse.core.v1.sensitive) = true];
+  map<string, string> attributes = 3 [(atunse.core.v1.sensitive) = true];
+}
+
+message ReadProviderResponse {
+  repeated ProviderResource resources = 1;
+  atunse.core.v1.PageInfo page_info = 2;
+}
+
+message CreatePlanRequest {
+  atunse.core.v1.CaseId case_id = 1;
+  string goal = 2 [(atunse.core.v1.sensitive) = true];
+  repeated atunse.core.v1.EvidenceId evidence_ids = 3;
+}
+
+message CreatePlanResponse {
+  atunse.cases.v1.Plan plan = 1;
+}
+
+message SnapshotPlanRequest {
+  atunse.core.v1.PlanId plan_id = 1;
+  string plan_hash = 2;
+  string idempotency_key = 3 [(atunse.core.v1.sensitive) = true];
+}
+
+message SnapshotPlanResponse {
+  atunse.core.v1.SnapshotId snapshot_id = 1;
+  google.protobuf.Timestamp taken_at = 2;
+}
+
+message ApplyPlanRequest {
+  atunse.core.v1.PlanId plan_id = 1;
+  string plan_hash = 2;
+  atunse.core.v1.ApprovalId approval_id = 3;
+  atunse.core.v1.SnapshotId snapshot_id = 4;
+  string idempotency_key = 5 [(atunse.core.v1.sensitive) = true];
+}
+
+message ApplyPlanResponse {
+  bool accepted = 1;
+  string operation_id = 2;
+}
+
+message VerifyPlanRequest {
+  atunse.core.v1.PlanId plan_id = 1;
+  string plan_hash = 2;
+}
+
+message VerifyPlanResponse {
+  bool passed = 1;
+  repeated atunse.cases.v1.EvidenceRef evidence = 2;
+}
+
+message RestoreSnapshotRequest {
+  atunse.core.v1.SnapshotId snapshot_id = 1;
+  string idempotency_key = 2 [(atunse.core.v1.sensitive) = true];
+}
+
+message RestoreSnapshotResponse {
+  bool restored = 1;
+  bool verified = 2;
+}
+
+service GatewayService {
+  rpc PublicCheck(PublicCheckRequest) returns (PublicCheckResponse);
+  rpc ReadProvider(ReadProviderRequest) returns (ReadProviderResponse);
+  rpc CreatePlan(CreatePlanRequest) returns (CreatePlanResponse);
+  rpc SnapshotPlan(SnapshotPlanRequest) returns (SnapshotPlanResponse);
+  rpc ApplyPlan(ApplyPlanRequest) returns (ApplyPlanResponse);
+  rpc VerifyPlan(VerifyPlanRequest) returns (VerifyPlanResponse);
+  rpc RestoreSnapshot(RestoreSnapshotRequest) returns (RestoreSnapshotResponse);
+}

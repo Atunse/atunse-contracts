@@ -1,0 +1,45 @@
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    ErrorEnvelope:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [code, message, traceId]
+          properties:
+            code:
+              type: string
+            message:
+              type: string
+              description: Safe, user-facing message without secrets or internal details.
+            traceId:
+              type: string
+              minLength: 1
+      additionalProperties: false
+    PageInfo:
+      type: object
+      required: [hasMore]
+      properties:
+        nextCursor:
+          type: string
+        hasMore:
+          type: boolean
+      additionalProperties: false
+    Money:
+      type: object
+      required: [minorUnits, currencyCode]
+      properties:
+        minorUnits:
+          type: integer
+          format: int64
+          minimum: 0
+        currencyCode:
+          type: string
+          pattern: "^[A-Z]{3}$"
+      additionalProperties: false

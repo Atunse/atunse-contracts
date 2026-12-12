@@ -1,10 +1,63 @@
 {
+  "name": "@jamesadewara/atunse-contracts",
+  "version": "0.1.0",
+  "description": "Generated TypeScript clients and types for Atunse service contracts",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/jamesadewara/atunse-contracts.git",
+    "directory": "gen/ts"
+  },
   "packageManager": "pnpm@10.33.0",
   "type": "module",
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./clients": {
+      "types": "./dist/clients.d.ts",
+      "import": "./dist/clients.js"
+    },
+    "./openapi/control-plane": {
+      "types": "./dist/openapi-control-plane.d.ts",
+      "import": "./dist/openapi-control-plane.js"
+    },
+    "./openapi/platform": {
+      "types": "./dist/openapi-platform.d.ts",
+      "import": "./dist/openapi-platform.js"
+    },
+    "./openapi/media": {
+      "types": "./dist/openapi-media.d.ts",
+      "import": "./dist/openapi-media.js"
+    },
+    "./proto/*": {
+      "types": "./dist/atunse/*.d.ts",
+      "import": "./dist/atunse/*.js"
+    }
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "sideEffects": false,
+  "scripts": {
+    "codegen:openapi": "openapi-typescript ../../openapi/control-plane.yaml -o openapi-control-plane.ts && openapi-typescript ../../openapi/platform.yaml -o openapi-platform.ts && openapi-typescript ../../openapi/media.yaml -o openapi-media.ts",
+    "typecheck": "tsc --noEmit",
+    "build": "tsc --project tsconfig.build.json",
+    "test:staging": "pnpm run build && node ../../scripts/run-staging-contract-tests.mjs",
+    "pack:check": "pnpm pack --dry-run"
+  },
   "dependencies": {
-    "@bufbuild/protobuf": "2.17.0"
+    "@bufbuild/protobuf": "2.17.0",
+    "openapi-fetch": "0.17.0"
   },
   "devDependencies": {
-    "typescript": "7.0.2"
+    "openapi-typescript": "7.13.0",
+    "typescript": "5.9.3"
   }
 }

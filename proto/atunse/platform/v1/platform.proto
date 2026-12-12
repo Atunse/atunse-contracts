@@ -1,0 +1,78 @@
+syntax = "proto3";
+
+package atunse.platform.v1;
+
+import "atunse/core/v1/types.proto";
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/jamesadewara/atunse-contracts/gen/go/atunse/platform/v1;platformv1";
+
+enum IdentityRealm {
+  IDENTITY_REALM_UNSPECIFIED = 0;
+  IDENTITY_REALM_CUSTOMER = 1;
+  IDENTITY_REALM_STAFF = 2;
+  IDENTITY_REALM_SERVICE = 3;
+}
+
+message TokenClaims {
+  string issuer = 1;
+  string audience = 2;
+  string subject_id = 3;
+  atunse.core.v1.OrgId org_id = 4;
+  IdentityRealm realm = 5;
+  repeated string roles = 6;
+  repeated string permissions = 7;
+  string token_id = 8;
+  google.protobuf.Timestamp issued_at = 9;
+  google.protobuf.Timestamp expires_at = 10;
+  atunse.core.v1.CaseId case_id = 11;
+}
+
+message CheckPermissionRequest {
+  string permission_key = 1;
+  string resource_type = 2;
+  string resource_id = 3 [(atunse.core.v1.sensitive) = true];
+  string user_access_token = 4 [(atunse.core.v1.sensitive) = true];
+}
+
+message CheckPermissionResponse {
+  bool allowed = 1;
+  string policy_version = 2;
+  google.protobuf.Timestamp evaluated_at = 3;
+}
+
+message GetMembershipRequest {
+  atunse.core.v1.UserId user_id = 1;
+}
+
+message Membership {
+  atunse.core.v1.MembershipId membership_id = 1;
+  atunse.core.v1.OrgId org_id = 2;
+  atunse.core.v1.UserId user_id = 3;
+  repeated string roles = 4;
+  bool active = 5;
+}
+
+message GetMembershipResponse {
+  Membership membership = 1;
+}
+
+message GetGrantRequest {
+  atunse.core.v1.GrantId grant_id = 1;
+}
+
+message GetGrantResponse {
+  atunse.core.v1.GrantId grant_id = 1;
+  atunse.core.v1.OrgId org_id = 2;
+  string provider = 3;
+  string resource_ref = 4 [(atunse.core.v1.sensitive) = true];
+  repeated string scopes = 5 [(atunse.core.v1.sensitive) = true];
+  google.protobuf.Timestamp expires_at = 6;
+  bool revoked = 7;
+}
+
+service AuthorizationService {
+  rpc CheckPermission(CheckPermissionRequest) returns (CheckPermissionResponse);
+  rpc GetMembership(GetMembershipRequest) returns (GetMembershipResponse);
+  rpc GetGrant(GetGrantRequest) returns (GetGrantResponse);
+}

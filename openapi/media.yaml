@@ -1,0 +1,212 @@
+openapi: 3.1.0
+info:
+  title: Atunse Media API
+  version: 1.0.0
+  description: Organization-scoped upload, confirmation, download, and deletion API.
+servers:
+  - url: https://media.atunse.example
+tags:
+  - name: Media
+paths:
+  /v1/uploads:
+    post:
+      operationId: issueUpload
+      tags: [Media]
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [purpose, contentType, sizeBytes]
+              properties:
+                purpose:
+                  type: string
+                  enum: [case-evidence, avatar, organization-logo]
+                contentType:
+                  type: string
+                  description: Must be validated against the server's safe allowlist and actual bytes.
+                sizeBytes:
+                  type: integer
+                  format: int64
+                  minimum: 1
+              additionalProperties: false
+      responses:
+        "201":
+          description: Short-lived upload slot; uploaded content is not trusted until confirmed and scanned.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UploadSlot"
+        default:
+          $ref: "#/components/responses/Error"
+  /v1/uploads/{uploadId}/confirm:
+    post:
+      operationId: confirmUpload
+      tags: [Media]
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/UploadId"
+        - $ref: "#/components/parameters/IdempotencyKey"
+      responses:
+        "200":
+          description: Stored bytes were checked; media remains quarantined until the scan and processing pipeline marks it ready.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MediaObject"
+        default:
+          $ref: "#/components/responses/Error"
+  /v1/media/{mediaId}:
+    parameters:
+      - $ref: "#/components/parameters/MediaId"
+    get:
+      operationId: getMedia
+      tags: [Media]
+      security:
+        - BearerAuth: []
+      responses:
+        "200":
+          description: Metadata for media visible to the authenticated organization.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MediaObject"
+        default:
+          $ref: "#/components/responses/Error"
+    delete:
+      operationId: deleteMedia
+      tags: [Media]
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      responses:
+        "202":
+          description: Deletion accepted; cleanup may be asynchronous and retryable.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DeletionStatus"
+        default:
+          $ref: "#/components/responses/Error"
+  /v1/media/{mediaId}/download-url:
+    get:
+      operationId: getDownloadUrl
+      tags: [Media]
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/MediaId"
+      responses:
+        "200":
+          description: Short-lived signed URL for ready media only.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [url, expiresAt]
+                properties:
+                  url:
+                    type: string
+                    format: uri
+                    x-sensitive: true
+                  expiresAt:
+                    type: string
+                    format: date-time
+                additionalProperties: false
+        default:
+          $ref: "#/components/responses/Error"
+components:
+  securitySchemes:
+    BearerAuth:
+      $ref: "./common.yaml#/components/securitySchemes/BearerAuth"
+  parameters:
+    UploadId:
+      name: uploadId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    MediaId:
+      name: mediaId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: true
+      schema:
+        type: string
+        minLength: 1
+        maxLength: 255
+      x-sensitive: true
+  responses:
+    Error:
+      description: Safe error with trace correlation.
+      content:
+        application/json:
+          schema:
+            $ref: "./common.yaml#/components/schemas/ErrorEnvelope"
+  schemas:
+    MediaState:
+      type: string
+      enum: [pending, quarantined, ready, rejected, deleting, deleted]
+    UploadSlot:
+      type: object
+      required: [uploadId, uploadUrl, expiresAt, requiredHeaders]
+      properties:
+        uploadId:
+          type: string
+          format: uuid
+        uploadUrl:
+          type: string
+          format: uri
+          x-sensitive: true
+        expiresAt:
+          type: string
+          format: date-time
+        requiredHeaders:
+          type: object
+          additionalProperties:
+            type: string
+          x-sensitive: true
+      additionalProperties: false
+    MediaObject:
+      type: object
+      required: [mediaId, contentType, sizeBytes, state, createdAt]
+      properties:
+        mediaId:
+          type: string
+          format: uuid
+        contentType:
+          type: string
+        sizeBytes:
+          type: integer
+          format: int64
+          minimum: 0
+        state:
+          $ref: "#/components/schemas/MediaState"
+        createdAt:
+          type: string
+          format: date-time
+      additionalProperties: false
+    DeletionStatus:
+      type: object
+      required: [mediaId, state]
+      properties:
+        mediaId:
+          type: string
+          format: uuid
+        state:
+          $ref: "#/components/schemas/MediaState"
+      additionalProperties: false

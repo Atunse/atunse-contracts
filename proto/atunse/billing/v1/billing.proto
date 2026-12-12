@@ -1,0 +1,97 @@
+syntax = "proto3";
+
+package atunse.billing.v1;
+
+import "atunse/core/v1/types.proto";
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/jamesadewara/atunse-contracts/gen/go/atunse/billing/v1;billingv1";
+
+enum HoldState {
+  HOLD_STATE_UNSPECIFIED = 0;
+  HOLD_STATE_ACTIVE = 1;
+  HOLD_STATE_CAPTURED = 2;
+  HOLD_STATE_RELEASED = 3;
+  HOLD_STATE_EXPIRED = 4;
+}
+
+message QuoteRequest {
+  atunse.core.v1.CaseId case_id = 1;
+  string problem_class = 2;
+}
+
+message QuoteResponse {
+  atunse.core.v1.QuoteId quote_id = 1;
+  atunse.core.v1.Money amount = 2;
+  google.protobuf.Timestamp expires_at = 3;
+  atunse.core.v1.OrgId org_id = 4;
+}
+
+message CreateHoldRequest {
+  atunse.core.v1.QuoteId quote_id = 1;
+  string idempotency_key = 2 [(atunse.core.v1.sensitive) = true];
+}
+
+message CreateHoldResponse {
+  atunse.core.v1.HoldId hold_id = 1;
+  atunse.core.v1.Money amount = 2;
+  HoldState state = 3;
+  google.protobuf.Timestamp expires_at = 4;
+  atunse.core.v1.OrgId org_id = 5;
+}
+
+message CaptureHoldResponse {
+  atunse.core.v1.HoldId hold_id = 1;
+  atunse.core.v1.Money amount = 2;
+  HoldState state = 3;
+  atunse.core.v1.OrgId org_id = 4;
+}
+
+message ReleaseHoldResponse {
+  atunse.core.v1.HoldId hold_id = 1;
+  atunse.core.v1.Money amount = 2;
+  HoldState state = 3;
+  atunse.core.v1.OrgId org_id = 4;
+}
+
+message CaptureHoldRequest {
+  atunse.core.v1.HoldId hold_id = 1;
+  atunse.core.v1.Money actual_amount = 2;
+  string idempotency_key = 3 [(atunse.core.v1.sensitive) = true];
+}
+
+message ReleaseHoldRequest {
+  atunse.core.v1.HoldId hold_id = 1;
+  string reason = 2 [(atunse.core.v1.sensitive) = true];
+  string idempotency_key = 3 [(atunse.core.v1.sensitive) = true];
+}
+
+message RefundPaymentRequest {
+  atunse.core.v1.PaymentId payment_id = 1;
+  atunse.core.v1.Money amount = 2;
+  string reason = 3 [(atunse.core.v1.sensitive) = true];
+  string idempotency_key = 4 [(atunse.core.v1.sensitive) = true];
+}
+
+message RefundPaymentResponse {
+  string refund_id = 1;
+  atunse.core.v1.Money amount = 2;
+  atunse.core.v1.OrgId org_id = 3;
+}
+
+message WalletBalanceRequest {}
+
+message WalletBalanceResponse {
+  atunse.core.v1.Money available = 1;
+  atunse.core.v1.Money held = 2;
+  atunse.core.v1.OrgId org_id = 3;
+}
+
+service BillingService {
+  rpc Quote(QuoteRequest) returns (QuoteResponse);
+  rpc CreateHold(CreateHoldRequest) returns (CreateHoldResponse);
+  rpc CaptureHold(CaptureHoldRequest) returns (CaptureHoldResponse);
+  rpc ReleaseHold(ReleaseHoldRequest) returns (ReleaseHoldResponse);
+  rpc RefundPayment(RefundPaymentRequest) returns (RefundPaymentResponse);
+  rpc WalletBalance(WalletBalanceRequest) returns (WalletBalanceResponse);
+}

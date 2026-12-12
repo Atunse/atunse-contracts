@@ -1,0 +1,74 @@
+syntax = "proto3";
+
+package atunse.media.v1;
+
+import "atunse/core/v1/types.proto";
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/jamesadewara/atunse-contracts/gen/go/atunse/media/v1;mediav1";
+
+enum MediaState {
+  MEDIA_STATE_UNSPECIFIED = 0;
+  MEDIA_STATE_PENDING = 1;
+  MEDIA_STATE_QUARANTINED = 2;
+  MEDIA_STATE_READY = 3;
+  MEDIA_STATE_REJECTED = 4;
+  MEDIA_STATE_DELETING = 5;
+  MEDIA_STATE_DELETED = 6;
+}
+
+message IssueUploadRequest {
+  string purpose = 1;
+  string declared_content_type = 2;
+  uint64 declared_size_bytes = 3;
+  string idempotency_key = 4 [(atunse.core.v1.sensitive) = true];
+}
+
+message IssueUploadResponse {
+  atunse.core.v1.UploadId upload_id = 1;
+  string upload_url = 2 [(atunse.core.v1.sensitive) = true];
+  google.protobuf.Timestamp expires_at = 3;
+}
+
+message ConfirmUploadRequest {
+  atunse.core.v1.UploadId upload_id = 1;
+  string idempotency_key = 2 [(atunse.core.v1.sensitive) = true];
+}
+
+message MediaObject {
+  atunse.core.v1.MediaId media_id = 1;
+  atunse.core.v1.OrgId org_id = 2;
+  string content_type = 3;
+  uint64 size_bytes = 4;
+  MediaState state = 5;
+  google.protobuf.Timestamp created_at = 6;
+}
+
+message ConfirmUploadResponse {
+  MediaObject media = 1;
+}
+
+message GetDownloadUrlRequest {
+  atunse.core.v1.MediaId media_id = 1;
+}
+
+message GetDownloadUrlResponse {
+  string download_url = 1 [(atunse.core.v1.sensitive) = true];
+  google.protobuf.Timestamp expires_at = 2;
+}
+
+message DeleteMediaRequest {
+  atunse.core.v1.MediaId media_id = 1;
+  string idempotency_key = 2 [(atunse.core.v1.sensitive) = true];
+}
+
+message DeleteMediaResponse {
+  MediaState state = 1;
+}
+
+service MediaService {
+  rpc IssueUpload(IssueUploadRequest) returns (IssueUploadResponse);
+  rpc ConfirmUpload(ConfirmUploadRequest) returns (ConfirmUploadResponse);
+  rpc GetDownloadUrl(GetDownloadUrlRequest) returns (GetDownloadUrlResponse);
+  rpc DeleteMedia(DeleteMediaRequest) returns (DeleteMediaResponse);
+}

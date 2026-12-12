@@ -7,5 +7,5 @@
     "skipLibCheck": true,
     "noEmit": true
   },
-  "include": ["atunse/**/*.ts"]
+  "include": ["**/*.ts"]
 }

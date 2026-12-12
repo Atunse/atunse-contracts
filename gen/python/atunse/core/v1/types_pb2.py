@@ -26,7 +26,7 @@ from google.protobuf import descriptor_pb2 as google_dot_protobuf_dot_descriptor
 from google.protobuf import timestamp_pb2 as google_dot_protobuf_dot_timestamp__pb2
 
 
-DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n\x1a\x61tunse/core/v1/types.proto\x12\x0e\x61tunse.core.v1\x1a google/protobuf/descriptor.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\x1d\n\x05OrgId\x12\x14\n\x05value\x18\x01 \x01(\tR\x05value\"\x1e\n\x06UserId\x12\x14\n\x05value\x18\x01 \x01(\tR\x05value\"\x1e\n\x06\x43\x61seId\x12\x14\n\x05value\x18\x01 \x01(\tR\x05value\"\x1f\n\x07\x45ventId\x12\x14\n\x05value\x18\x01 \x01(\tR\x05value\" \n\x08ReportId\x12\x14\n\x05value\x18\x01 \x01(\tR\x05value\"\"\n\nProposalId\x12\x14\n\x05value\x18\x01 \x01(\tR\x05value\"\x1e\n\x06PlanId\x12\x14\n\x05value\x18\x01 \x01(\tR\x05value\"\x1f\n\x07GrantId\x12\x14\n\x05value\x18\x01 \x01(\tR\x05value\"\"\n\nEvidenceId\x12\x14\n\x05value\x18\x01 \x01(\tR\x05value\"\"\n\nApprovalId\x12\x14\n\x05value\x18\x01 \x01(\tR\x05value\"\"\n\nToolCallId\x12\x14\n\x05value\x18\x01 \x01(\tR\x05value\"\"\n\nSnapshotId\x12\x14\n\x05value\x18\x01 \x01(\tR\x05value\"M\n\x05Money\x12\x1f\n\x0bminor_units\x18\x01 \x01(\x03R\nminorUnits\x12#\n\rcurrency_code\x18\x02 \x01(\tR\x0c\x63urrencyCode\"y\n\tTimeRange\x12\x37\n\tstarts_at\x18\x01 \x01(\x0b\x32\x1a.google.protobuf.TimestampR\x08startsAt\x12\x33\n\x07\x65nds_at\x18\x02 \x01(\x0b\x32\x1a.google.protobuf.TimestampR\x06\x65ndsAt\"\x98\x01\n\x05\x45rror\x12-\n\x04\x63ode\x18\x01 \x01(\x0e\x32\x19.atunse.core.v1.ErrorCodeR\x04\x63ode\x12\'\n\x0csafe_message\x18\x02 \x01(\tB\x04\xc8\xf3\x18\x01R\x0bsafeMessage\x12\x19\n\x08trace_id\x18\x03 \x01(\tR\x07traceId\x12\x1c\n\tretryable\x18\x04 \x01(\x08R\tretryable\"O\n\x0bPageRequest\x12\x1b\n\tpage_size\x18\x01 \x01(\x05R\x08pageSize\x12#\n\npage_token\x18\x02 \x01(\tB\x04\xc8\xf3\x18\x01R\tpageToken\"S\n\x08PageInfo\x12,\n\x0fnext_page_token\x18\x01 \x01(\tB\x04\xc8\xf3\x18\x01R\rnextPageToken\x12\x19\n\x08has_more\x18\x02 \x01(\x08R\x07hasMore\"h\n\x0cTraceContext\x12\x19\n\x08trace_id\x18\x01 \x01(\tR\x07traceId\x12\x17\n\x07span_id\x18\x02 \x01(\tR\x06spanId\x12$\n\x0eparent_span_id\x18\x03 \x01(\tR\x0cparentSpanId*\xbf\x02\n\tErrorCode\x12\x1a\n\x16\x45RROR_CODE_UNSPECIFIED\x10\x00\x12\x1f\n\x1b\x45RROR_CODE_INVALID_ARGUMENT\x10\x01\x12\x1e\n\x1a\x45RROR_CODE_UNAUTHENTICATED\x10\x02\x12 \n\x1c\x45RROR_CODE_PERMISSION_DENIED\x10\x03\x12\x18\n\x14\x45RROR_CODE_NOT_FOUND\x10\x04\x12\x1d\n\x19\x45RROR_CODE_ALREADY_EXISTS\x10\x05\x12\"\n\x1e\x45RROR_CODE_FAILED_PRECONDITION\x10\x06\x12!\n\x1d\x45RROR_CODE_RESOURCE_EXHAUSTED\x10\x07\x12\x1a\n\x16\x45RROR_CODE_UNAVAILABLE\x10\x08\x12\x17\n\x13\x45RROR_CODE_INTERNAL\x10\t:=\n\tsensitive\x12\x1d.google.protobuf.FieldOptions\x18\xb9\x8e\x03 \x01(\x08R\tsensitiveBGZEgithub.com/jamesadewara/atunse-contracts/gen/go/atunse/core/v1;corev1b\x06proto3')
+DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n\x1a\x61tunse/core/v1/types.proto\x12\x0e\x61tunse.core.v1\x1a google/protobuf/descriptor.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\x1d\n\x05OrgId\x12\x14\n\x05value\x18\x01 \x01(\tR\x05value\"\x1e\n\x06UserId\x12\x14\n\x05value\x18\x01 \x01(\tR\x05value\"\x1e\n\x06\x43\x61seId\x12\x14\n\x05value\x18\x01 \x01(\tR\x05value\"\x1f\n\x07\x45ventId\x12\x14\n\x05value\x18\x01 \x01(\tR\x05value\" \n\x08ReportId\x12\x14\n\x05value\x18\x01 \x01(\tR\x05value\"\"\n\nProposalId\x12\x14\n\x05value\x18\x01 \x01(\tR\x05value\"\x1e\n\x06PlanId\x12\x14\n\x05value\x18\x01 \x01(\tR\x05value\"\x1f\n\x07GrantId\x12\x14\n\x05value\x18\x01 \x01(\tR\x05value\"\"\n\nEvidenceId\x12\x14\n\x05value\x18\x01 \x01(\tR\x05value\"\"\n\nApprovalId\x12\x14\n\x05value\x18\x01 \x01(\tR\x05value\"\"\n\nToolCallId\x12\x14\n\x05value\x18\x01 \x01(\tR\x05value\"\"\n\nSnapshotId\x12\x14\n\x05value\x18\x01 \x01(\tR\x05value\"\x1f\n\x07QuoteId\x12\x14\n\x05value\x18\x01 \x01(\tR\x05value\"\x1e\n\x06HoldId\x12\x14\n\x05value\x18\x01 \x01(\tR\x05value\"!\n\tPaymentId\x12\x14\n\x05value\x18\x01 \x01(\tR\x05value\"\x1f\n\x07MediaId\x12\x14\n\x05value\x18\x01 \x01(\tR\x05value\" \n\x08UploadId\x12\x14\n\x05value\x18\x01 \x01(\tR\x05value\"&\n\x0eOrganizationId\x12\x14\n\x05value\x18\x01 \x01(\tR\x05value\"$\n\x0cMembershipId\x12\x14\n\x05value\x18\x01 \x01(\tR\x05value\"M\n\x05Money\x12\x1f\n\x0bminor_units\x18\x01 \x01(\x03R\nminorUnits\x12#\n\rcurrency_code\x18\x02 \x01(\tR\x0c\x63urrencyCode\"y\n\tTimeRange\x12\x37\n\tstarts_at\x18\x01 \x01(\x0b\x32\x1a.google.protobuf.TimestampR\x08startsAt\x12\x33\n\x07\x65nds_at\x18\x02 \x01(\x0b\x32\x1a.google.protobuf.TimestampR\x06\x65ndsAt\"\x98\x01\n\x05\x45rror\x12-\n\x04\x63ode\x18\x01 \x01(\x0e\x32\x19.atunse.core.v1.ErrorCodeR\x04\x63ode\x12\'\n\x0csafe_message\x18\x02 \x01(\tB\x04\xc8\xf3\x18\x01R\x0bsafeMessage\x12\x19\n\x08trace_id\x18\x03 \x01(\tR\x07traceId\x12\x1c\n\tretryable\x18\x04 \x01(\x08R\tretryable\"O\n\x0bPageRequest\x12\x1b\n\tpage_size\x18\x01 \x01(\x05R\x08pageSize\x12#\n\npage_token\x18\x02 \x01(\tB\x04\xc8\xf3\x18\x01R\tpageToken\"S\n\x08PageInfo\x12,\n\x0fnext_page_token\x18\x01 \x01(\tB\x04\xc8\xf3\x18\x01R\rnextPageToken\x12\x19\n\x08has_more\x18\x02 \x01(\x08R\x07hasMore\"h\n\x0cTraceContext\x12\x19\n\x08trace_id\x18\x01 \x01(\tR\x07traceId\x12\x17\n\x07span_id\x18\x02 \x01(\tR\x06spanId\x12$\n\x0eparent_span_id\x18\x03 \x01(\tR\x0cparentSpanId*\xbf\x02\n\tErrorCode\x12\x1a\n\x16\x45RROR_CODE_UNSPECIFIED\x10\x00\x12\x1f\n\x1b\x45RROR_CODE_INVALID_ARGUMENT\x10\x01\x12\x1e\n\x1a\x45RROR_CODE_UNAUTHENTICATED\x10\x02\x12 \n\x1c\x45RROR_CODE_PERMISSION_DENIED\x10\x03\x12\x18\n\x14\x45RROR_CODE_NOT_FOUND\x10\x04\x12\x1d\n\x19\x45RROR_CODE_ALREADY_EXISTS\x10\x05\x12\"\n\x1e\x45RROR_CODE_FAILED_PRECONDITION\x10\x06\x12!\n\x1d\x45RROR_CODE_RESOURCE_EXHAUSTED\x10\x07\x12\x1a\n\x16\x45RROR_CODE_UNAVAILABLE\x10\x08\x12\x17\n\x13\x45RROR_CODE_INTERNAL\x10\t:=\n\tsensitive\x12\x1d.google.protobuf.FieldOptions\x18\xb9\x8e\x03 \x01(\x08R\tsensitiveBGZEgithub.com/jamesadewara/atunse-contracts/gen/go/atunse/core/v1;corev1b\x06proto3')
 
 _globals = globals()
 _builder.BuildMessageAndEnumDescriptors(DESCRIPTOR, _globals)
@@ -40,8 +40,8 @@ if not _descriptor._USE_C_DESCRIPTORS:
   _globals['_PAGEREQUEST'].fields_by_name['page_token']._serialized_options = b'\310\363\030\001'
   _globals['_PAGEINFO'].fields_by_name['next_page_token']._loaded_options = None
   _globals['_PAGEINFO'].fields_by_name['next_page_token']._serialized_options = b'\310\363\030\001'
-  _globals['_ERRORCODE']._serialized_start=1150
-  _globals['_ERRORCODE']._serialized_end=1469
+  _globals['_ERRORCODE']._serialized_start=1395
+  _globals['_ERRORCODE']._serialized_end=1714
   _globals['_ORGID']._serialized_start=113
   _globals['_ORGID']._serialized_end=142
   _globals['_USERID']._serialized_start=144
@@ -66,16 +66,30 @@ if not _descriptor._USE_C_DESCRIPTORS:
   _globals['_TOOLCALLID']._serialized_end=482
   _globals['_SNAPSHOTID']._serialized_start=484
   _globals['_SNAPSHOTID']._serialized_end=518
-  _globals['_MONEY']._serialized_start=520
-  _globals['_MONEY']._serialized_end=597
-  _globals['_TIMERANGE']._serialized_start=599
-  _globals['_TIMERANGE']._serialized_end=720
-  _globals['_ERROR']._serialized_start=723
-  _globals['_ERROR']._serialized_end=875
-  _globals['_PAGEREQUEST']._serialized_start=877
-  _globals['_PAGEREQUEST']._serialized_end=956
-  _globals['_PAGEINFO']._serialized_start=958
-  _globals['_PAGEINFO']._serialized_end=1041
-  _globals['_TRACECONTEXT']._serialized_start=1043
-  _globals['_TRACECONTEXT']._serialized_end=1147
+  _globals['_QUOTEID']._serialized_start=520
+  _globals['_QUOTEID']._serialized_end=551
+  _globals['_HOLDID']._serialized_start=553
+  _globals['_HOLDID']._serialized_end=583
+  _globals['_PAYMENTID']._serialized_start=585
+  _globals['_PAYMENTID']._serialized_end=618
+  _globals['_MEDIAID']._serialized_start=620
+  _globals['_MEDIAID']._serialized_end=651
+  _globals['_UPLOADID']._serialized_start=653
+  _globals['_UPLOADID']._serialized_end=685
+  _globals['_ORGANIZATIONID']._serialized_start=687
+  _globals['_ORGANIZATIONID']._serialized_end=725
+  _globals['_MEMBERSHIPID']._serialized_start=727
+  _globals['_MEMBERSHIPID']._serialized_end=763
+  _globals['_MONEY']._serialized_start=765
+  _globals['_MONEY']._serialized_end=842
+  _globals['_TIMERANGE']._serialized_start=844
+  _globals['_TIMERANGE']._serialized_end=965
+  _globals['_ERROR']._serialized_start=968
+  _globals['_ERROR']._serialized_end=1120
+  _globals['_PAGEREQUEST']._serialized_start=1122
+  _globals['_PAGEREQUEST']._serialized_end=1201
+  _globals['_PAGEINFO']._serialized_start=1203
+  _globals['_PAGEINFO']._serialized_end=1286
+  _globals['_TRACECONTEXT']._serialized_start=1288
+  _globals['_TRACECONTEXT']._serialized_end=1392
 # @@protoc_insertion_point(module_scope)

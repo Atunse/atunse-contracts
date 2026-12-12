@@ -1,0 +1,72 @@
+syntax = "proto3";
+
+package atunse.audit.v1;
+
+import "atunse/core/v1/types.proto";
+import "atunse/events/v1/events.proto";
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/jamesadewara/atunse-contracts/gen/go/atunse/audit/v1;auditv1";
+
+message AuditEventDraft {
+  atunse.core.v1.EventId event_id = 1;
+  google.protobuf.Timestamp occurred_at = 2;
+  atunse.events.v1.AuditActorType actor_type = 3;
+  string actor_id = 4 [(atunse.core.v1.sensitive) = true];
+  string action = 5;
+  string resource_type = 6;
+  string resource_id = 7 [(atunse.core.v1.sensitive) = true];
+  string outcome = 8 [(atunse.core.v1.sensitive) = true];
+  atunse.core.v1.TraceContext trace = 9;
+  map<string, string> details = 10 [(atunse.core.v1.sensitive) = true];
+}
+
+message AppendEventRequest {
+  AuditEventDraft event = 1;
+  string idempotency_key = 2 [(atunse.core.v1.sensitive) = true];
+}
+
+enum AppendEventStatus {
+  APPEND_EVENT_STATUS_UNSPECIFIED = 0;
+  APPEND_EVENT_STATUS_QUEUED = 1;
+  APPEND_EVENT_STATUS_PERSISTED = 2;
+}
+
+message AppendEventResponse {
+  atunse.events.v1.AuditEvent event = 1;
+  // Empty while status is QUEUED; the upstream writer assigns the chain hash.
+  string chain_hash = 2;
+  AppendEventStatus status = 3;
+  string upstream_audit_id = 4;
+}
+
+message ListEventsRequest {
+  atunse.core.v1.PageRequest page = 1;
+  google.protobuf.Timestamp from_time = 2;
+  google.protobuf.Timestamp to_time = 3;
+  string action = 4;
+  string resource_type = 5;
+}
+
+message ListEventsResponse {
+  repeated atunse.events.v1.AuditEvent events = 1;
+  atunse.core.v1.PageInfo page_info = 2;
+}
+
+message VerifyChainRequest {
+  atunse.core.v1.EventId from_event_id = 1;
+  atunse.core.v1.EventId through_event_id = 2;
+}
+
+message VerifyChainResponse {
+  bool valid = 1;
+  atunse.core.v1.EventId last_verified_event_id = 2;
+  string safe_message = 3 [(atunse.core.v1.sensitive) = true];
+  google.protobuf.Timestamp verified_at = 4;
+}
+
+service AuditService {
+  rpc AppendEvent(AppendEventRequest) returns (AppendEventResponse);
+  rpc ListEvents(ListEventsRequest) returns (ListEventsResponse);
+  rpc VerifyChain(VerifyChainRequest) returns (VerifyChainResponse);
+}

@@ -12,7 +12,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file atunse/core/v1/types.proto.
  */
 export const file_atunse_core_v1_types: GenFile = /*@__PURE__*/
-  fileDesc("ChphdHVuc2UvY29yZS92MS90eXBlcy5wcm90bxIOYXR1bnNlLmNvcmUudjEiFgoFT3JnSWQSDQoFdmFsdWUYASABKAkiFwoGVXNlcklkEg0KBXZhbHVlGAEgASgJIhcKBkNhc2VJZBINCgV2YWx1ZRgBIAEoCSIYCgdFdmVudElkEg0KBXZhbHVlGAEgASgJIhkKCFJlcG9ydElkEg0KBXZhbHVlGAEgASgJIhsKClByb3Bvc2FsSWQSDQoFdmFsdWUYASABKAkiFwoGUGxhbklkEg0KBXZhbHVlGAEgASgJIhgKB0dyYW50SWQSDQoFdmFsdWUYASABKAkiGwoKRXZpZGVuY2VJZBINCgV2YWx1ZRgBIAEoCSIbCgpBcHByb3ZhbElkEg0KBXZhbHVlGAEgASgJIhsKClRvb2xDYWxsSWQSDQoFdmFsdWUYASABKAkiGwoKU25hcHNob3RJZBINCgV2YWx1ZRgBIAEoCSIzCgVNb25leRITCgttaW5vcl91bml0cxgBIAEoAxIVCg1jdXJyZW5jeV9jb2RlGAIgASgJImcKCVRpbWVSYW5nZRItCglzdGFydHNfYXQYASABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEisKB2VuZHNfYXQYAiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wInEKBUVycm9yEicKBGNvZGUYASABKA4yGS5hdHVuc2UuY29yZS52MS5FcnJvckNvZGUSGgoMc2FmZV9tZXNzYWdlGAIgASgJQgTI8xgBEhAKCHRyYWNlX2lkGAMgASgJEhEKCXJldHJ5YWJsZRgEIAEoCCI6CgtQYWdlUmVxdWVzdBIRCglwYWdlX3NpemUYASABKAUSGAoKcGFnZV90b2tlbhgCIAEoCUIEyPMYASI7CghQYWdlSW5mbxIdCg9uZXh0X3BhZ2VfdG9rZW4YASABKAlCBMjzGAESEAoIaGFzX21vcmUYAiABKAgiSQoMVHJhY2VDb250ZXh0EhAKCHRyYWNlX2lkGAEgASgJEg8KB3NwYW5faWQYAiABKAkSFgoOcGFyZW50X3NwYW5faWQYAyABKAkqvwIKCUVycm9yQ29kZRIaChZFUlJPUl9DT0RFX1VOU1BFQ0lGSUVEEAASHwobRVJST1JfQ09ERV9JTlZBTElEX0FSR1VNRU5UEAESHgoaRVJST1JfQ09ERV9VTkFVVEhFTlRJQ0FURUQQAhIgChxFUlJPUl9DT0RFX1BFUk1JU1NJT05fREVOSUVEEAMSGAoURVJST1JfQ09ERV9OT1RfRk9VTkQQBBIdChlFUlJPUl9DT0RFX0FMUkVBRFlfRVhJU1RTEAUSIgoeRVJST1JfQ09ERV9GQUlMRURfUFJFQ09ORElUSU9OEAYSIQodRVJST1JfQ09ERV9SRVNPVVJDRV9FWEhBVVNURUQQBxIaChZFUlJPUl9DT0RFX1VOQVZBSUxBQkxFEAgSFwoTRVJST1JfQ09ERV9JTlRFUk5BTBAJOj0KCXNlbnNpdGl2ZRIdLmdvb2dsZS5wcm90b2J1Zi5GaWVsZE9wdGlvbnMYuY4DIAEoCFIJc2Vuc2l0aXZlQkdaRWdpdGh1Yi5jb20vamFtZXNhZGV3YXJhL2F0dW5zZS1jb250cmFjdHMvZ2VuL2dvL2F0dW5zZS9jb3JlL3YxO2NvcmV2MWIGcHJvdG8z", [file_google_protobuf_descriptor, file_google_protobuf_timestamp]);
+  fileDesc("ChphdHVuc2UvY29yZS92MS90eXBlcy5wcm90bxIOYXR1bnNlLmNvcmUudjEiFgoFT3JnSWQSDQoFdmFsdWUYASABKAkiFwoGVXNlcklkEg0KBXZhbHVlGAEgASgJIhcKBkNhc2VJZBINCgV2YWx1ZRgBIAEoCSIYCgdFdmVudElkEg0KBXZhbHVlGAEgASgJIhkKCFJlcG9ydElkEg0KBXZhbHVlGAEgASgJIhsKClByb3Bvc2FsSWQSDQoFdmFsdWUYASABKAkiFwoGUGxhbklkEg0KBXZhbHVlGAEgASgJIhgKB0dyYW50SWQSDQoFdmFsdWUYASABKAkiGwoKRXZpZGVuY2VJZBINCgV2YWx1ZRgBIAEoCSIbCgpBcHByb3ZhbElkEg0KBXZhbHVlGAEgASgJIhsKClRvb2xDYWxsSWQSDQoFdmFsdWUYASABKAkiGwoKU25hcHNob3RJZBINCgV2YWx1ZRgBIAEoCSIYCgdRdW90ZUlkEg0KBXZhbHVlGAEgASgJIhcKBkhvbGRJZBINCgV2YWx1ZRgBIAEoCSIaCglQYXltZW50SWQSDQoFdmFsdWUYASABKAkiGAoHTWVkaWFJZBINCgV2YWx1ZRgBIAEoCSIZCghVcGxvYWRJZBINCgV2YWx1ZRgBIAEoCSIfCg5Pcmdhbml6YXRpb25JZBINCgV2YWx1ZRgBIAEoCSIdCgxNZW1iZXJzaGlwSWQSDQoFdmFsdWUYASABKAkiMwoFTW9uZXkSEwoLbWlub3JfdW5pdHMYASABKAMSFQoNY3VycmVuY3lfY29kZRgCIAEoCSJnCglUaW1lUmFuZ2USLQoJc3RhcnRzX2F0GAEgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIrCgdlbmRzX2F0GAIgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcCJxCgVFcnJvchInCgRjb2RlGAEgASgOMhkuYXR1bnNlLmNvcmUudjEuRXJyb3JDb2RlEhoKDHNhZmVfbWVzc2FnZRgCIAEoCUIEyPMYARIQCgh0cmFjZV9pZBgDIAEoCRIRCglyZXRyeWFibGUYBCABKAgiOgoLUGFnZVJlcXVlc3QSEQoJcGFnZV9zaXplGAEgASgFEhgKCnBhZ2VfdG9rZW4YAiABKAlCBMjzGAEiOwoIUGFnZUluZm8SHQoPbmV4dF9wYWdlX3Rva2VuGAEgASgJQgTI8xgBEhAKCGhhc19tb3JlGAIgASgIIkkKDFRyYWNlQ29udGV4dBIQCgh0cmFjZV9pZBgBIAEoCRIPCgdzcGFuX2lkGAIgASgJEhYKDnBhcmVudF9zcGFuX2lkGAMgASgJKr8CCglFcnJvckNvZGUSGgoWRVJST1JfQ09ERV9VTlNQRUNJRklFRBAAEh8KG0VSUk9SX0NPREVfSU5WQUxJRF9BUkdVTUVOVBABEh4KGkVSUk9SX0NPREVfVU5BVVRIRU5USUNBVEVEEAISIAocRVJST1JfQ09ERV9QRVJNSVNTSU9OX0RFTklFRBADEhgKFEVSUk9SX0NPREVfTk9UX0ZPVU5EEAQSHQoZRVJST1JfQ09ERV9BTFJFQURZX0VYSVNUUxAFEiIKHkVSUk9SX0NPREVfRkFJTEVEX1BSRUNPTkRJVElPThAGEiEKHUVSUk9SX0NPREVfUkVTT1VSQ0VfRVhIQVVTVEVEEAcSGgoWRVJST1JfQ09ERV9VTkFWQUlMQUJMRRAIEhcKE0VSUk9SX0NPREVfSU5URVJOQUwQCTo9CglzZW5zaXRpdmUSHS5nb29nbGUucHJvdG9idWYuRmllbGRPcHRpb25zGLmOAyABKAhSCXNlbnNpdGl2ZUJHWkVnaXRodWIuY29tL2phbWVzYWRld2FyYS9hdHVuc2UtY29udHJhY3RzL2dlbi9nby9hdHVuc2UvY29yZS92MTtjb3JldjFiBnByb3RvMw", [file_google_protobuf_descriptor, file_google_protobuf_timestamp]);
 
 /**
  * @generated from message atunse.core.v1.OrgId
@@ -219,6 +219,125 @@ export const SnapshotIdSchema: GenMessage<SnapshotId> = /*@__PURE__*/
   messageDesc(file_atunse_core_v1_types, 11);
 
 /**
+ * @generated from message atunse.core.v1.QuoteId
+ */
+export type QuoteId = Message<"atunse.core.v1.QuoteId"> & {
+  /**
+   * @generated from field: string value = 1;
+   */
+  value: string;
+};
+
+/**
+ * Describes the message atunse.core.v1.QuoteId.
+ * Use `create(QuoteIdSchema)` to create a new message.
+ */
+export const QuoteIdSchema: GenMessage<QuoteId> = /*@__PURE__*/
+  messageDesc(file_atunse_core_v1_types, 12);
+
+/**
+ * @generated from message atunse.core.v1.HoldId
+ */
+export type HoldId = Message<"atunse.core.v1.HoldId"> & {
+  /**
+   * @generated from field: string value = 1;
+   */
+  value: string;
+};
+
+/**
+ * Describes the message atunse.core.v1.HoldId.
+ * Use `create(HoldIdSchema)` to create a new message.
+ */
+export const HoldIdSchema: GenMessage<HoldId> = /*@__PURE__*/
+  messageDesc(file_atunse_core_v1_types, 13);
+
+/**
+ * @generated from message atunse.core.v1.PaymentId
+ */
+export type PaymentId = Message<"atunse.core.v1.PaymentId"> & {
+  /**
+   * @generated from field: string value = 1;
+   */
+  value: string;
+};
+
+/**
+ * Describes the message atunse.core.v1.PaymentId.
+ * Use `create(PaymentIdSchema)` to create a new message.
+ */
+export const PaymentIdSchema: GenMessage<PaymentId> = /*@__PURE__*/
+  messageDesc(file_atunse_core_v1_types, 14);
+
+/**
+ * @generated from message atunse.core.v1.MediaId
+ */
+export type MediaId = Message<"atunse.core.v1.MediaId"> & {
+  /**
+   * @generated from field: string value = 1;
+   */
+  value: string;
+};
+
+/**
+ * Describes the message atunse.core.v1.MediaId.
+ * Use `create(MediaIdSchema)` to create a new message.
+ */
+export const MediaIdSchema: GenMessage<MediaId> = /*@__PURE__*/
+  messageDesc(file_atunse_core_v1_types, 15);
+
+/**
+ * @generated from message atunse.core.v1.UploadId
+ */
+export type UploadId = Message<"atunse.core.v1.UploadId"> & {
+  /**
+   * @generated from field: string value = 1;
+   */
+  value: string;
+};
+
+/**
+ * Describes the message atunse.core.v1.UploadId.
+ * Use `create(UploadIdSchema)` to create a new message.
+ */
+export const UploadIdSchema: GenMessage<UploadId> = /*@__PURE__*/
+  messageDesc(file_atunse_core_v1_types, 16);
+
+/**
+ * @generated from message atunse.core.v1.OrganizationId
+ */
+export type OrganizationId = Message<"atunse.core.v1.OrganizationId"> & {
+  /**
+   * @generated from field: string value = 1;
+   */
+  value: string;
+};
+
+/**
+ * Describes the message atunse.core.v1.OrganizationId.
+ * Use `create(OrganizationIdSchema)` to create a new message.
+ */
+export const OrganizationIdSchema: GenMessage<OrganizationId> = /*@__PURE__*/
+  messageDesc(file_atunse_core_v1_types, 17);
+
+/**
+ * @generated from message atunse.core.v1.MembershipId
+ */
+export type MembershipId = Message<"atunse.core.v1.MembershipId"> & {
+  /**
+   * @generated from field: string value = 1;
+   */
+  value: string;
+};
+
+/**
+ * Describes the message atunse.core.v1.MembershipId.
+ * Use `create(MembershipIdSchema)` to create a new message.
+ */
+export const MembershipIdSchema: GenMessage<MembershipId> = /*@__PURE__*/
+  messageDesc(file_atunse_core_v1_types, 18);
+
+/**
  * @generated from message atunse.core.v1.Money
  */
 export type Money = Message<"atunse.core.v1.Money"> & {
@@ -238,7 +357,7 @@ export type Money = Message<"atunse.core.v1.Money"> & {
  * Use `create(MoneySchema)` to create a new message.
  */
 export const MoneySchema: GenMessage<Money> = /*@__PURE__*/
-  messageDesc(file_atunse_core_v1_types, 12);
+  messageDesc(file_atunse_core_v1_types, 19);
 
 /**
  * @generated from message atunse.core.v1.TimeRange
@@ -260,7 +379,7 @@ export type TimeRange = Message<"atunse.core.v1.TimeRange"> & {
  * Use `create(TimeRangeSchema)` to create a new message.
  */
 export const TimeRangeSchema: GenMessage<TimeRange> = /*@__PURE__*/
-  messageDesc(file_atunse_core_v1_types, 13);
+  messageDesc(file_atunse_core_v1_types, 20);
 
 /**
  * @generated from message atunse.core.v1.Error
@@ -292,7 +411,7 @@ export type Error = Message<"atunse.core.v1.Error"> & {
  * Use `create(ErrorSchema)` to create a new message.
  */
 export const ErrorSchema: GenMessage<Error> = /*@__PURE__*/
-  messageDesc(file_atunse_core_v1_types, 14);
+  messageDesc(file_atunse_core_v1_types, 21);
 
 /**
  * @generated from message atunse.core.v1.PageRequest
@@ -314,7 +433,7 @@ export type PageRequest = Message<"atunse.core.v1.PageRequest"> & {
  * Use `create(PageRequestSchema)` to create a new message.
  */
 export const PageRequestSchema: GenMessage<PageRequest> = /*@__PURE__*/
-  messageDesc(file_atunse_core_v1_types, 15);
+  messageDesc(file_atunse_core_v1_types, 22);
 
 /**
  * @generated from message atunse.core.v1.PageInfo
@@ -336,7 +455,7 @@ export type PageInfo = Message<"atunse.core.v1.PageInfo"> & {
  * Use `create(PageInfoSchema)` to create a new message.
  */
 export const PageInfoSchema: GenMessage<PageInfo> = /*@__PURE__*/
-  messageDesc(file_atunse_core_v1_types, 16);
+  messageDesc(file_atunse_core_v1_types, 23);
 
 /**
  * @generated from message atunse.core.v1.TraceContext
@@ -363,7 +482,7 @@ export type TraceContext = Message<"atunse.core.v1.TraceContext"> & {
  * Use `create(TraceContextSchema)` to create a new message.
  */
 export const TraceContextSchema: GenMessage<TraceContext> = /*@__PURE__*/
-  messageDesc(file_atunse_core_v1_types, 17);
+  messageDesc(file_atunse_core_v1_types, 24);
 
 /**
  * @generated from enum atunse.core.v1.ErrorCode

@@ -1,0 +1,1186 @@
+openapi: 3.1.0
+info:
+  title: Atunse Platform API
+  version: 1.0.0
+  description: Public identity, profile, organization, membership, invitation, and grant API.
+servers:
+  - url: https://platform.atunse.example
+tags:
+  - name: Authentication
+  - name: Account
+  - name: Organizations
+  - name: Invitations
+paths:
+  /v1/auth/signup:
+    post:
+      operationId: signUp
+      tags: [Authentication]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password, displayName]
+              properties:
+                email:
+                  type: string
+                  format: email
+                  maxLength: 254
+                password:
+                  type: string
+                  format: password
+                  minLength: 12
+                  maxLength: 256
+                  x-sensitive: true
+                displayName:
+                  type: string
+                  minLength: 1
+                  maxLength: 120
+              additionalProperties: false
+      responses:
+        "202":
+          description: Signup accepted; verification is required before account use or signup credit.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Accepted"
+        default:
+          $ref: "#/components/responses/Error"
+  /v1/auth/login:
+    post:
+      operationId: logIn
+      tags: [Authentication]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email:
+                  type: string
+                  format: email
+                password:
+                  type: string
+                  format: password
+                  x-sensitive: true
+              additionalProperties: false
+      responses:
+        "200":
+          description: Tokens for a verified active account.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TokenPair"
+        "401":
+          description: Generic invalid-credentials response; must not reveal account existence.
+          content:
+            application/json:
+              schema:
+                $ref: "./common.yaml#/components/schemas/ErrorEnvelope"
+        default:
+          $ref: "#/components/responses/Error"
+  /v1/auth/email/verify:
+    post:
+      operationId: verifyEmail
+      tags: [Authentication]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [token]
+              properties:
+                token:
+                  type: string
+                  minLength: 1
+                  x-sensitive: true
+              additionalProperties: false
+      responses:
+        "204":
+          description: Email verified.
+        default:
+          $ref: "#/components/responses/Error"
+  /v1/auth/email/verification:
+    post:
+      operationId: resendEmailVerification
+      tags: [Authentication]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email]
+              properties:
+                email:
+                  type: string
+                  format: email
+              additionalProperties: false
+      responses:
+        "202":
+          description: Generic response that does not disclose whether an account exists.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Accepted"
+        default:
+          $ref: "#/components/responses/Error"
+  /v1/auth/password-reset:
+    post:
+      operationId: requestPasswordReset
+      tags: [Authentication]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email]
+              properties:
+                email:
+                  type: string
+                  format: email
+              additionalProperties: false
+      responses:
+        "202":
+          description: Generic response that does not disclose whether an account exists.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Accepted"
+        default:
+          $ref: "#/components/responses/Error"
+  /v1/auth/password-reset/confirm:
+    post:
+      operationId: confirmPasswordReset
+      tags: [Authentication]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [token, newPassword]
+              properties:
+                token:
+                  type: string
+                  x-sensitive: true
+                newPassword:
+                  type: string
+                  format: password
+                  minLength: 12
+                  maxLength: 256
+                  x-sensitive: true
+              additionalProperties: false
+      responses:
+        "204":
+          description: Password changed; existing sessions are invalidated.
+        default:
+          $ref: "#/components/responses/Error"
+  /v1/auth/refresh:
+    post:
+      operationId: refreshSession
+      tags: [Authentication]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [refreshToken]
+              properties:
+                refreshToken:
+                  type: string
+                  x-sensitive: true
+              additionalProperties: false
+      responses:
+        "200":
+          description: Rotated refresh and access tokens.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TokenPair"
+        default:
+          $ref: "#/components/responses/Error"
+  /v1/auth/logout:
+    post:
+      operationId: logOut
+      tags: [Authentication]
+      security:
+        - BearerAuth: []
+      responses:
+        "204":
+          description: Current session revoked.
+        default:
+          $ref: "#/components/responses/Error"
+  /v1/invitations/accept:
+    post:
+      operationId: acceptInvitation
+      tags: [Invitations]
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [token]
+              properties:
+                token:
+                  type: string
+                  x-sensitive: true
+              additionalProperties: false
+      responses:
+        "200":
+          description: Invitation accepted and membership activated.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Membership"
+        default:
+          $ref: "#/components/responses/Error"
+  /v1/me/email-change:
+    post:
+      operationId: requestEmailChange
+      tags: [Account]
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [newEmail, currentPassword]
+              properties:
+                newEmail:
+                  type: string
+                  format: email
+                  maxLength: 254
+                currentPassword:
+                  type: string
+                  format: password
+                  x-sensitive: true
+              additionalProperties: false
+      responses:
+        "202":
+          description: Verification sent; the current email remains active until confirmation.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Accepted"
+        default:
+          $ref: "#/components/responses/Error"
+  /v1/me/email-change/confirm:
+    post:
+      operationId: confirmEmailChange
+      tags: [Account]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [token]
+              properties:
+                token:
+                  type: string
+                  x-sensitive: true
+              additionalProperties: false
+      responses:
+        "204":
+          description: Email updated after single-use verification; active sessions are invalidated.
+        default:
+          $ref: "#/components/responses/Error"
+  /v1/me:
+    get:
+      operationId: getCurrentUser
+      tags: [Account]
+      security:
+        - BearerAuth: []
+      responses:
+        "200":
+          description: Current authenticated user's profile.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Profile"
+        default:
+          $ref: "#/components/responses/Error"
+    patch:
+      operationId: updateCurrentUser
+      tags: [Account]
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              minProperties: 1
+              properties:
+                displayName:
+                  type: string
+                  minLength: 1
+                  maxLength: 120
+                phone:
+                  type: string
+                  maxLength: 32
+                timezone:
+                  type: string
+                  maxLength: 64
+                language:
+                  type: string
+                  maxLength: 16
+                avatarMediaId:
+                  type: string
+                  format: uuid
+              additionalProperties: false
+      responses:
+        "200":
+          description: Updated profile.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Profile"
+        default:
+          $ref: "#/components/responses/Error"
+  /v1/me/exports:
+    post:
+      operationId: requestDataExport
+      tags: [Account]
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      responses:
+        "202":
+          description: Export request accepted; ready exports use a short-lived download URL.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExportJob"
+        default:
+          $ref: "#/components/responses/Error"
+  /v1/me/exports/{exportId}:
+    get:
+      operationId: getDataExport
+      tags: [Account]
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: exportId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Export job status and, when ready, a short-lived signed URL.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExportJob"
+        default:
+          $ref: "#/components/responses/Error"
+  /v1/me/deletion-request:
+    post:
+      operationId: requestAccountDeletion
+      tags: [Account]
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [currentPassword]
+              properties:
+                currentPassword:
+                  type: string
+                  format: password
+                  x-sensitive: true
+              additionalProperties: false
+      responses:
+        "202":
+          description: Deletion request accepted for the published account and retention policy.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Accepted"
+        default:
+          $ref: "#/components/responses/Error"
+  /v1/me/sessions:
+    get:
+      operationId: listSessions
+      tags: [Account]
+      security:
+        - BearerAuth: []
+      responses:
+        "200":
+          description: Active sessions for the authenticated user.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [sessions]
+                properties:
+                  sessions:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Session"
+        default:
+          $ref: "#/components/responses/Error"
+  /v1/me/sessions/{sessionId}:
+    delete:
+      operationId: revokeSession
+      tags: [Account]
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: sessionId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "204":
+          description: Session revoked.
+        default:
+          $ref: "#/components/responses/Error"
+  /v1/organizations:
+    get:
+      operationId: listOrganizations
+      tags: [Organizations]
+      security:
+        - BearerAuth: []
+      responses:
+        "200":
+          description: Organizations the authenticated user belongs to.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [organizations]
+                properties:
+                  organizations:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Organization"
+        default:
+          $ref: "#/components/responses/Error"
+    post:
+      operationId: createOrganization
+      tags: [Organizations]
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name]
+              properties:
+                name:
+                  type: string
+                  minLength: 1
+                  maxLength: 160
+              additionalProperties: false
+      responses:
+        "201":
+          description: Organization created with the creator as its initial owner.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Organization"
+        default:
+          $ref: "#/components/responses/Error"
+  /v1/organizations/{orgId}:
+    parameters:
+      - $ref: "#/components/parameters/OrgId"
+    get:
+      operationId: getOrganization
+      tags: [Organizations]
+      security:
+        - BearerAuth: []
+      description: orgId selects a resource; membership and permissions are always checked from verified claims.
+      responses:
+        "200":
+          description: Organization visible to the authenticated user.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Organization"
+        default:
+          $ref: "#/components/responses/Error"
+    patch:
+      operationId: updateOrganization
+      tags: [Organizations]
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              minProperties: 1
+              properties:
+                name:
+                  type: string
+                  minLength: 1
+                  maxLength: 160
+                billingEmail:
+                  type: string
+                  format: email
+                  maxLength: 254
+                logoMediaId:
+                  type: string
+                  format: uuid
+              additionalProperties: false
+      responses:
+        "200":
+          description: Updated organization.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Organization"
+        default:
+          $ref: "#/components/responses/Error"
+  /v1/organizations/{orgId}/members:
+    parameters:
+      - $ref: "#/components/parameters/OrgId"
+    get:
+      operationId: listOrganizationMembers
+      tags: [Organizations]
+      security:
+        - BearerAuth: []
+      responses:
+        "200":
+          description: Members the caller is allowed to see.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [members]
+                properties:
+                  members:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Membership"
+        default:
+          $ref: "#/components/responses/Error"
+  /v1/organizations/{orgId}/invitations:
+    parameters:
+      - $ref: "#/components/parameters/OrgId"
+    get:
+      operationId: listInvitations
+      tags: [Invitations]
+      security:
+        - BearerAuth: []
+      responses:
+        "200":
+          description: Pending invitations visible to the caller.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [invitations]
+                properties:
+                  invitations:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Invitation"
+        default:
+          $ref: "#/components/responses/Error"
+    post:
+      operationId: inviteOrganizationMember
+      tags: [Invitations]
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, role]
+              properties:
+                email:
+                  type: string
+                  format: email
+                  maxLength: 254
+                role:
+                  $ref: "#/components/schemas/OrganizationRole"
+              additionalProperties: false
+      responses:
+        "201":
+          description: Invitation created with a single-use, expiring acceptance link.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Invitation"
+        default:
+          $ref: "#/components/responses/Error"
+  /v1/organizations/{orgId}/invitations/{invitationId}:
+    parameters:
+      - $ref: "#/components/parameters/OrgId"
+      - name: invitationId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    delete:
+      operationId: cancelInvitation
+      tags: [Invitations]
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      responses:
+        "204":
+          description: Invitation cancelled.
+        default:
+          $ref: "#/components/responses/Error"
+  /v1/organizations/{orgId}/invitations/{invitationId}/resend:
+    parameters:
+      - $ref: "#/components/parameters/OrgId"
+      - name: invitationId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    post:
+      operationId: resendInvitation
+      tags: [Invitations]
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      responses:
+        "202":
+          description: A fresh single-use acceptance link was sent if the invitation is still valid.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Accepted"
+        default:
+          $ref: "#/components/responses/Error"
+  /v1/organizations/{orgId}/members/{membershipId}:
+    parameters:
+      - $ref: "#/components/parameters/OrgId"
+      - name: membershipId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    patch:
+      operationId: updateMemberRole
+      tags: [Organizations]
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [role]
+              properties:
+                role:
+                  $ref: "#/components/schemas/OrganizationRole"
+              additionalProperties: false
+      responses:
+        "200":
+          description: Membership role updated.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Membership"
+        default:
+          $ref: "#/components/responses/Error"
+    delete:
+      operationId: removeOrganizationMember
+      tags: [Organizations]
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      responses:
+        "204":
+          description: Membership removed; last-owner removal is rejected.
+        default:
+          $ref: "#/components/responses/Error"
+  /v1/organizations/{orgId}/ownership-transfers:
+    parameters:
+      - $ref: "#/components/parameters/OrgId"
+    post:
+      operationId: requestOwnershipTransfer
+      tags: [Organizations]
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [targetMembershipId]
+              properties:
+                targetMembershipId:
+                  type: string
+                  format: uuid
+              additionalProperties: false
+      responses:
+        "202":
+          description: Transfer request created; the target owner must accept before ownership changes.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OwnershipTransfer"
+        default:
+          $ref: "#/components/responses/Error"
+  /v1/ownership-transfers/{transferId}/accept:
+    post:
+      operationId: acceptOwnershipTransfer
+      tags: [Organizations]
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: transferId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - $ref: "#/components/parameters/IdempotencyKey"
+      responses:
+        "200":
+          description: Ownership transferred after the target owner's acceptance.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OwnershipTransfer"
+        default:
+          $ref: "#/components/responses/Error"
+  /v1/organizations/{orgId}/grants:
+    parameters:
+      - $ref: "#/components/parameters/OrgId"
+    get:
+      operationId: listOrganizationGrants
+      tags: [Organizations]
+      security:
+        - BearerAuth: []
+      responses:
+        "200":
+          description: Connected-account grants visible to the caller; secrets are never returned.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [grants]
+                properties:
+                  grants:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Grant"
+        default:
+          $ref: "#/components/responses/Error"
+  /v1/organizations/{orgId}/grants/{grantId}:
+    parameters:
+      - $ref: "#/components/parameters/OrgId"
+      - name: grantId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    delete:
+      operationId: revokeGrant
+      tags: [Organizations]
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      responses:
+        "204":
+          description: Grant revoked and revocation audited.
+        default:
+          $ref: "#/components/responses/Error"
+  /v1/organizations/{orgId}/api-keys:
+    parameters:
+      - $ref: "#/components/parameters/OrgId"
+    get:
+      operationId: listApiKeys
+      tags: [Organizations]
+      security:
+        - BearerAuth: []
+      responses:
+        "200":
+          description: API key metadata only; secret material is never returned by list.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [apiKeys]
+                properties:
+                  apiKeys:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/ApiKey"
+        default:
+          $ref: "#/components/responses/Error"
+    post:
+      operationId: createApiKey
+      tags: [Organizations]
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, scopes]
+              properties:
+                name:
+                  type: string
+                  minLength: 1
+                  maxLength: 100
+                scopes:
+                  type: array
+                  minItems: 1
+                  uniqueItems: true
+                  items:
+                    type: string
+                expiresAt:
+                  type: string
+                  format: date-time
+              additionalProperties: false
+      responses:
+        "201":
+          description: Key created; secret is shown once and must not be logged or persisted by the API.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiKeyCreated"
+        default:
+          $ref: "#/components/responses/Error"
+  /v1/organizations/{orgId}/api-keys/{apiKeyId}:
+    parameters:
+      - $ref: "#/components/parameters/OrgId"
+      - name: apiKeyId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    delete:
+      operationId: revokeApiKey
+      tags: [Organizations]
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      responses:
+        "204":
+          description: Key revoked.
+        default:
+          $ref: "#/components/responses/Error"
+  /v1/organizations/{orgId}/api-keys/{apiKeyId}/rotate:
+    post:
+      operationId: rotateApiKey
+      tags: [Organizations]
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/OrgId"
+        - name: apiKeyId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - $ref: "#/components/parameters/IdempotencyKey"
+      responses:
+        "201":
+          description: Key rotated; new secret is shown once and previous key is revoked.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiKeyCreated"
+        default:
+          $ref: "#/components/responses/Error"
+components:
+  securitySchemes:
+    BearerAuth:
+      $ref: "./common.yaml#/components/securitySchemes/BearerAuth"
+  parameters:
+    OrgId:
+      name: orgId
+      in: path
+      required: true
+      description: Resource selector only; never treated as proof of organization membership.
+      schema:
+        type: string
+        format: uuid
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: true
+      schema:
+        type: string
+        minLength: 1
+        maxLength: 255
+      x-sensitive: true
+  responses:
+    Error:
+      description: Safe error with trace correlation.
+      content:
+        application/json:
+          schema:
+            $ref: "./common.yaml#/components/schemas/ErrorEnvelope"
+  schemas:
+    Accepted:
+      type: object
+      required: [accepted]
+      properties:
+        accepted:
+          type: boolean
+      additionalProperties: false
+    ExportJob:
+      type: object
+      required: [exportId, status, createdAt]
+      properties:
+        exportId:
+          type: string
+          format: uuid
+        status:
+          type: string
+          enum: [queued, running, ready, expired, failed]
+        createdAt:
+          type: string
+          format: date-time
+        downloadUrl:
+          type: string
+          format: uri
+          x-sensitive: true
+        expiresAt:
+          type: string
+          format: date-time
+      additionalProperties: false
+    TokenPair:
+      type: object
+      required: [accessToken, refreshToken, tokenType, expiresInSeconds]
+      properties:
+        accessToken:
+          type: string
+          x-sensitive: true
+        refreshToken:
+          type: string
+          x-sensitive: true
+        tokenType:
+          type: string
+          const: Bearer
+        expiresInSeconds:
+          type: integer
+          minimum: 1
+      additionalProperties: false
+    Profile:
+      type: object
+      required: [userId, email, displayName, emailVerified]
+      properties:
+        userId:
+          type: string
+          format: uuid
+        email:
+          type: string
+          format: email
+        displayName:
+          type: string
+        emailVerified:
+          type: boolean
+        phone:
+          type: string
+        timezone:
+          type: string
+        language:
+          type: string
+        avatarMediaId:
+          type: string
+          format: uuid
+      additionalProperties: false
+    Session:
+      type: object
+      required: [sessionId, createdAt, current]
+      properties:
+        sessionId:
+          type: string
+          format: uuid
+        createdAt:
+          type: string
+          format: date-time
+        lastSeenAt:
+          type: string
+          format: date-time
+        current:
+          type: boolean
+        userAgent:
+          type: string
+        approximateLocation:
+          type: string
+      additionalProperties: false
+    Organization:
+      type: object
+      required: [orgId, name, createdAt]
+      properties:
+        orgId:
+          type: string
+          format: uuid
+        name:
+          type: string
+        billingEmail:
+          type: string
+          format: email
+        logoMediaId:
+          type: string
+          format: uuid
+        createdAt:
+          type: string
+          format: date-time
+      additionalProperties: false
+    OrganizationRole:
+      type: string
+      enum: [owner, admin, member, viewer]
+    Membership:
+      type: object
+      required: [membershipId, userId, email, displayName, role, active]
+      properties:
+        membershipId:
+          type: string
+          format: uuid
+        userId:
+          type: string
+          format: uuid
+        email:
+          type: string
+          format: email
+        displayName:
+          type: string
+        role:
+          $ref: "#/components/schemas/OrganizationRole"
+        active:
+          type: boolean
+      additionalProperties: false
+    Invitation:
+      type: object
+      required: [invitationId, email, role, expiresAt, status]
+      properties:
+        invitationId:
+          type: string
+          format: uuid
+        email:
+          type: string
+          format: email
+        role:
+          $ref: "#/components/schemas/OrganizationRole"
+        expiresAt:
+          type: string
+          format: date-time
+        status:
+          type: string
+          enum: [pending, accepted, expired, cancelled]
+      additionalProperties: false
+    Grant:
+      type: object
+      required: [grantId, provider, scopes, status]
+      properties:
+        grantId:
+          type: string
+          format: uuid
+        provider:
+          type: string
+        resourceLabel:
+          type: string
+        scopes:
+          type: array
+          items:
+            type: string
+        expiresAt:
+          type: string
+          format: date-time
+        status:
+          type: string
+          enum: [active, expired, revoked]
+      additionalProperties: false
+    OwnershipTransfer:
+      type: object
+      required: [transferId, status, expiresAt]
+      properties:
+        transferId:
+          type: string
+          format: uuid
+        status:
+          type: string
+          enum: [pending, accepted, expired, cancelled]
+        expiresAt:
+          type: string
+          format: date-time
+      additionalProperties: false
+    ApiKey:
+      type: object
+      required: [apiKeyId, name, scopes, createdAt, status]
+      properties:
+        apiKeyId:
+          type: string
+          format: uuid
+        name:
+          type: string
+        scopes:
+          type: array
+          items:
+            type: string
+        createdAt:
+          type: string
+          format: date-time
+        lastUsedAt:
+          type: string
+          format: date-time
+        expiresAt:
+          type: string
+          format: date-time
+        status:
+          type: string
+          enum: [active, expired, revoked]
+      additionalProperties: false
+    ApiKeyCreated:
+      type: object
+      required: [apiKey, secret]
+      properties:
+        apiKey:
+          $ref: "#/components/schemas/ApiKey"
+        secret:
+          type: string
+          x-sensitive: true
+      additionalProperties: false

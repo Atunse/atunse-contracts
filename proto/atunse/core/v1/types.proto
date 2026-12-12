@@ -59,6 +59,34 @@ message SnapshotId {
   string value = 1;
 }
 
+message QuoteId {
+  string value = 1;
+}
+
+message HoldId {
+  string value = 1;
+}
+
+message PaymentId {
+  string value = 1;
+}
+
+message MediaId {
+  string value = 1;
+}
+
+message UploadId {
+  string value = 1;
+}
+
+message OrganizationId {
+  string value = 1;
+}
+
+message MembershipId {
+  string value = 1;
+}
+
 message Money {
   int64 minor_units = 1;
   string currency_code = 2;

@@ -1,0 +1,431 @@
+package fakes
+
+import (
+	"context"
+	"testing"
+	"time"
+
+	"connectrpc.com/connect/v2"
+	auditv1 "github.com/jamesadewara/atunse-contracts/gen/go/atunse/audit/v1"
+	billingv1 "github.com/jamesadewara/atunse-contracts/gen/go/atunse/billing/v1"
+	corev1 "github.com/jamesadewara/atunse-contracts/gen/go/atunse/core/v1"
+	eventsv1 "github.com/jamesadewara/atunse-contracts/gen/go/atunse/events/v1"
+	gatewayv1 "github.com/jamesadewara/atunse-contracts/gen/go/atunse/gateway/v1"
+	mediav1 "github.com/jamesadewara/atunse-contracts/gen/go/atunse/media/v1"
+	platformv1 "github.com/jamesadewara/atunse-contracts/gen/go/atunse/platform/v1"
+	"google.golang.org/protobuf/types/known/timestamppb"
+	"strings"
+)
+
+const (
+	orgA = "ef913cb1-23a5-43d6-a93d-23775122a891"
+	orgB = "d60b20e1-2be2-4cce-b23d-7eb1cf70e97d"
+)
+
+func testContext(orgID string, scopes ...string) context.Context {
+	return WithVerifiedClaims(context.Background(), &platformv1.TokenClaims{
+		Issuer:      "https://identity.invalid",
+		Audience:    "atunse-test",
+		SubjectId:   "test-service",
+		OrgId:       &corev1.OrgId{Value: orgID},
+		Realm:       platformv1.IdentityRealm_IDENTITY_REALM_SERVICE,
+		Permissions: scopes,
+		ExpiresAt:   timestamppb.New(time.Now().Add(time.Hour)),
+	})
+}
+
+func TestAuditFakeStampsTenantAndVerifiesChain(t *testing.T) {
+	fake := NewAuditFake()
+	request := &auditv1.AppendEventRequest{
+		Event: &auditv1.AuditEventDraft{
+			EventId:      &corev1.EventId{Value: "a61f5c13-e9df-4e8d-a5e7-8808862fb922"},
+			ActorType:    eventsv1.AuditActorType_AUDIT_ACTOR_TYPE_SYSTEM,
+			ActorId:      "control-plane",
+			Action:       "case.created",
+			ResourceType: "case",
+			ResourceId:   "c809ec05-5b58-462b-94f1-38d13e59ee31",
+			OccurredAt:   timestamppb.Now(),
+		},
+		IdempotencyKey: "audit-1",
+	}
+	ctx := testContext(orgA, "audit.event:append", "audit.event:read", "audit.chain:verify")
+	first, err := fake.AppendEvent(ctx, request)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := fake.AppendEvent(ctx, &auditv1.AppendEventRequest{
+		Event:          &auditv1.AuditEventDraft{EventId: &corev1.EventId{Value: "bfe732ca-61a8-4a02-a8b8-2f2c8206f2f1"}},
+		IdempotencyKey: "audit-2",
+	}); err != nil {
+		t.Fatalf("append with optional timestamp and trace omitted: %v", err)
+	}
+	replayed, err := fake.AppendEvent(ctx, request)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if first.GetChainHash() != replayed.GetChainHash() {
+		t.Fatal("idempotent append returned a different chain hash")
+	}
+	if first.GetEvent().GetOrgId().GetValue() != orgA {
+		t.Fatal("audit fake did not derive org_id from verified claims")
+	}
+	listed, err := fake.ListEvents(ctx, &auditv1.ListEventsRequest{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(listed.GetEvents()) != 2 {
+		t.Fatalf("got %d events, want 2", len(listed.GetEvents()))
+	}
+	verified, err := fake.VerifyChain(ctx, &auditv1.VerifyChainRequest{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !verified.GetValid() {
+		t.Fatal("audit chain did not verify")
+	}
+
+	otherTenant, err := fake.ListEvents(testContext(orgB, "audit.event:read"), &auditv1.ListEventsRequest{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(otherTenant.GetEvents()) != 0 {
+		t.Fatal("audit fake leaked events across tenants")
+	}
+}
+
+func TestGatewayFakeRequiresApprovalAndSnapshot(t *testing.T) {
+	fake := NewGatewayFake()
+	ctx := testContext(orgA,
+		"gateway.public-check",
+		"gateway.plan:create",
+		"gateway.snapshot",
+		"gateway.apply",
+		"gateway.verify",
+		"gateway.restore",
+	)
+	check, err := fake.PublicCheck(ctx, &gatewayv1.PublicCheckRequest{
+		Hostname: "example.test",
+		Kind:     gatewayv1.PublicCheckKind_PUBLIC_CHECK_KIND_DNS,
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !check.GetCompleted() || check.GetObservations()[0].GetStatus() != "fixture-only" {
+		t.Fatal("public check fake should return fixture-only output")
+	}
+	if _, err := fake.PublicCheck(ctx, &gatewayv1.PublicCheckRequest{
+		Hostname: "http://127.0.0.1",
+		Kind:     gatewayv1.PublicCheckKind_PUBLIC_CHECK_KIND_DNS,
+	}); connect.CodeOf(err) != connect.CodeInvalidArgument {
+		t.Fatalf("URL input error = %v, want invalid argument", err)
+	}
+
+	created, err := fake.CreatePlan(ctx, &gatewayv1.CreatePlanRequest{
+		CaseId: &corev1.CaseId{Value: "c809ec05-5b58-462b-94f1-38d13e59ee31"},
+		Goal:   "fix the test fixture",
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	plan := created.GetPlan()
+	snapshot, err := fake.SnapshotPlan(ctx, &gatewayv1.SnapshotPlanRequest{
+		PlanId:         plan.GetPlanId(),
+		PlanHash:       plan.GetPlanHash(),
+		IdempotencyKey: "snapshot-1",
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	approval := &corev1.ApprovalId{Value: "b018c7ba-5b85-4be6-b267-a43e5a6829a3"}
+	if _, err := fake.ApplyPlan(ctx, &gatewayv1.ApplyPlanRequest{
+		PlanId:         plan.GetPlanId(),
+		PlanHash:       plan.GetPlanHash(),
+		ApprovalId:     approval,
+		SnapshotId:     snapshot.GetSnapshotId(),
+		IdempotencyKey: "apply-before-approval",
+	}); connect.CodeOf(err) != connect.CodePermissionDenied {
+		t.Fatalf("apply without approval error = %v, want permission denied", err)
+	}
+	if err := fake.ApprovePlan(plan.GetPlanId().GetValue(), plan.GetPlanHash(), approval); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := fake.ApplyPlan(ctx, &gatewayv1.ApplyPlanRequest{
+		PlanId:         plan.GetPlanId(),
+		PlanHash:       plan.GetPlanHash(),
+		ApprovalId:     approval,
+		SnapshotId:     &corev1.SnapshotId{Value: "a2f50e5f-b941-49f6-aebb-2196ace68692"},
+		IdempotencyKey: "apply-without-snapshot",
+	}); connect.CodeOf(err) != connect.CodeFailedPrecondition {
+		t.Fatalf("apply without snapshot error = %v, want failed precondition", err)
+	}
+	applied, err := fake.ApplyPlan(ctx, &gatewayv1.ApplyPlanRequest{
+		PlanId:         plan.GetPlanId(),
+		PlanHash:       plan.GetPlanHash(),
+		ApprovalId:     approval,
+		SnapshotId:     snapshot.GetSnapshotId(),
+		IdempotencyKey: "apply-1",
+	})
+	if err != nil || !applied.GetAccepted() {
+		t.Fatalf("ApplyPlan = (%v, %v), want accepted", applied, err)
+	}
+	verified, err := fake.VerifyPlan(ctx, &gatewayv1.VerifyPlanRequest{PlanId: plan.GetPlanId(), PlanHash: plan.GetPlanHash()})
+	if err != nil || !verified.GetPassed() {
+		t.Fatalf("VerifyPlan = (%v, %v), want passed", verified, err)
+	}
+	restored, err := fake.RestoreSnapshot(ctx, &gatewayv1.RestoreSnapshotRequest{
+		SnapshotId:     snapshot.GetSnapshotId(),
+		IdempotencyKey: "restore-1",
+	})
+	if err != nil || !restored.GetRestored() || !restored.GetVerified() {
+		t.Fatalf("RestoreSnapshot = (%v, %v), want verified restore", restored, err)
+	}
+}
+
+func TestBillingFakeIsIdempotentAndTenantScoped(t *testing.T) {
+	fake, err := NewBillingFake(
+		&corev1.Money{MinorUnits: 100, CurrencyCode: "USD"},
+		&corev1.Money{MinorUnits: 1000, CurrencyCode: "USD"},
+	)
+	if err != nil {
+		t.Fatal(err)
+	}
+	ctx := testContext(orgA, "billing.quote:read", "billing.hold:create", "billing.hold:release", "billing.hold:capture", "billing.wallet:read", "billing.payment:refund")
+	quote, err := fake.Quote(ctx, &billingv1.QuoteRequest{
+		CaseId:       &corev1.CaseId{Value: "c809ec05-5b58-462b-94f1-38d13e59ee31"},
+		ProblemClass: "dns",
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	createRequest := &billingv1.CreateHoldRequest{QuoteId: quote.GetQuoteId(), IdempotencyKey: "hold-1"}
+	first, err := fake.CreateHold(ctx, createRequest)
+	if err != nil {
+		t.Fatal(err)
+	}
+	replayed, err := fake.CreateHold(ctx, createRequest)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if first.GetHoldId().GetValue() != replayed.GetHoldId().GetValue() {
+		t.Fatal("idempotent hold creation returned different hold ids")
+	}
+	if first.GetOrgId().GetValue() != orgA {
+		t.Fatal("hold fake did not stamp the verified organization")
+	}
+	otherBalance, err := fake.WalletBalance(testContext(orgB, "billing.wallet:read"), &billingv1.WalletBalanceRequest{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if otherBalance.GetAvailable().GetMinorUnits() != 1000 {
+		t.Fatal("wallet balance was shared across organizations")
+	}
+	if _, err := fake.ReleaseHold(testContext(orgB, "billing.hold:release"), &billingv1.ReleaseHoldRequest{
+		HoldId:         first.GetHoldId(),
+		IdempotencyKey: "wrong-org",
+	}); connect.CodeOf(err) != connect.CodeNotFound {
+		t.Fatalf("cross-tenant release error = %v, want not found", err)
+	}
+	if _, err := fake.ReleaseHold(ctx, &billingv1.ReleaseHoldRequest{
+		HoldId:         first.GetHoldId(),
+		IdempotencyKey: "release-1",
+	}); err != nil {
+		t.Fatal(err)
+	}
+	balance, err := fake.WalletBalance(ctx, &billingv1.WalletBalanceRequest{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if balance.GetAvailable().GetMinorUnits() != 1000 || balance.GetHeld().GetMinorUnits() != 0 {
+		t.Fatalf("balance after hold release = (%d, %d), want (1000, 0)",
+			balance.GetAvailable().GetMinorUnits(), balance.GetHeld().GetMinorUnits())
+	}
+	secondHold, err := fake.CreateHold(ctx, &billingv1.CreateHoldRequest{
+		QuoteId:        quote.GetQuoteId(),
+		IdempotencyKey: "hold-2",
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	captured, err := fake.CaptureHold(ctx, &billingv1.CaptureHoldRequest{
+		HoldId:         secondHold.GetHoldId(),
+		ActualAmount:   &corev1.Money{MinorUnits: 60, CurrencyCode: "USD"},
+		IdempotencyKey: "capture-1",
+	})
+	if err != nil || captured.GetState() != billingv1.HoldState_HOLD_STATE_CAPTURED {
+		t.Fatalf("CaptureHold = (%v, %v), want captured", captured, err)
+	}
+	balance, err = fake.WalletBalance(ctx, &billingv1.WalletBalanceRequest{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if balance.GetAvailable().GetMinorUnits() != 940 || balance.GetHeld().GetMinorUnits() != 0 {
+		t.Fatalf("balance after partial capture = (%d, %d), want (940, 0)",
+			balance.GetAvailable().GetMinorUnits(), balance.GetHeld().GetMinorUnits())
+	}
+	paymentID := &corev1.PaymentId{Value: "029ed5cc-7863-4431-93b1-4f90adf0db3d"}
+	if err := fake.RegisterPayment(orgA, paymentID, &corev1.Money{MinorUnits: 100, CurrencyCode: "USD"}); err != nil {
+		t.Fatal(err)
+	}
+	refund, err := fake.RefundPayment(ctx, &billingv1.RefundPaymentRequest{
+		PaymentId:      paymentID,
+		Amount:         &corev1.Money{MinorUnits: 80, CurrencyCode: "USD"},
+		IdempotencyKey: "refund-1",
+	})
+	if err != nil || refund.GetAmount().GetMinorUnits() != 80 {
+		t.Fatalf("RefundPayment = (%v, %v), want an 80-unit refund", refund, err)
+	}
+	if _, err := fake.RefundPayment(ctx, &billingv1.RefundPaymentRequest{
+		PaymentId:      paymentID,
+		Amount:         &corev1.Money{MinorUnits: 30, CurrencyCode: "USD"},
+		IdempotencyKey: "refund-2",
+	}); connect.CodeOf(err) != connect.CodeFailedPrecondition {
+		t.Fatalf("refund above remaining payment error = %v, want failed precondition", err)
+	}
+}
+
+func TestMediaFakeQuarantinesAndScopesUploads(t *testing.T) {
+	fake := NewMediaFake()
+	ctx := testContext(orgA, "media.upload:create", "media.upload:confirm", "media.read", "media.delete")
+	upload, err := fake.IssueUpload(ctx, &mediav1.IssueUploadRequest{
+		Purpose:             "case-evidence",
+		DeclaredContentType: "image/png",
+		DeclaredSizeBytes:   128,
+		IdempotencyKey:      "upload-1",
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := upload.GetUploadUrl(); !strings.HasPrefix(got, "https://upload.invalid/") {
+		t.Fatalf("upload URL = %q, want .invalid fake URL", got)
+	}
+	confirmed, err := fake.ConfirmUpload(ctx, &mediav1.ConfirmUploadRequest{
+		UploadId:       upload.GetUploadId(),
+		IdempotencyKey: "confirm-1",
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	mediaID := confirmed.GetMedia().GetMediaId().GetValue()
+	if confirmed.GetMedia().GetState() != mediav1.MediaState_MEDIA_STATE_QUARANTINED {
+		t.Fatal("confirmed uploads must remain quarantined")
+	}
+	if _, err := fake.GetDownloadUrl(ctx, &mediav1.GetDownloadUrlRequest{
+		MediaId: confirmed.GetMedia().GetMediaId(),
+	}); connect.CodeOf(err) != connect.CodeFailedPrecondition {
+		t.Fatalf("download from quarantined object error = %v, want failed precondition", err)
+	}
+	if _, err := fake.GetDownloadUrl(testContext(orgB, "media.read"), &mediav1.GetDownloadUrlRequest{
+		MediaId: confirmed.GetMedia().GetMediaId(),
+	}); connect.CodeOf(err) != connect.CodeNotFound {
+		t.Fatalf("cross-tenant media read error = %v, want not found", err)
+	}
+	if err := fake.MarkReady(orgA, mediaID); err != nil {
+		t.Fatal(err)
+	}
+	download, err := fake.GetDownloadUrl(ctx, &mediav1.GetDownloadUrlRequest{
+		MediaId: confirmed.GetMedia().GetMediaId(),
+	})
+	if err != nil || download.GetDownloadUrl() == "" {
+		t.Fatalf("GetDownloadUrl = (%v, %v), want fake URL", download, err)
+	}
+}
+
+func TestPlatformFakeChecksPermissionFromRegisteredToken(t *testing.T) {
+	fake := NewPlatformFake()
+	ctx := testContext(orgA, "platform.permission:check", "platform.membership:read", "platform.grant:read")
+	accessToken := "fixture-user-access-token"
+	userClaims := &platformv1.TokenClaims{
+		Issuer:      "https://identity.invalid",
+		Audience:    "atunse-app",
+		SubjectId:   "user-1",
+		OrgId:       &corev1.OrgId{Value: orgA},
+		Realm:       platformv1.IdentityRealm_IDENTITY_REALM_CUSTOMER,
+		Permissions: []string{"case:read"},
+		IssuedAt:    timestamppb.Now(),
+		ExpiresAt:   timestamppb.New(time.Now().Add(time.Hour)),
+	}
+	if err := fake.RegisterUserAccessToken(accessToken, userClaims); err != nil {
+		t.Fatal(err)
+	}
+	allowed, err := fake.CheckPermission(ctx, &platformv1.CheckPermissionRequest{
+		PermissionKey:   "case:read",
+		UserAccessToken: accessToken,
+	})
+	if err != nil || !allowed.GetAllowed() {
+		t.Fatalf("CheckPermission = (%v, %v), want allowed", allowed, err)
+	}
+	denied, err := fake.CheckPermission(ctx, &platformv1.CheckPermissionRequest{
+		PermissionKey:   "billing:refund",
+		UserAccessToken: accessToken,
+	})
+	if err != nil || denied.GetAllowed() {
+		t.Fatalf("CheckPermission = (%v, %v), want denied", denied, err)
+	}
+	otherTenantToken := "fixture-other-tenant-token"
+	otherTenantClaims := &platformv1.TokenClaims{
+		Issuer:      "https://identity.invalid",
+		Audience:    "atunse-app",
+		SubjectId:   "user-2",
+		OrgId:       &corev1.OrgId{Value: orgB},
+		Permissions: []string{"case:read"},
+		ExpiresAt:   timestamppb.New(time.Now().Add(time.Hour)),
+	}
+	if err := fake.RegisterUserAccessToken(otherTenantToken, otherTenantClaims); err != nil {
+		t.Fatal(err)
+	}
+	crossTenantDecision, err := fake.CheckPermission(ctx, &platformv1.CheckPermissionRequest{
+		PermissionKey:   "case:read",
+		UserAccessToken: otherTenantToken,
+	})
+	if err != nil || crossTenantDecision.GetAllowed() {
+		t.Fatalf("cross-tenant permission check = (%v, %v), want denied", crossTenantDecision, err)
+	}
+	membership := &platformv1.Membership{
+		MembershipId: &corev1.MembershipId{Value: "4e4877f9-25a8-46ae-bcb0-a3a1c3539aa8"},
+		UserId:       &corev1.UserId{Value: "user-1"},
+		Roles:        []string{"owner"},
+		Active:       true,
+	}
+	if err := fake.AddMembership(orgA, membership); err != nil {
+		t.Fatal(err)
+	}
+	got, err := fake.GetMembership(ctx, &platformv1.GetMembershipRequest{UserId: membership.GetUserId()})
+	if err != nil || got.GetMembership().GetOrgId().GetValue() != orgA {
+		t.Fatalf("GetMembership = (%v, %v), want tenant-scoped membership", got, err)
+	}
+	if _, err := fake.GetMembership(testContext(orgB, "platform.membership:read"), &platformv1.GetMembershipRequest{
+		UserId: membership.GetUserId(),
+	}); connect.CodeOf(err) != connect.CodeNotFound {
+		t.Fatalf("cross-tenant membership lookup error = %v, want not found", err)
+	}
+	grantID := &corev1.GrantId{Value: "66750536-5380-4b67-875a-48b87d7cc4be"}
+	if err := fake.AddGrant(orgA, grantID, &platformv1.GetGrantResponse{
+		Provider:    "fixture-provider",
+		ResourceRef: "resource-1",
+		Scopes:      []string{"read"},
+		ExpiresAt:   timestamppb.New(time.Now().Add(time.Hour)),
+	}); err != nil {
+		t.Fatal(err)
+	}
+	grant, err := fake.GetGrant(ctx, &platformv1.GetGrantRequest{GrantId: grantID})
+	if err != nil || grant.GetOrgId().GetValue() != orgA {
+		t.Fatalf("GetGrant = (%v, %v), want tenant-scoped grant", grant, err)
+	}
+}
+
+func TestFakesRejectMissingScopeAndExpiredClaims(t *testing.T) {
+	fake := NewAuditFake()
+	_, err := fake.ListEvents(testContext(orgA), &auditv1.ListEventsRequest{})
+	if connect.CodeOf(err) != connect.CodePermissionDenied {
+		t.Fatalf("missing scope error = %v, want permission denied", err)
+	}
+	expired := WithVerifiedClaims(context.Background(), &platformv1.TokenClaims{
+		OrgId:       &corev1.OrgId{Value: orgA},
+		ExpiresAt:   timestamppb.New(time.Now().Add(-time.Minute)),
+		Permissions: []string{"audit.event:read"},
+	})
+	_, err = fake.ListEvents(expired, &auditv1.ListEventsRequest{})
+	if connect.CodeOf(err) != connect.CodeUnauthenticated {
+		t.Fatalf("expired claims error = %v, want unauthenticated", err)
+	}
+}

@@ -1,6 +1,10 @@
 [project]
-name = "atunse-contracts-generated"
+name = "atunse-contracts"
 version = "0.1.0"
+description = "Generated Python types for Atunse service contracts"
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
 requires-python = ">=3.12"
 dependencies = [
     "protobuf==7.35.1",
@@ -10,5 +14,7 @@ dependencies = [
 requires = ["uv_build>=0.13.13,<0.14.0"]
 build-backend = "uv_build"
 
-[tool.uv]
-package = false
+[tool.uv.build-backend]
+module-name = "atunse"
+module-root = ""
+namespace = true

@@ -1,0 +1,14 @@
+{
+  "name": "atunse-contracts-typescript-consumer",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@jamesadewara/atunse-contracts": "file:../../../gen/ts"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3"
+  }
+}

@@ -1,0 +1,8 @@
+[project]
+name = "atunse-contracts-python-consumer"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = ["atunse-contracts==0.1.0"]
+
+[tool.uv.sources]
+atunse-contracts = { path = "../../../gen/python" }
