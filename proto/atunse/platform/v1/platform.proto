@@ -14,6 +14,17 @@ enum IdentityRealm {
   IDENTITY_REALM_SERVICE = 3;
 }
 
+// TokenScope distinguishes account-level identity from organization authority.
+// Service-authenticated internal calls may leave this unspecified.
+enum TokenScope {
+  TOKEN_SCOPE_UNSPECIFIED = 0;
+  // No org_id, roles, or permissions; only explicitly permitted identity and
+  // organization-discovery operations may accept this scope.
+  TOKEN_SCOPE_USER = 1;
+  // Requires org_id; roles and permissions are resolved by Platform.
+  TOKEN_SCOPE_ORGANIZATION = 2;
+}
+
 message TokenClaims {
   string issuer = 1;
   string audience = 2;
@@ -26,6 +37,8 @@ message TokenClaims {
   google.protobuf.Timestamp issued_at = 9;
   google.protobuf.Timestamp expires_at = 10;
   atunse.core.v1.CaseId case_id = 11;
+  // Required for customer/staff access tokens; see TokenScope invariants.
+  TokenScope token_scope = 12;
 }
 
 message CheckPermissionRequest {
@@ -51,9 +64,23 @@ message Membership {
   atunse.core.v1.UserId user_id = 3;
   repeated string roles = 4;
   bool active = 5;
+  // Effective permission keys resolved by Platform, never supplied by Auth or
+  // the user. Auth may place these in an org-scoped token only when active.
+  repeated string permissions = 6;
 }
 
 message GetMembershipResponse {
+  Membership membership = 1;
+}
+
+// org_id is an untrusted organization selector. Platform must verify an active
+// membership for the specified user and return current roles/permissions.
+message ResolveOrganizationAccessRequest {
+  atunse.core.v1.UserId user_id = 1;
+  atunse.core.v1.OrgId org_id = 2;
+}
+
+message ResolveOrganizationAccessResponse {
   Membership membership = 1;
 }
 
@@ -74,5 +101,6 @@ message GetGrantResponse {
 service AuthorizationService {
   rpc CheckPermission(CheckPermissionRequest) returns (CheckPermissionResponse);
   rpc GetMembership(GetMembershipRequest) returns (GetMembershipResponse);
+  rpc ResolveOrganizationAccess(ResolveOrganizationAccessRequest) returns (ResolveOrganizationAccessResponse);
   rpc GetGrant(GetGrantRequest) returns (GetGrantResponse);
 }

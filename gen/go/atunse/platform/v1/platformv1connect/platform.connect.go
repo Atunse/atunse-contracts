@@ -30,6 +30,9 @@ const (
 	// AuthorizationServiceGetMembershipProcedure is the procedure name of the AuthorizationService's
 	// GetMembership RPC.
 	AuthorizationServiceGetMembershipProcedure = "/atunse.platform.v1.AuthorizationService/GetMembership"
+	// AuthorizationServiceResolveOrganizationAccessProcedure is the procedure name of the
+	// AuthorizationService's ResolveOrganizationAccess RPC.
+	AuthorizationServiceResolveOrganizationAccessProcedure = "/atunse.platform.v1.AuthorizationService/ResolveOrganizationAccess"
 	// AuthorizationServiceGetGrantProcedure is the procedure name of the AuthorizationService's
 	// GetGrant RPC.
 	AuthorizationServiceGetGrantProcedure = "/atunse.platform.v1.AuthorizationService/GetGrant"
@@ -50,6 +53,13 @@ var (
 			Procedure:  AuthorizationServiceGetMembershipProcedure,
 		}
 	})
+	authorizationServiceResolveOrganizationAccessSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_atunse_platform_v1_platform_proto.Services().ByName("AuthorizationService").Methods().ByName("ResolveOrganizationAccess"),
+			Procedure:  AuthorizationServiceResolveOrganizationAccessProcedure,
+		}
+	})
 	authorizationServiceGetGrantSpec = sync.OnceValue(func() connect.Spec {
 		return connect.Spec{
 			StreamType: connect.StreamTypeUnary,
@@ -63,6 +73,7 @@ var (
 type AuthorizationServiceClient interface {
 	CheckPermission(context.Context, *v1.CheckPermissionRequest) (*v1.CheckPermissionResponse, error)
 	GetMembership(context.Context, *v1.GetMembershipRequest) (*v1.GetMembershipResponse, error)
+	ResolveOrganizationAccess(context.Context, *v1.ResolveOrganizationAccessRequest) (*v1.ResolveOrganizationAccessResponse, error)
 	GetGrant(context.Context, *v1.GetGrantRequest) (*v1.GetGrantResponse, error)
 }
 
@@ -77,6 +88,7 @@ func NewAuthorizationServiceClient(client *connect.Client) AuthorizationServiceC
 type AuthorizationServiceHandler interface {
 	CheckPermission(context.Context, *v1.CheckPermissionRequest) (*v1.CheckPermissionResponse, error)
 	GetMembership(context.Context, *v1.GetMembershipRequest) (*v1.GetMembershipResponse, error)
+	ResolveOrganizationAccess(context.Context, *v1.ResolveOrganizationAccessRequest) (*v1.ResolveOrganizationAccessResponse, error)
 	GetGrant(context.Context, *v1.GetGrantRequest) (*v1.GetGrantResponse, error)
 }
 
@@ -87,6 +99,7 @@ func RegisterAuthorizationServiceHandler(server *connect.Server, svc Authorizati
 	server.Register(
 		connect.Method{Spec: authorizationServiceCheckPermissionSpec(), Handler: adapter.checkPermission},
 		connect.Method{Spec: authorizationServiceGetMembershipSpec(), Handler: adapter.getMembership},
+		connect.Method{Spec: authorizationServiceResolveOrganizationAccessSpec(), Handler: adapter.resolveOrganizationAccess},
 		connect.Method{Spec: authorizationServiceGetGrantSpec(), Handler: adapter.getGrant},
 	)
 }
@@ -100,6 +113,10 @@ func (UnimplementedAuthorizationServiceHandler) CheckPermission(context.Context,
 
 func (UnimplementedAuthorizationServiceHandler) GetMembership(context.Context, *v1.GetMembershipRequest) (*v1.GetMembershipResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, "atunse.platform.v1.AuthorizationService.GetMembership is not implemented")
+}
+
+func (UnimplementedAuthorizationServiceHandler) ResolveOrganizationAccess(context.Context, *v1.ResolveOrganizationAccessRequest) (*v1.ResolveOrganizationAccessResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "atunse.platform.v1.AuthorizationService.ResolveOrganizationAccess is not implemented")
 }
 
 func (UnimplementedAuthorizationServiceHandler) GetGrant(context.Context, *v1.GetGrantRequest) (*v1.GetGrantResponse, error) {
@@ -121,6 +138,14 @@ func (c *authorizationServiceClient) CheckPermission(ctx context.Context, req *v
 func (c *authorizationServiceClient) GetMembership(ctx context.Context, req *v1.GetMembershipRequest) (*v1.GetMembershipResponse, error) {
 	var res v1.GetMembershipResponse
 	if err := c.client.CallUnary(ctx, authorizationServiceGetMembershipSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *authorizationServiceClient) ResolveOrganizationAccess(ctx context.Context, req *v1.ResolveOrganizationAccessRequest) (*v1.ResolveOrganizationAccessResponse, error) {
+	var res v1.ResolveOrganizationAccessResponse
+	if err := c.client.CallUnary(ctx, authorizationServiceResolveOrganizationAccessSpec(), req, &res); err != nil {
 		return nil, err
 	}
 	return &res, nil
@@ -154,6 +179,18 @@ func (h authorizationServiceHandler) getMembership(ctx context.Context, _ connec
 		return err
 	}
 	res, err := h.svc.GetMembership(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h authorizationServiceHandler) resolveOrganizationAccess(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ResolveOrganizationAccessRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.ResolveOrganizationAccess(ctx, &req)
 	if err != nil {
 		return err
 	}

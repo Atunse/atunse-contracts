@@ -29,6 +29,7 @@ func testContext(orgID string, scopes ...string) context.Context {
 		SubjectId:   "test-service",
 		OrgId:       &corev1.OrgId{Value: orgID},
 		Realm:       platformv1.IdentityRealm_IDENTITY_REALM_SERVICE,
+cd 		TokenScope:  platformv1.TokenScope_TOKEN_SCOPE_ORGANIZATION,
 		Permissions: scopes,
 		ExpiresAt:   timestamppb.New(time.Now().Add(time.Hour)),
 	})
@@ -65,6 +66,9 @@ func TestAuditFakeStampsTenantAndVerifiesChain(t *testing.T) {
 	}
 	if first.GetChainHash() != replayed.GetChainHash() {
 		t.Fatal("idempotent append returned a different chain hash")
+	}
+	if first.GetStatus() != auditv1.AppendEventStatus_APPEND_EVENT_STATUS_PERSISTED {
+		t.Fatalf("in-memory audit fake status = %v, want PERSISTED", first.GetStatus())
 	}
 	if first.GetEvent().GetOrgId().GetValue() != orgA {
 		t.Fatal("audit fake did not derive org_id from verified claims")
@@ -340,6 +344,7 @@ func TestPlatformFakeChecksPermissionFromRegisteredToken(t *testing.T) {
 		SubjectId:   "user-1",
 		OrgId:       &corev1.OrgId{Value: orgA},
 		Realm:       platformv1.IdentityRealm_IDENTITY_REALM_CUSTOMER,
+		TokenScope:  platformv1.TokenScope_TOKEN_SCOPE_ORGANIZATION,
 		Permissions: []string{"case:read"},
 		IssuedAt:    timestamppb.Now(),
 		ExpiresAt:   timestamppb.New(time.Now().Add(time.Hour)),
@@ -367,6 +372,7 @@ func TestPlatformFakeChecksPermissionFromRegisteredToken(t *testing.T) {
 		Audience:    "atunse-app",
 		SubjectId:   "user-2",
 		OrgId:       &corev1.OrgId{Value: orgB},
+		TokenScope:  platformv1.TokenScope_TOKEN_SCOPE_ORGANIZATION,
 		Permissions: []string{"case:read"},
 		ExpiresAt:   timestamppb.New(time.Now().Add(time.Hour)),
 	}
@@ -379,6 +385,25 @@ func TestPlatformFakeChecksPermissionFromRegisteredToken(t *testing.T) {
 	})
 	if err != nil || crossTenantDecision.GetAllowed() {
 		t.Fatalf("cross-tenant permission check = (%v, %v), want denied", crossTenantDecision, err)
+	}
+	userScopedToken := "fixture-user-scoped-token"
+	userScopedClaims := &platformv1.TokenClaims{
+		Issuer:      "https://identity.invalid",
+		Audience:    "atunse-platform",
+		SubjectId:   "user-1",
+		Realm:       platformv1.IdentityRealm_IDENTITY_REALM_CUSTOMER,
+		TokenScope:  platformv1.TokenScope_TOKEN_SCOPE_USER,
+		ExpiresAt:   timestamppb.New(time.Now().Add(time.Hour)),
+	}
+	if err := fake.RegisterUserAccessToken(userScopedToken, userScopedClaims); err != nil {
+		t.Fatal(err)
+	}
+	userScopedDecision, err := fake.CheckPermission(ctx, &platformv1.CheckPermissionRequest{
+		PermissionKey:   "case:read",
+		UserAccessToken: userScopedToken,
+	})
+	if err != nil || userScopedDecision.GetAllowed() {
+		t.Fatalf("user-scoped token permission check = (%v, %v), want denied", userScopedDecision, err)
 	}
 	membership := &platformv1.Membership{
 		MembershipId: &corev1.MembershipId{Value: "4e4877f9-25a8-46ae-bcb0-a3a1c3539aa8"},
@@ -397,6 +422,75 @@ func TestPlatformFakeChecksPermissionFromRegisteredToken(t *testing.T) {
 		UserId: membership.GetUserId(),
 	}); connect.CodeOf(err) != connect.CodeNotFound {
 		t.Fatalf("cross-tenant membership lookup error = %v, want not found", err)
+	}
+	if err := fake.AddMembership(orgA, &platformv1.Membership{
+		MembershipId: &corev1.MembershipId{Value: "28e4f389-7962-4c48-bfaa-5f836de58938"},
+		UserId:       &corev1.UserId{Value: "user-1"},
+		Roles:        []string{"owner"},
+		Permissions:  []string{"case:read", "billing:read"},
+		Active:       true,
+	}); err != nil {
+		t.Fatal(err)
+	}
+	resolved, err := fake.ResolveOrganizationAccess(
+		WithVerifiedClaims(context.Background(), &platformv1.TokenClaims{
+			Realm:       platformv1.IdentityRealm_IDENTITY_REALM_SERVICE,
+			Permissions: []string{"platform.membership:resolve"},
+			ExpiresAt:   timestamppb.New(time.Now().Add(time.Hour)),
+		}),
+		&platformv1.ResolveOrganizationAccessRequest{
+			UserId: &corev1.UserId{Value: "user-1"},
+			OrgId:  &corev1.OrgId{Value: orgA},
+		},
+	)
+	if err != nil || !resolved.GetMembership().GetActive() ||
+		resolved.GetMembership().GetOrgId().GetValue() != orgA ||
+		len(resolved.GetMembership().GetRoles()) != 1 ||
+		len(resolved.GetMembership().GetPermissions()) != 2 {
+		t.Fatalf("ResolveOrganizationAccess = (%v, %v), want current active membership, roles and permissions", resolved, err)
+	}
+	if _, err := fake.ResolveOrganizationAccess(
+		WithVerifiedClaims(context.Background(), &platformv1.TokenClaims{
+			Realm:       platformv1.IdentityRealm_IDENTITY_REALM_SERVICE,
+			Permissions: []string{"platform.membership:resolve"},
+			ExpiresAt:   timestamppb.New(time.Now().Add(time.Hour)),
+		}),
+		&platformv1.ResolveOrganizationAccessRequest{
+			UserId: &corev1.UserId{Value: "user-1"},
+			OrgId:  &corev1.OrgId{Value: orgB},
+		},
+	); connect.CodeOf(err) != connect.CodeNotFound {
+		t.Fatalf("selected organization without membership error = %v, want not found", err)
+	}
+	if err := fake.AddMembership(orgB, &platformv1.Membership{
+		MembershipId: &corev1.MembershipId{Value: "3eb8137b-4980-4b7f-963d-187721b26372"},
+		UserId:       &corev1.UserId{Value: "user-1"},
+		Roles:        []string{"owner"},
+		Active:       false,
+	}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := fake.ResolveOrganizationAccess(
+		WithVerifiedClaims(context.Background(), &platformv1.TokenClaims{
+			Realm:       platformv1.IdentityRealm_IDENTITY_REALM_SERVICE,
+			Permissions: []string{"platform.membership:resolve"},
+			ExpiresAt:   timestamppb.New(time.Now().Add(time.Hour)),
+		}),
+		&platformv1.ResolveOrganizationAccessRequest{
+			UserId: &corev1.UserId{Value: "user-1"},
+			OrgId:  &corev1.OrgId{Value: orgB},
+		},
+	); connect.CodeOf(err) != connect.CodeNotFound {
+		t.Fatalf("inactive membership resolution error = %v, want not found", err)
+	}
+	if _, err := fake.ResolveOrganizationAccess(
+		testContext(orgA, "platform.membership:resolve"),
+		&platformv1.ResolveOrganizationAccessRequest{
+			UserId: &corev1.UserId{Value: "user-1"},
+			OrgId:  &corev1.OrgId{Value: orgA},
+		},
+	); connect.CodeOf(err) != connect.CodeUnauthenticated {
+		t.Fatalf("organization-bound caller on global resolver error = %v, want unauthenticated", err)
 	}
 	grantID := &corev1.GrantId{Value: "66750536-5380-4b67-875a-48b87d7cc4be"}
 	if err := fake.AddGrant(orgA, grantID, &platformv1.GetGrantResponse{
@@ -423,6 +517,7 @@ func TestFakesRejectMissingScopeAndExpiredClaims(t *testing.T) {
 		OrgId:       &corev1.OrgId{Value: orgA},
 		ExpiresAt:   timestamppb.New(time.Now().Add(-time.Minute)),
 		Permissions: []string{"audit.event:read"},
+		TokenScope:  platformv1.TokenScope_TOKEN_SCOPE_ORGANIZATION,
 	})
 	_, err = fake.ListEvents(expired, &auditv1.ListEventsRequest{})
 	if connect.CodeOf(err) != connect.CodeUnauthenticated {

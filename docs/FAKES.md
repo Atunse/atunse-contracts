@@ -3,8 +3,11 @@
 The Go fakes in `fakes/go` implement the generated Connect handlers and are safe for
 local development and contract tests only:
 
-- They require a test `TokenClaims` context with an organization and the required
-  method scope.
+- Organization-scoped methods require a test `TokenClaims` context with an
+  organization and the required method scope. The Platform organization-access
+  resolver instead requires a global service identity with its dedicated scope.
+- User-scoped tokens have no organization, role, or permission claims and cannot
+  authorize organization-scoped methods.
 - Gateway public checks and provider reads return fixture-only data and never make
   network calls. Plan execution is an in-memory state machine that requires a
   registered matching approval and snapshot.

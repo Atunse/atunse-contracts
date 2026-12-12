@@ -34,8 +34,20 @@ func NewPlatformFake() *PlatformFake {
 }
 
 func (f *PlatformFake) RegisterUserAccessToken(token string, claims *platformv1.TokenClaims) error {
-	if token == "" || claims == nil || claims.GetSubjectId() == "" || claims.GetOrgId().GetValue() == "" || claims.GetIssuer() == "" || claims.GetAudience() == "" || claims.GetExpiresAt() == nil {
+	if token == "" || claims == nil || claims.GetSubjectId() == "" || claims.GetIssuer() == "" || claims.GetAudience() == "" || claims.GetExpiresAt() == nil {
 		return fmt.Errorf("token and complete verified claims are required")
+	}
+	switch claims.GetTokenScope() {
+	case platformv1.TokenScope_TOKEN_SCOPE_USER:
+		if claims.GetOrgId() != nil || len(claims.GetRoles()) != 0 || len(claims.GetPermissions()) != 0 {
+			return fmt.Errorf("user-scoped tokens cannot contain organization, role, or permission claims")
+		}
+	case platformv1.TokenScope_TOKEN_SCOPE_ORGANIZATION:
+		if claims.GetOrgId().GetValue() == "" {
+			return fmt.Errorf("organization-scoped tokens require an organization")
+		}
+	default:
+		return fmt.Errorf("a supported token scope is required")
 	}
 	if !claims.GetExpiresAt().AsTime().After(time.Now()) {
 		return fmt.Errorf("user access token is already expired")
@@ -85,7 +97,8 @@ func (f *PlatformFake) CheckPermission(ctx context.Context, request *platformv1.
 		claims = proto.Clone(claims).(*platformv1.TokenClaims)
 	}
 	f.mu.RUnlock()
-	if claims == nil || claims.GetOrgId().GetValue() != caller.GetOrgId().GetValue() || !claims.GetExpiresAt().AsTime().After(time.Now()) {
+	if claims == nil || claims.GetTokenScope() != platformv1.TokenScope_TOKEN_SCOPE_ORGANIZATION ||
+		claims.GetOrgId().GetValue() != caller.GetOrgId().GetValue() || !claims.GetExpiresAt().AsTime().After(time.Now()) {
 		return &platformv1.CheckPermissionResponse{Allowed: false, PolicyVersion: f.policyVersion}, nil
 	}
 	allowed := false
@@ -120,6 +133,25 @@ func (f *PlatformFake) GetMembership(ctx context.Context, request *platformv1.Ge
 		return nil, newError(connect.CodeNotFound, fmt.Errorf("membership not found"))
 	}
 	return &platformv1.GetMembershipResponse{Membership: membership}, nil
+}
+
+func (f *PlatformFake) ResolveOrganizationAccess(ctx context.Context, request *platformv1.ResolveOrganizationAccessRequest) (*platformv1.ResolveOrganizationAccessResponse, error) {
+	if _, err := requireServiceScope(ctx, "platform.membership:resolve"); err != nil {
+		return nil, err
+	}
+	if request.GetUserId().GetValue() == "" || request.GetOrgId().GetValue() == "" {
+		return nil, newError(connect.CodeInvalidArgument, fmt.Errorf("user_id and org_id are required"))
+	}
+	f.mu.RLock()
+	membership := f.memberships[idempotencyKey(request.GetOrgId().GetValue(), "membership", request.GetUserId().GetValue())]
+	if membership != nil {
+		membership = proto.Clone(membership).(*platformv1.Membership)
+	}
+	f.mu.RUnlock()
+	if membership == nil || !membership.GetActive() {
+		return nil, newError(connect.CodeNotFound, fmt.Errorf("active membership not found"))
+	}
+	return &platformv1.ResolveOrganizationAccessResponse{Membership: membership}, nil
 }
 
 func (f *PlatformFake) GetGrant(ctx context.Context, request *platformv1.GetGrantRequest) (*platformv1.GetGrantResponse, error) {

@@ -69,13 +69,64 @@ paths:
               additionalProperties: false
       responses:
         "200":
-          description: Tokens for a verified active account.
+          description: User-scoped tokens for a verified active account. The access token has no organization, role, or permission claims; it may only access account operations and organization discovery.
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/TokenPair"
         "401":
           description: Generic invalid-credentials response; must not reveal account existence.
+          content:
+            application/json:
+              schema:
+                $ref: "./common.yaml#/components/schemas/ErrorEnvelope"
+        default:
+          $ref: "#/components/responses/Error"
+  /v1/auth/organization-token:
+    post:
+      operationId: selectOrganization
+      tags: [Authentication]
+      security:
+        - BearerAuth: []
+      description: >
+        Exchanges a user-scoped access token for an organization-scoped token.
+        orgId is an untrusted selector: Auth must ask Platform to verify active
+        membership and obtain current roles and permissions before issuing the
+        returned token pair. Membership failures must not reveal account or
+        organization details beyond the user's own organization list.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [orgId]
+              properties:
+                orgId:
+                  type: string
+                  format: uuid
+              additionalProperties: false
+      responses:
+        "200":
+          description: Organization-scoped tokens issued after Platform verifies active membership.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TokenPair"
+        "401":
+          description: User-scoped access token is missing, invalid, expired, or revoked.
+          content:
+            application/json:
+              schema:
+                $ref: "./common.yaml#/components/schemas/ErrorEnvelope"
+        "403":
+          description: No active membership is available for this organization.
+          content:
+            application/json:
+              schema:
+                $ref: "./common.yaml#/components/schemas/ErrorEnvelope"
+        "503":
+          description: Platform membership verification is unavailable; no token is issued.
           content:
             application/json:
               schema:
@@ -185,6 +236,11 @@ paths:
     post:
       operationId: refreshSession
       tags: [Authentication]
+      description: >
+        Rotates the refresh token and preserves its authorization context.
+        Refreshing an organization-scoped token must re-resolve active
+        membership and current roles/permissions with Platform; do not issue a
+        token if that verification is unavailable or fails.
       requestBody:
         required: true
         content:
@@ -223,6 +279,7 @@ paths:
       tags: [Invitations]
       security:
         - BearerAuth: []
+      description: Accepts a user-scoped token; after membership activation, select the organization to obtain an organization-scoped token.
       requestBody:
         required: true
         content:
@@ -250,6 +307,7 @@ paths:
       tags: [Account]
       security:
         - BearerAuth: []
+      description: Accepts either user-scoped or organization-scoped tokens and acts only on the token subject.
       requestBody:
         required: true
         content:
@@ -303,6 +361,7 @@ paths:
       tags: [Account]
       security:
         - BearerAuth: []
+      description: Accepts either user-scoped or organization-scoped tokens and returns the token subject's profile.
       responses:
         "200":
           description: Current authenticated user's profile.
@@ -317,6 +376,7 @@ paths:
       tags: [Account]
       security:
         - BearerAuth: []
+      description: Accepts either user-scoped or organization-scoped tokens and updates only the token subject's profile.
       requestBody:
         required: true
         content:
@@ -357,6 +417,7 @@ paths:
       tags: [Account]
       security:
         - BearerAuth: []
+      description: Accepts either user-scoped or organization-scoped tokens and exports data for the token subject.
       parameters:
         - $ref: "#/components/parameters/IdempotencyKey"
       responses:
@@ -374,6 +435,7 @@ paths:
       tags: [Account]
       security:
         - BearerAuth: []
+      description: Accepts either user-scoped or organization-scoped tokens and returns only the token subject's export.
       parameters:
         - name: exportId
           in: path
@@ -396,6 +458,7 @@ paths:
       tags: [Account]
       security:
         - BearerAuth: []
+      description: Accepts either user-scoped or organization-scoped tokens and acts only on the token subject.
       requestBody:
         required: true
         content:
@@ -424,6 +487,7 @@ paths:
       tags: [Account]
       security:
         - BearerAuth: []
+      description: Accepts either user-scoped or organization-scoped tokens and lists only the token subject's sessions.
       responses:
         "200":
           description: Active sessions for the authenticated user.
@@ -445,6 +509,7 @@ paths:
       tags: [Account]
       security:
         - BearerAuth: []
+      description: Accepts either user-scoped or organization-scoped tokens and revokes only a session belonging to the token subject.
       parameters:
         - name: sessionId
           in: path
@@ -463,6 +528,7 @@ paths:
       tags: [Organizations]
       security:
         - BearerAuth: []
+      description: Accepts a user-scoped access token and returns only organizations where the authenticated user has membership.
       responses:
         "200":
           description: Organizations the authenticated user belongs to.
@@ -941,7 +1007,7 @@ components:
       name: orgId
       in: path
       required: true
-      description: Resource selector only; never treated as proof of organization membership.
+      description: Resource selector only. It must match the org_id in the verified organization-scoped access token and is never proof of membership by itself.
       schema:
         type: string
         format: uuid
@@ -993,6 +1059,10 @@ components:
     TokenPair:
       type: object
       required: [accessToken, refreshToken, tokenType, expiresInSeconds]
+      description: >
+        Login returns a user-scoped pair; organization-token selection returns
+        an organization-scoped pair. The access token's signed token_scope
+        claim distinguishes the contexts. Clients must treat tokens as opaque.
       properties:
         accessToken:
           type: string

@@ -22,7 +22,7 @@ func WithVerifiedClaims(ctx context.Context, claims *platformv1.TokenClaims) con
 
 func requireScope(ctx context.Context, scope string) (*platformv1.TokenClaims, error) {
 	claims, ok := ctx.Value(claimsKey{}).(*platformv1.TokenClaims)
-	if !ok || claims == nil || claims.GetOrgId().GetValue() == "" {
+	if !ok || claims == nil || claims.GetTokenScope() != platformv1.TokenScope_TOKEN_SCOPE_ORGANIZATION || claims.GetOrgId().GetValue() == "" {
 		return nil, newError(connect.CodeUnauthenticated, fmt.Errorf("verified organization claims are required"))
 	}
 	if claims.GetExpiresAt() == nil || !claims.GetExpiresAt().AsTime().After(time.Now()) {
@@ -34,6 +34,23 @@ func requireScope(ctx context.Context, scope string) (*platformv1.TokenClaims, e
 		}
 	}
 	return nil, newError(connect.CodePermissionDenied, fmt.Errorf("required scope is missing"))
+}
+
+func requireServiceScope(ctx context.Context, scope string) (*platformv1.TokenClaims, error) {
+	claims, ok := ctx.Value(claimsKey{}).(*platformv1.TokenClaims)
+	if !ok || claims == nil || claims.GetRealm() != platformv1.IdentityRealm_IDENTITY_REALM_SERVICE ||
+		claims.GetTokenScope() != platformv1.TokenScope_TOKEN_SCOPE_UNSPECIFIED || claims.GetOrgId() != nil {
+		return nil, newError(connect.CodeUnauthenticated, fmt.Errorf("verified global service identity is required"))
+	}
+	if claims.GetExpiresAt() == nil || !claims.GetExpiresAt().AsTime().After(time.Now()) {
+		return nil, newError(connect.CodeUnauthenticated, fmt.Errorf("service identity is expired"))
+	}
+	for _, permission := range claims.GetPermissions() {
+		if permission == scope {
+			return claims, nil
+		}
+	}
+	return nil, newError(connect.CodePermissionDenied, fmt.Errorf("required service scope is missing"))
 }
 
 func deterministicUUID(namespace, seed string) string {

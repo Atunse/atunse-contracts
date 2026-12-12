@@ -1,11 +1,12 @@
 # Service authorization scopes
 
-Each RPC authenticates from transport credentials validated by the receiving service.
-The organization identifier comes from those verified token claims, never from a
-request-body field. `TokenClaims` is the documented claims shape; services must not
-trust claims supplied as an ordinary RPC message. The scope names below are the
-initial least-privilege contract scopes. The service-token mechanism remains open
-(Q9).
+Each RPC authenticates from transport credentials validated by the receiving
+service. Atunse uses mTLS for service-to-service RPCs (Q9). The receiving service
+maps a verified client-certificate identity to the allowed organization and
+permissions; it never trusts an organization identifier from a request body or
+ordinary header. `TokenClaims` is the in-process claims shape populated only
+after transport identity verification. The scope names below are the initial
+least-privilege contract scopes.
 
 | RPC | Required permission/scope |
 | --- | --- |
@@ -31,8 +32,19 @@ initial least-privilege contract scopes. The service-token mechanism remains ope
 | `media.v1.MediaService/DeleteMedia` | `media.delete` |
 | `platform.v1.AuthorizationService/CheckPermission` | `platform.permission:check` |
 | `platform.v1.AuthorizationService/GetMembership` | `platform.membership:read` |
+| `platform.v1.AuthorizationService/ResolveOrganizationAccess` | `platform.membership:resolve` |
 | `platform.v1.AuthorizationService/GetGrant` | `platform.grant:read` |
 
-These are authorization contract labels, not a decision on role names or token
-transport. Implementations must also enforce case/resource ownership, expiry,
-revocation, and any finer policy described in the security docs.
+These are authorization contract labels, not role names. Implementations must
+also enforce certificate validity/rotation, identity-to-org mapping, and any
+finer policy described in the security docs.
+
+Customer/staff tokens have an explicit `token_scope`. User-scoped tokens have
+no `org_id`, roles, or permissions and are limited to account and organization
+discovery operations. Organization-scoped tokens require an `org_id`; Auth may
+issue one only after Platform resolves an active membership and returns the
+current role and permission keys. The organization ID submitted during
+selection is an untrusted selector, not authorization evidence. The
+`ResolveOrganizationAccess` RPC is a narrowly scoped, mTLS-authenticated
+cross-organization lookup for Auth; inactive or missing memberships must not
+produce a token.

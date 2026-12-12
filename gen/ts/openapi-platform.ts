@@ -36,6 +36,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/auth/organization-token": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Exchanges a user-scoped access token for an organization-scoped token. orgId is an untrusted selector: Auth must ask Platform to verify active membership and obtain current roles and permissions before issuing the returned token pair. Membership failures must not reveal account or organization details beyond the user's own organization list. */
+        post: operations["selectOrganization"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/auth/email/verify": {
         parameters: {
             query?: never;
@@ -109,6 +126,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
+        /** @description Rotates the refresh token and preserves its authorization context. Refreshing an organization-scoped token must re-resolve active membership and current roles/permissions with Platform; do not issue a token if that verification is unavailable or fails. */
         post: operations["refreshSession"];
         delete?: never;
         options?: never;
@@ -141,6 +159,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
+        /** @description Accepts a user-scoped token; after membership activation, select the organization to obtain an organization-scoped token. */
         post: operations["acceptInvitation"];
         delete?: never;
         options?: never;
@@ -157,6 +176,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
+        /** @description Accepts either user-scoped or organization-scoped tokens and acts only on the token subject. */
         post: operations["requestEmailChange"];
         delete?: never;
         options?: never;
@@ -187,12 +207,14 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /** @description Accepts either user-scoped or organization-scoped tokens and returns the token subject's profile. */
         get: operations["getCurrentUser"];
         put?: never;
         post?: never;
         delete?: never;
         options?: never;
         head?: never;
+        /** @description Accepts either user-scoped or organization-scoped tokens and updates only the token subject's profile. */
         patch: operations["updateCurrentUser"];
         trace?: never;
     };
@@ -205,6 +227,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
+        /** @description Accepts either user-scoped or organization-scoped tokens and exports data for the token subject. */
         post: operations["requestDataExport"];
         delete?: never;
         options?: never;
@@ -219,6 +242,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /** @description Accepts either user-scoped or organization-scoped tokens and returns only the token subject's export. */
         get: operations["getDataExport"];
         put?: never;
         post?: never;
@@ -237,6 +261,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
+        /** @description Accepts either user-scoped or organization-scoped tokens and acts only on the token subject. */
         post: operations["requestAccountDeletion"];
         delete?: never;
         options?: never;
@@ -251,6 +276,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /** @description Accepts either user-scoped or organization-scoped tokens and lists only the token subject's sessions. */
         get: operations["listSessions"];
         put?: never;
         post?: never;
@@ -270,6 +296,7 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
+        /** @description Accepts either user-scoped or organization-scoped tokens and revokes only a session belonging to the token subject. */
         delete: operations["revokeSession"];
         options?: never;
         head?: never;
@@ -283,6 +310,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /** @description Accepts a user-scoped access token and returns only organizations where the authenticated user has membership. */
         get: operations["listOrganizations"];
         put?: never;
         post: operations["createOrganization"];
@@ -297,7 +325,7 @@ export interface paths {
             query?: never;
             header?: never;
             path: {
-                /** @description Resource selector only; never treated as proof of organization membership. */
+                /** @description Resource selector only. It must match the org_id in the verified organization-scoped access token and is never proof of membership by itself. */
                 orgId: components["parameters"]["OrgId"];
             };
             cookie?: never;
@@ -317,7 +345,7 @@ export interface paths {
             query?: never;
             header?: never;
             path: {
-                /** @description Resource selector only; never treated as proof of organization membership. */
+                /** @description Resource selector only. It must match the org_id in the verified organization-scoped access token and is never proof of membership by itself. */
                 orgId: components["parameters"]["OrgId"];
             };
             cookie?: never;
@@ -336,7 +364,7 @@ export interface paths {
             query?: never;
             header?: never;
             path: {
-                /** @description Resource selector only; never treated as proof of organization membership. */
+                /** @description Resource selector only. It must match the org_id in the verified organization-scoped access token and is never proof of membership by itself. */
                 orgId: components["parameters"]["OrgId"];
             };
             cookie?: never;
@@ -355,7 +383,7 @@ export interface paths {
             query?: never;
             header?: never;
             path: {
-                /** @description Resource selector only; never treated as proof of organization membership. */
+                /** @description Resource selector only. It must match the org_id in the verified organization-scoped access token and is never proof of membership by itself. */
                 orgId: components["parameters"]["OrgId"];
                 invitationId: string;
             };
@@ -375,7 +403,7 @@ export interface paths {
             query?: never;
             header?: never;
             path: {
-                /** @description Resource selector only; never treated as proof of organization membership. */
+                /** @description Resource selector only. It must match the org_id in the verified organization-scoped access token and is never proof of membership by itself. */
                 orgId: components["parameters"]["OrgId"];
                 invitationId: string;
             };
@@ -395,7 +423,7 @@ export interface paths {
             query?: never;
             header?: never;
             path: {
-                /** @description Resource selector only; never treated as proof of organization membership. */
+                /** @description Resource selector only. It must match the org_id in the verified organization-scoped access token and is never proof of membership by itself. */
                 orgId: components["parameters"]["OrgId"];
                 membershipId: string;
             };
@@ -415,7 +443,7 @@ export interface paths {
             query?: never;
             header?: never;
             path: {
-                /** @description Resource selector only; never treated as proof of organization membership. */
+                /** @description Resource selector only. It must match the org_id in the verified organization-scoped access token and is never proof of membership by itself. */
                 orgId: components["parameters"]["OrgId"];
             };
             cookie?: never;
@@ -450,7 +478,7 @@ export interface paths {
             query?: never;
             header?: never;
             path: {
-                /** @description Resource selector only; never treated as proof of organization membership. */
+                /** @description Resource selector only. It must match the org_id in the verified organization-scoped access token and is never proof of membership by itself. */
                 orgId: components["parameters"]["OrgId"];
             };
             cookie?: never;
@@ -469,7 +497,7 @@ export interface paths {
             query?: never;
             header?: never;
             path: {
-                /** @description Resource selector only; never treated as proof of organization membership. */
+                /** @description Resource selector only. It must match the org_id in the verified organization-scoped access token and is never proof of membership by itself. */
                 orgId: components["parameters"]["OrgId"];
                 grantId: string;
             };
@@ -489,7 +517,7 @@ export interface paths {
             query?: never;
             header?: never;
             path: {
-                /** @description Resource selector only; never treated as proof of organization membership. */
+                /** @description Resource selector only. It must match the org_id in the verified organization-scoped access token and is never proof of membership by itself. */
                 orgId: components["parameters"]["OrgId"];
             };
             cookie?: never;
@@ -508,7 +536,7 @@ export interface paths {
             query?: never;
             header?: never;
             path: {
-                /** @description Resource selector only; never treated as proof of organization membership. */
+                /** @description Resource selector only. It must match the org_id in the verified organization-scoped access token and is never proof of membership by itself. */
                 orgId: components["parameters"]["OrgId"];
                 apiKeyId: string;
             };
@@ -558,6 +586,7 @@ export interface components {
             /** Format: date-time */
             expiresAt?: string;
         };
+        /** @description Login returns a user-scoped pair; organization-token selection returns an organization-scoped pair. The access token's signed token_scope claim distinguishes the contexts. Clients must treat tokens as opaque. */
         TokenPair: {
             accessToken: string;
             refreshToken: string;
@@ -682,7 +711,7 @@ export interface components {
         };
     };
     parameters: {
-        /** @description Resource selector only; never treated as proof of organization membership. */
+        /** @description Resource selector only. It must match the org_id in the verified organization-scoped access token and is never proof of membership by itself. */
         OrgId: string;
         IdempotencyKey: string;
     };
@@ -741,7 +770,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Tokens for a verified active account. */
+            /** @description User-scoped tokens for a verified active account. The access token has no organization, role, or permission claims; it may only access account operations and organization discovery. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -752,6 +781,61 @@ export interface operations {
             };
             /** @description Generic invalid-credentials response; must not reveal account existence. */
             401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    selectOrganization: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    orgId: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Organization-scoped tokens issued after Platform verifies active membership. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TokenPair"];
+                };
+            };
+            /** @description User-scoped access token is missing, invalid, expired, or revoked. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description No active membership is available for this organization. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Platform membership verification is unavailable; no token is issued. */
+            503: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -1224,7 +1308,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description Resource selector only; never treated as proof of organization membership. */
+                /** @description Resource selector only. It must match the org_id in the verified organization-scoped access token and is never proof of membership by itself. */
                 orgId: components["parameters"]["OrgId"];
             };
             cookie?: never;
@@ -1248,7 +1332,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description Resource selector only; never treated as proof of organization membership. */
+                /** @description Resource selector only. It must match the org_id in the verified organization-scoped access token and is never proof of membership by itself. */
                 orgId: components["parameters"]["OrgId"];
             };
             cookie?: never;
@@ -1282,7 +1366,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description Resource selector only; never treated as proof of organization membership. */
+                /** @description Resource selector only. It must match the org_id in the verified organization-scoped access token and is never proof of membership by itself. */
                 orgId: components["parameters"]["OrgId"];
             };
             cookie?: never;
@@ -1308,7 +1392,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description Resource selector only; never treated as proof of organization membership. */
+                /** @description Resource selector only. It must match the org_id in the verified organization-scoped access token and is never proof of membership by itself. */
                 orgId: components["parameters"]["OrgId"];
             };
             cookie?: never;
@@ -1336,7 +1420,7 @@ export interface operations {
                 "Idempotency-Key": components["parameters"]["IdempotencyKey"];
             };
             path: {
-                /** @description Resource selector only; never treated as proof of organization membership. */
+                /** @description Resource selector only. It must match the org_id in the verified organization-scoped access token and is never proof of membership by itself. */
                 orgId: components["parameters"]["OrgId"];
             };
             cookie?: never;
@@ -1370,7 +1454,7 @@ export interface operations {
                 "Idempotency-Key": components["parameters"]["IdempotencyKey"];
             };
             path: {
-                /** @description Resource selector only; never treated as proof of organization membership. */
+                /** @description Resource selector only. It must match the org_id in the verified organization-scoped access token and is never proof of membership by itself. */
                 orgId: components["parameters"]["OrgId"];
                 invitationId: string;
             };
@@ -1395,7 +1479,7 @@ export interface operations {
                 "Idempotency-Key": components["parameters"]["IdempotencyKey"];
             };
             path: {
-                /** @description Resource selector only; never treated as proof of organization membership. */
+                /** @description Resource selector only. It must match the org_id in the verified organization-scoped access token and is never proof of membership by itself. */
                 orgId: components["parameters"]["OrgId"];
                 invitationId: string;
             };
@@ -1422,7 +1506,7 @@ export interface operations {
                 "Idempotency-Key": components["parameters"]["IdempotencyKey"];
             };
             path: {
-                /** @description Resource selector only; never treated as proof of organization membership. */
+                /** @description Resource selector only. It must match the org_id in the verified organization-scoped access token and is never proof of membership by itself. */
                 orgId: components["parameters"]["OrgId"];
                 membershipId: string;
             };
@@ -1447,7 +1531,7 @@ export interface operations {
                 "Idempotency-Key": components["parameters"]["IdempotencyKey"];
             };
             path: {
-                /** @description Resource selector only; never treated as proof of organization membership. */
+                /** @description Resource selector only. It must match the org_id in the verified organization-scoped access token and is never proof of membership by itself. */
                 orgId: components["parameters"]["OrgId"];
                 membershipId: string;
             };
@@ -1480,7 +1564,7 @@ export interface operations {
                 "Idempotency-Key": components["parameters"]["IdempotencyKey"];
             };
             path: {
-                /** @description Resource selector only; never treated as proof of organization membership. */
+                /** @description Resource selector only. It must match the org_id in the verified organization-scoped access token and is never proof of membership by itself. */
                 orgId: components["parameters"]["OrgId"];
             };
             cookie?: never;
@@ -1536,7 +1620,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description Resource selector only; never treated as proof of organization membership. */
+                /** @description Resource selector only. It must match the org_id in the verified organization-scoped access token and is never proof of membership by itself. */
                 orgId: components["parameters"]["OrgId"];
             };
             cookie?: never;
@@ -1564,7 +1648,7 @@ export interface operations {
                 "Idempotency-Key": components["parameters"]["IdempotencyKey"];
             };
             path: {
-                /** @description Resource selector only; never treated as proof of organization membership. */
+                /** @description Resource selector only. It must match the org_id in the verified organization-scoped access token and is never proof of membership by itself. */
                 orgId: components["parameters"]["OrgId"];
                 grantId: string;
             };
@@ -1587,7 +1671,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description Resource selector only; never treated as proof of organization membership. */
+                /** @description Resource selector only. It must match the org_id in the verified organization-scoped access token and is never proof of membership by itself. */
                 orgId: components["parameters"]["OrgId"];
             };
             cookie?: never;
@@ -1615,7 +1699,7 @@ export interface operations {
                 "Idempotency-Key": components["parameters"]["IdempotencyKey"];
             };
             path: {
-                /** @description Resource selector only; never treated as proof of organization membership. */
+                /** @description Resource selector only. It must match the org_id in the verified organization-scoped access token and is never proof of membership by itself. */
                 orgId: components["parameters"]["OrgId"];
             };
             cookie?: never;
@@ -1650,7 +1734,7 @@ export interface operations {
                 "Idempotency-Key": components["parameters"]["IdempotencyKey"];
             };
             path: {
-                /** @description Resource selector only; never treated as proof of organization membership. */
+                /** @description Resource selector only. It must match the org_id in the verified organization-scoped access token and is never proof of membership by itself. */
                 orgId: components["parameters"]["OrgId"];
                 apiKeyId: string;
             };
@@ -1675,7 +1759,7 @@ export interface operations {
                 "Idempotency-Key": components["parameters"]["IdempotencyKey"];
             };
             path: {
-                /** @description Resource selector only; never treated as proof of organization membership. */
+                /** @description Resource selector only. It must match the org_id in the verified organization-scoped access token and is never proof of membership by itself. */
                 orgId: components["parameters"]["OrgId"];
                 apiKeyId: string;
             };

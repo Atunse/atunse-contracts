@@ -21,6 +21,12 @@ Last updated: 2026-12-09 by Copilot
 | CT4 Public OpenAPI | 2026-12-09 | `make lint breaking generate test` passed; generated TypeScript contracts for 17 control-plane, 37 platform, and 5 media operations; `tsc --noEmit` passed. `git diff --check` passed. Buf breaking check still has no baseline schema or release. |
 
 ## In progress
+- Owner-requested Auth token-context contract update:
+  - Login issues a user-scoped token with no organization, roles, or permissions.
+  - Organization selection treats the submitted org ID only as an untrusted selector.
+  - Auth verifies active membership and receives current roles/permissions from Platform over a narrowly scoped internal RPC before issuing an org-scoped token.
+  - Add the token scope claim, the membership-resolution RPC, and the public organization-token endpoint.
+  - Extend the generated-contract fake and test authorized, unauthorized, inactive, and cross-org cases; regenerate and run contract validation.
 - CT5 local package readiness: Go, Python, and TypeScript sample consumers are present; Python wheel/source archives and npm package contents build locally.
 - Validation passed: format check, Buf lint/build/generation, Python fixture and consumer tests, generated Go/consumer/fake tests, TypeScript build/package dry-run/consumer type-check, and `git diff --check`. Buf breaking check skipped because no release/default-branch baseline exists.
 - The current PowerShell PATH does not expose `make`; the Makefile steps were run individually instead.
