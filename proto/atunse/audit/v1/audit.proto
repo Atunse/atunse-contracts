@@ -6,7 +6,7 @@ import "atunse/core/v1/types.proto";
 import "atunse/events/v1/events.proto";
 import "google/protobuf/timestamp.proto";
 
-option go_package = "github.com/jamesadewara/atunse-contracts/gen/go/atunse/audit/v1;auditv1";
+option go_package = "atunse-contracts/atunse/audit/v1;auditv1";
 
 message AuditEventDraft {
   atunse.core.v1.EventId event_id = 1;
@@ -46,11 +46,18 @@ message ListEventsRequest {
   google.protobuf.Timestamp to_time = 3;
   string action = 4;
   string resource_type = 5;
+  string resource_id = 6 [(atunse.core.v1.sensitive) = true];
+  // resource_type and resource_id must be set together. When set, events are
+  // returned in ascending sequence order after this cursor instead of page-number order.
+  int64 after_sequence = 7;
 }
 
 message ListEventsResponse {
   repeated atunse.events.v1.AuditEvent events = 1;
   atunse.core.v1.PageInfo page_info = 2;
+  // The sequence cursor for the last returned event, or the request cursor
+  // when the page is empty.
+  int64 next_after_sequence = 3;
 }
 
 message VerifyChainRequest {

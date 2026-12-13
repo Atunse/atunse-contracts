@@ -7,8 +7,8 @@
 package eventsv1
 
 import (
-	v1 "github.com/jamesadewara/atunse-contracts/gen/go/atunse/cases/v1"
-	v11 "github.com/jamesadewara/atunse-contracts/gen/go/atunse/core/v1"
+	v1 "atunse-contracts/atunse/cases/v1"
+	v11 "atunse-contracts/atunse/core/v1"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	timestamppb "google.golang.org/protobuf/types/known/timestamppb"
@@ -901,6 +901,513 @@ func (x *CaseClosed) GetClosedAt() *timestamppb.Timestamp {
 	return nil
 }
 
+// Waitlist lifecycle events. These are platform events, not case events, so
+// they ride PlatformEvent rather than CaseEvent.
+type UserWaitlisted struct {
+	state  protoimpl.MessageState `protogen:"open.v1"`
+	UserId *v11.UserId            `protobuf:"bytes,1,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
+	// Referral attribution is recorded by hash/opaque id, never the raw email.
+	ReferralCodeHash string `protobuf:"bytes,2,opt,name=referral_code_hash,json=referralCodeHash,proto3" json:"referral_code_hash,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
+}
+
+func (x *UserWaitlisted) Reset() {
+	*x = UserWaitlisted{}
+	mi := &file_atunse_events_v1_events_proto_msgTypes[14]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UserWaitlisted) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UserWaitlisted) ProtoMessage() {}
+
+func (x *UserWaitlisted) ProtoReflect() protoreflect.Message {
+	mi := &file_atunse_events_v1_events_proto_msgTypes[14]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UserWaitlisted.ProtoReflect.Descriptor instead.
+func (*UserWaitlisted) Descriptor() ([]byte, []int) {
+	return file_atunse_events_v1_events_proto_rawDescGZIP(), []int{14}
+}
+
+func (x *UserWaitlisted) GetUserId() *v11.UserId {
+	if x != nil {
+		return x.UserId
+	}
+	return nil
+}
+
+func (x *UserWaitlisted) GetReferralCodeHash() string {
+	if x != nil {
+		return x.ReferralCodeHash
+	}
+	return ""
+}
+
+type UserAdmitted struct {
+	state             protoimpl.MessageState `protogen:"open.v1"`
+	UserId            *v11.UserId            `protobuf:"bytes,1,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
+	AdmittedBy        string                 `protobuf:"bytes,2,opt,name=admitted_by,json=admittedBy,proto3" json:"admitted_by,omitempty"`
+	RankAtAdmission   int64                  `protobuf:"varint,3,opt,name=rank_at_admission,json=rankAtAdmission,proto3" json:"rank_at_admission,omitempty"`
+	PointsAtAdmission int64                  `protobuf:"varint,4,opt,name=points_at_admission,json=pointsAtAdmission,proto3" json:"points_at_admission,omitempty"`
+	unknownFields     protoimpl.UnknownFields
+	sizeCache         protoimpl.SizeCache
+}
+
+func (x *UserAdmitted) Reset() {
+	*x = UserAdmitted{}
+	mi := &file_atunse_events_v1_events_proto_msgTypes[15]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UserAdmitted) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UserAdmitted) ProtoMessage() {}
+
+func (x *UserAdmitted) ProtoReflect() protoreflect.Message {
+	mi := &file_atunse_events_v1_events_proto_msgTypes[15]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UserAdmitted.ProtoReflect.Descriptor instead.
+func (*UserAdmitted) Descriptor() ([]byte, []int) {
+	return file_atunse_events_v1_events_proto_rawDescGZIP(), []int{15}
+}
+
+func (x *UserAdmitted) GetUserId() *v11.UserId {
+	if x != nil {
+		return x.UserId
+	}
+	return nil
+}
+
+func (x *UserAdmitted) GetAdmittedBy() string {
+	if x != nil {
+		return x.AdmittedBy
+	}
+	return ""
+}
+
+func (x *UserAdmitted) GetRankAtAdmission() int64 {
+	if x != nil {
+		return x.RankAtAdmission
+	}
+	return 0
+}
+
+func (x *UserAdmitted) GetPointsAtAdmission() int64 {
+	if x != nil {
+		return x.PointsAtAdmission
+	}
+	return 0
+}
+
+type ReferralVerified struct {
+	state          protoimpl.MessageState `protogen:"open.v1"`
+	ReferrerUserId *v11.UserId            `protobuf:"bytes,1,opt,name=referrer_user_id,json=referrerUserId,proto3" json:"referrer_user_id,omitempty"`
+	RefereeUserId  *v11.UserId            `protobuf:"bytes,2,opt,name=referee_user_id,json=refereeUserId,proto3" json:"referee_user_id,omitempty"`
+	PointsAwarded  int64                  `protobuf:"varint,3,opt,name=points_awarded,json=pointsAwarded,proto3" json:"points_awarded,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
+}
+
+func (x *ReferralVerified) Reset() {
+	*x = ReferralVerified{}
+	mi := &file_atunse_events_v1_events_proto_msgTypes[16]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ReferralVerified) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ReferralVerified) ProtoMessage() {}
+
+func (x *ReferralVerified) ProtoReflect() protoreflect.Message {
+	mi := &file_atunse_events_v1_events_proto_msgTypes[16]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ReferralVerified.ProtoReflect.Descriptor instead.
+func (*ReferralVerified) Descriptor() ([]byte, []int) {
+	return file_atunse_events_v1_events_proto_rawDescGZIP(), []int{16}
+}
+
+func (x *ReferralVerified) GetReferrerUserId() *v11.UserId {
+	if x != nil {
+		return x.ReferrerUserId
+	}
+	return nil
+}
+
+func (x *ReferralVerified) GetRefereeUserId() *v11.UserId {
+	if x != nil {
+		return x.RefereeUserId
+	}
+	return nil
+}
+
+func (x *ReferralVerified) GetPointsAwarded() int64 {
+	if x != nil {
+		return x.PointsAwarded
+	}
+	return 0
+}
+
+type PointsChanged struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	UserId        *v11.UserId            `protobuf:"bytes,1,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
+	DeltaPoints   int64                  `protobuf:"varint,2,opt,name=delta_points,json=deltaPoints,proto3" json:"delta_points,omitempty"`
+	BalanceAfter  int64                  `protobuf:"varint,3,opt,name=balance_after,json=balanceAfter,proto3" json:"balance_after,omitempty"`
+	Source        string                 `protobuf:"bytes,4,opt,name=source,proto3" json:"source,omitempty"`
+	Reason        string                 `protobuf:"bytes,5,opt,name=reason,proto3" json:"reason,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *PointsChanged) Reset() {
+	*x = PointsChanged{}
+	mi := &file_atunse_events_v1_events_proto_msgTypes[17]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PointsChanged) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PointsChanged) ProtoMessage() {}
+
+func (x *PointsChanged) ProtoReflect() protoreflect.Message {
+	mi := &file_atunse_events_v1_events_proto_msgTypes[17]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PointsChanged.ProtoReflect.Descriptor instead.
+func (*PointsChanged) Descriptor() ([]byte, []int) {
+	return file_atunse_events_v1_events_proto_rawDescGZIP(), []int{17}
+}
+
+func (x *PointsChanged) GetUserId() *v11.UserId {
+	if x != nil {
+		return x.UserId
+	}
+	return nil
+}
+
+func (x *PointsChanged) GetDeltaPoints() int64 {
+	if x != nil {
+		return x.DeltaPoints
+	}
+	return 0
+}
+
+func (x *PointsChanged) GetBalanceAfter() int64 {
+	if x != nil {
+		return x.BalanceAfter
+	}
+	return 0
+}
+
+func (x *PointsChanged) GetSource() string {
+	if x != nil {
+		return x.Source
+	}
+	return ""
+}
+
+func (x *PointsChanged) GetReason() string {
+	if x != nil {
+		return x.Reason
+	}
+	return ""
+}
+
+type WaitlistModeChanged struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	PreviousMode  string                 `protobuf:"bytes,1,opt,name=previous_mode,json=previousMode,proto3" json:"previous_mode,omitempty"`
+	CurrentMode   string                 `protobuf:"bytes,2,opt,name=current_mode,json=currentMode,proto3" json:"current_mode,omitempty"`
+	ChangedBy     string                 `protobuf:"bytes,3,opt,name=changed_by,json=changedBy,proto3" json:"changed_by,omitempty"`
+	Reason        string                 `protobuf:"bytes,4,opt,name=reason,proto3" json:"reason,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *WaitlistModeChanged) Reset() {
+	*x = WaitlistModeChanged{}
+	mi := &file_atunse_events_v1_events_proto_msgTypes[18]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *WaitlistModeChanged) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*WaitlistModeChanged) ProtoMessage() {}
+
+func (x *WaitlistModeChanged) ProtoReflect() protoreflect.Message {
+	mi := &file_atunse_events_v1_events_proto_msgTypes[18]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use WaitlistModeChanged.ProtoReflect.Descriptor instead.
+func (*WaitlistModeChanged) Descriptor() ([]byte, []int) {
+	return file_atunse_events_v1_events_proto_rawDescGZIP(), []int{18}
+}
+
+func (x *WaitlistModeChanged) GetPreviousMode() string {
+	if x != nil {
+		return x.PreviousMode
+	}
+	return ""
+}
+
+func (x *WaitlistModeChanged) GetCurrentMode() string {
+	if x != nil {
+		return x.CurrentMode
+	}
+	return ""
+}
+
+func (x *WaitlistModeChanged) GetChangedBy() string {
+	if x != nil {
+		return x.ChangedBy
+	}
+	return ""
+}
+
+func (x *WaitlistModeChanged) GetReason() string {
+	if x != nil {
+		return x.Reason
+	}
+	return ""
+}
+
+// PlatformEvent carries non-case platform lifecycle events. org_id is absent:
+// waitlist events are user-scoped until admission creates org context.
+type PlatformEvent struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	SchemaVersion uint32                 `protobuf:"varint,1,opt,name=schema_version,json=schemaVersion,proto3" json:"schema_version,omitempty"`
+	EventId       *v11.EventId           `protobuf:"bytes,2,opt,name=event_id,json=eventId,proto3" json:"event_id,omitempty"`
+	OccurredAt    *timestamppb.Timestamp `protobuf:"bytes,3,opt,name=occurred_at,json=occurredAt,proto3" json:"occurred_at,omitempty"`
+	ActorType     AuditActorType         `protobuf:"varint,4,opt,name=actor_type,json=actorType,proto3,enum=atunse.events.v1.AuditActorType" json:"actor_type,omitempty"`
+	ActorId       string                 `protobuf:"bytes,5,opt,name=actor_id,json=actorId,proto3" json:"actor_id,omitempty"`
+	Trace         *v11.TraceContext      `protobuf:"bytes,6,opt,name=trace,proto3" json:"trace,omitempty"`
+	// Types that are valid to be assigned to Payload:
+	//
+	//	*PlatformEvent_UserWaitlisted
+	//	*PlatformEvent_UserAdmitted
+	//	*PlatformEvent_ReferralVerified
+	//	*PlatformEvent_PointsChanged
+	//	*PlatformEvent_WaitlistModeChanged
+	Payload       isPlatformEvent_Payload `protobuf_oneof:"payload"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *PlatformEvent) Reset() {
+	*x = PlatformEvent{}
+	mi := &file_atunse_events_v1_events_proto_msgTypes[19]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PlatformEvent) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PlatformEvent) ProtoMessage() {}
+
+func (x *PlatformEvent) ProtoReflect() protoreflect.Message {
+	mi := &file_atunse_events_v1_events_proto_msgTypes[19]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PlatformEvent.ProtoReflect.Descriptor instead.
+func (*PlatformEvent) Descriptor() ([]byte, []int) {
+	return file_atunse_events_v1_events_proto_rawDescGZIP(), []int{19}
+}
+
+func (x *PlatformEvent) GetSchemaVersion() uint32 {
+	if x != nil {
+		return x.SchemaVersion
+	}
+	return 0
+}
+
+func (x *PlatformEvent) GetEventId() *v11.EventId {
+	if x != nil {
+		return x.EventId
+	}
+	return nil
+}
+
+func (x *PlatformEvent) GetOccurredAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.OccurredAt
+	}
+	return nil
+}
+
+func (x *PlatformEvent) GetActorType() AuditActorType {
+	if x != nil {
+		return x.ActorType
+	}
+	return AuditActorType_AUDIT_ACTOR_TYPE_UNSPECIFIED
+}
+
+func (x *PlatformEvent) GetActorId() string {
+	if x != nil {
+		return x.ActorId
+	}
+	return ""
+}
+
+func (x *PlatformEvent) GetTrace() *v11.TraceContext {
+	if x != nil {
+		return x.Trace
+	}
+	return nil
+}
+
+func (x *PlatformEvent) GetPayload() isPlatformEvent_Payload {
+	if x != nil {
+		return x.Payload
+	}
+	return nil
+}
+
+func (x *PlatformEvent) GetUserWaitlisted() *UserWaitlisted {
+	if x != nil {
+		if x, ok := x.Payload.(*PlatformEvent_UserWaitlisted); ok {
+			return x.UserWaitlisted
+		}
+	}
+	return nil
+}
+
+func (x *PlatformEvent) GetUserAdmitted() *UserAdmitted {
+	if x != nil {
+		if x, ok := x.Payload.(*PlatformEvent_UserAdmitted); ok {
+			return x.UserAdmitted
+		}
+	}
+	return nil
+}
+
+func (x *PlatformEvent) GetReferralVerified() *ReferralVerified {
+	if x != nil {
+		if x, ok := x.Payload.(*PlatformEvent_ReferralVerified); ok {
+			return x.ReferralVerified
+		}
+	}
+	return nil
+}
+
+func (x *PlatformEvent) GetPointsChanged() *PointsChanged {
+	if x != nil {
+		if x, ok := x.Payload.(*PlatformEvent_PointsChanged); ok {
+			return x.PointsChanged
+		}
+	}
+	return nil
+}
+
+func (x *PlatformEvent) GetWaitlistModeChanged() *WaitlistModeChanged {
+	if x != nil {
+		if x, ok := x.Payload.(*PlatformEvent_WaitlistModeChanged); ok {
+			return x.WaitlistModeChanged
+		}
+	}
+	return nil
+}
+
+type isPlatformEvent_Payload interface {
+	isPlatformEvent_Payload()
+}
+
+type PlatformEvent_UserWaitlisted struct {
+	UserWaitlisted *UserWaitlisted `protobuf:"bytes,10,opt,name=user_waitlisted,json=userWaitlisted,proto3,oneof"`
+}
+
+type PlatformEvent_UserAdmitted struct {
+	UserAdmitted *UserAdmitted `protobuf:"bytes,11,opt,name=user_admitted,json=userAdmitted,proto3,oneof"`
+}
+
+type PlatformEvent_ReferralVerified struct {
+	ReferralVerified *ReferralVerified `protobuf:"bytes,12,opt,name=referral_verified,json=referralVerified,proto3,oneof"`
+}
+
+type PlatformEvent_PointsChanged struct {
+	PointsChanged *PointsChanged `protobuf:"bytes,13,opt,name=points_changed,json=pointsChanged,proto3,oneof"`
+}
+
+type PlatformEvent_WaitlistModeChanged struct {
+	WaitlistModeChanged *WaitlistModeChanged `protobuf:"bytes,14,opt,name=waitlist_mode_changed,json=waitlistModeChanged,proto3,oneof"`
+}
+
+func (*PlatformEvent_UserWaitlisted) isPlatformEvent_Payload() {}
+
+func (*PlatformEvent_UserAdmitted) isPlatformEvent_Payload() {}
+
+func (*PlatformEvent_ReferralVerified) isPlatformEvent_Payload() {}
+
+func (*PlatformEvent_PointsChanged) isPlatformEvent_Payload() {}
+
+func (*PlatformEvent_WaitlistModeChanged) isPlatformEvent_Payload() {}
+
 type CaseEvent struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	SchemaVersion uint32                 `protobuf:"varint,1,opt,name=schema_version,json=schemaVersion,proto3" json:"schema_version,omitempty"`
@@ -932,7 +1439,7 @@ type CaseEvent struct {
 
 func (x *CaseEvent) Reset() {
 	*x = CaseEvent{}
-	mi := &file_atunse_events_v1_events_proto_msgTypes[14]
+	mi := &file_atunse_events_v1_events_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -944,7 +1451,7 @@ func (x *CaseEvent) String() string {
 func (*CaseEvent) ProtoMessage() {}
 
 func (x *CaseEvent) ProtoReflect() protoreflect.Message {
-	mi := &file_atunse_events_v1_events_proto_msgTypes[14]
+	mi := &file_atunse_events_v1_events_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -957,7 +1464,7 @@ func (x *CaseEvent) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CaseEvent.ProtoReflect.Descriptor instead.
 func (*CaseEvent) Descriptor() ([]byte, []int) {
-	return file_atunse_events_v1_events_proto_rawDescGZIP(), []int{14}
+	return file_atunse_events_v1_events_proto_rawDescGZIP(), []int{20}
 }
 
 func (x *CaseEvent) GetSchemaVersion() uint32 {
@@ -1237,13 +1744,15 @@ type AuditEvent struct {
 	Outcome       string                 `protobuf:"bytes,10,opt,name=outcome,proto3" json:"outcome,omitempty"`
 	Trace         *v11.TraceContext      `protobuf:"bytes,11,opt,name=trace,proto3" json:"trace,omitempty"`
 	Details       map[string]string      `protobuf:"bytes,12,rep,name=details,proto3" json:"details,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	// Server-assigned per-audit chain position, not part of the canonical event payload.
+	Sequence      int64 `protobuf:"varint,13,opt,name=sequence,proto3" json:"sequence,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *AuditEvent) Reset() {
 	*x = AuditEvent{}
-	mi := &file_atunse_events_v1_events_proto_msgTypes[15]
+	mi := &file_atunse_events_v1_events_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1255,7 +1764,7 @@ func (x *AuditEvent) String() string {
 func (*AuditEvent) ProtoMessage() {}
 
 func (x *AuditEvent) ProtoReflect() protoreflect.Message {
-	mi := &file_atunse_events_v1_events_proto_msgTypes[15]
+	mi := &file_atunse_events_v1_events_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1268,7 +1777,7 @@ func (x *AuditEvent) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AuditEvent.ProtoReflect.Descriptor instead.
 func (*AuditEvent) Descriptor() ([]byte, []int) {
-	return file_atunse_events_v1_events_proto_rawDescGZIP(), []int{15}
+	return file_atunse_events_v1_events_proto_rawDescGZIP(), []int{21}
 }
 
 func (x *AuditEvent) GetSchemaVersion() uint32 {
@@ -1355,6 +1864,13 @@ func (x *AuditEvent) GetDetails() map[string]string {
 	return nil
 }
 
+func (x *AuditEvent) GetSequence() int64 {
+	if x != nil {
+		return x.Sequence
+	}
+	return 0
+}
+
 var File_atunse_events_v1_events_proto protoreflect.FileDescriptor
 
 const file_atunse_events_v1_events_proto_rawDesc = "" +
@@ -1417,7 +1933,48 @@ const file_atunse_events_v1_events_proto_rawDesc = "" +
 	"\n" +
 	"CaseClosed\x12\x1e\n" +
 	"\aoutcome\x18\x01 \x01(\tB\x04\xc8\xf3\x18\x01R\aoutcome\x127\n" +
-	"\tclosed_at\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampR\bclosedAt\"\x8a\v\n" +
+	"\tclosed_at\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampR\bclosedAt\"o\n" +
+	"\x0eUserWaitlisted\x12/\n" +
+	"\auser_id\x18\x01 \x01(\v2\x16.atunse.core.v1.UserIdR\x06userId\x12,\n" +
+	"\x12referral_code_hash\x18\x02 \x01(\tR\x10referralCodeHash\"\xbc\x01\n" +
+	"\fUserAdmitted\x12/\n" +
+	"\auser_id\x18\x01 \x01(\v2\x16.atunse.core.v1.UserIdR\x06userId\x12\x1f\n" +
+	"\vadmitted_by\x18\x02 \x01(\tR\n" +
+	"admittedBy\x12*\n" +
+	"\x11rank_at_admission\x18\x03 \x01(\x03R\x0frankAtAdmission\x12.\n" +
+	"\x13points_at_admission\x18\x04 \x01(\x03R\x11pointsAtAdmission\"\xbb\x01\n" +
+	"\x10ReferralVerified\x12@\n" +
+	"\x10referrer_user_id\x18\x01 \x01(\v2\x16.atunse.core.v1.UserIdR\x0ereferrerUserId\x12>\n" +
+	"\x0freferee_user_id\x18\x02 \x01(\v2\x16.atunse.core.v1.UserIdR\rrefereeUserId\x12%\n" +
+	"\x0epoints_awarded\x18\x03 \x01(\x03R\rpointsAwarded\"\xbe\x01\n" +
+	"\rPointsChanged\x12/\n" +
+	"\auser_id\x18\x01 \x01(\v2\x16.atunse.core.v1.UserIdR\x06userId\x12!\n" +
+	"\fdelta_points\x18\x02 \x01(\x03R\vdeltaPoints\x12#\n" +
+	"\rbalance_after\x18\x03 \x01(\x03R\fbalanceAfter\x12\x16\n" +
+	"\x06source\x18\x04 \x01(\tR\x06source\x12\x1c\n" +
+	"\x06reason\x18\x05 \x01(\tB\x04\xc8\xf3\x18\x01R\x06reason\"\x9a\x01\n" +
+	"\x13WaitlistModeChanged\x12#\n" +
+	"\rprevious_mode\x18\x01 \x01(\tR\fpreviousMode\x12!\n" +
+	"\fcurrent_mode\x18\x02 \x01(\tR\vcurrentMode\x12\x1d\n" +
+	"\n" +
+	"changed_by\x18\x03 \x01(\tR\tchangedBy\x12\x1c\n" +
+	"\x06reason\x18\x04 \x01(\tB\x04\xc8\xf3\x18\x01R\x06reason\"\xd6\x05\n" +
+	"\rPlatformEvent\x12%\n" +
+	"\x0eschema_version\x18\x01 \x01(\rR\rschemaVersion\x122\n" +
+	"\bevent_id\x18\x02 \x01(\v2\x17.atunse.core.v1.EventIdR\aeventId\x12;\n" +
+	"\voccurred_at\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampR\n" +
+	"occurredAt\x12?\n" +
+	"\n" +
+	"actor_type\x18\x04 \x01(\x0e2 .atunse.events.v1.AuditActorTypeR\tactorType\x12\x1f\n" +
+	"\bactor_id\x18\x05 \x01(\tB\x04\xc8\xf3\x18\x01R\aactorId\x122\n" +
+	"\x05trace\x18\x06 \x01(\v2\x1c.atunse.core.v1.TraceContextR\x05trace\x12K\n" +
+	"\x0fuser_waitlisted\x18\n" +
+	" \x01(\v2 .atunse.events.v1.UserWaitlistedH\x00R\x0euserWaitlisted\x12E\n" +
+	"\ruser_admitted\x18\v \x01(\v2\x1e.atunse.events.v1.UserAdmittedH\x00R\fuserAdmitted\x12Q\n" +
+	"\x11referral_verified\x18\f \x01(\v2\".atunse.events.v1.ReferralVerifiedH\x00R\x10referralVerified\x12H\n" +
+	"\x0epoints_changed\x18\r \x01(\v2\x1f.atunse.events.v1.PointsChangedH\x00R\rpointsChanged\x12[\n" +
+	"\x15waitlist_mode_changed\x18\x0e \x01(\v2%.atunse.events.v1.WaitlistModeChangedH\x00R\x13waitlistModeChangedB\t\n" +
+	"\apayload\"\x8a\v\n" +
 	"\tCaseEvent\x12%\n" +
 	"\x0eschema_version\x18\x01 \x01(\rR\rschemaVersion\x122\n" +
 	"\bevent_id\x18\x02 \x01(\v2\x17.atunse.core.v1.EventIdR\aeventId\x12,\n" +
@@ -1442,7 +1999,7 @@ const file_atunse_events_v1_events_proto_rawDesc = "" +
 	"\rplan_restored\x18\x16 \x01(\v2\x1e.atunse.events.v1.PlanRestoredH\x00R\fplanRestored\x12?\n" +
 	"\vcase_closed\x18\x17 \x01(\v2\x1c.atunse.events.v1.CaseClosedH\x00R\n" +
 	"caseClosedB\t\n" +
-	"\apayload\"\xf3\x04\n" +
+	"\apayload\"\x8f\x05\n" +
 	"\n" +
 	"AuditEvent\x12%\n" +
 	"\x0eschema_version\x18\x01 \x01(\rR\rschemaVersion\x122\n" +
@@ -1460,7 +2017,8 @@ const file_atunse_events_v1_events_proto_rawDesc = "" +
 	"\aoutcome\x18\n" +
 	" \x01(\tB\x04\xc8\xf3\x18\x01R\aoutcome\x122\n" +
 	"\x05trace\x18\v \x01(\v2\x1c.atunse.core.v1.TraceContextR\x05trace\x12I\n" +
-	"\adetails\x18\f \x03(\v2).atunse.events.v1.AuditEvent.DetailsEntryB\x04\xc8\xf3\x18\x01R\adetails\x1a:\n" +
+	"\adetails\x18\f \x03(\v2).atunse.events.v1.AuditEvent.DetailsEntryB\x04\xc8\xf3\x18\x01R\adetails\x12\x1a\n" +
+	"\bsequence\x18\r \x01(\x03R\bsequence\x1a:\n" +
 	"\fDetailsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01*o\n" +
@@ -1472,7 +2030,7 @@ const file_atunse_events_v1_events_proto_rawDesc = "" +
 	"\x1cAUDIT_ACTOR_TYPE_UNSPECIFIED\x10\x00\x12\x19\n" +
 	"\x15AUDIT_ACTOR_TYPE_USER\x10\x01\x12\x1c\n" +
 	"\x18AUDIT_ACTOR_TYPE_SERVICE\x10\x02\x12\x1b\n" +
-	"\x17AUDIT_ACTOR_TYPE_SYSTEM\x10\x03BKZIgithub.com/jamesadewara/atunse-contracts/gen/go/atunse/events/v1;eventsv1b\x06proto3"
+	"\x17AUDIT_ACTOR_TYPE_SYSTEM\x10\x03B,Z*atunse-contracts/atunse/events/v1;eventsv1b\x06proto3"
 
 var (
 	file_atunse_events_v1_events_proto_rawDescOnce sync.Once
@@ -1487,7 +2045,7 @@ func file_atunse_events_v1_events_proto_rawDescGZIP() []byte {
 }
 
 var file_atunse_events_v1_events_proto_enumTypes = make([]protoimpl.EnumInfo, 2)
-var file_atunse_events_v1_events_proto_msgTypes = make([]protoimpl.MessageInfo, 17)
+var file_atunse_events_v1_events_proto_msgTypes = make([]protoimpl.MessageInfo, 23)
 var file_atunse_events_v1_events_proto_goTypes = []any{
 	(ToolCallStatus)(0),           // 0: atunse.events.v1.ToolCallStatus
 	(AuditActorType)(0),           // 1: atunse.events.v1.AuditActorType
@@ -1505,82 +2063,103 @@ var file_atunse_events_v1_events_proto_goTypes = []any{
 	(*VerificationCompleted)(nil), // 13: atunse.events.v1.VerificationCompleted
 	(*PlanRestored)(nil),          // 14: atunse.events.v1.PlanRestored
 	(*CaseClosed)(nil),            // 15: atunse.events.v1.CaseClosed
-	(*CaseEvent)(nil),             // 16: atunse.events.v1.CaseEvent
-	(*AuditEvent)(nil),            // 17: atunse.events.v1.AuditEvent
-	nil,                           // 18: atunse.events.v1.AuditEvent.DetailsEntry
-	(v1.CaseState)(0),             // 19: atunse.cases.v1.CaseState
-	(*v11.ToolCallId)(nil),        // 20: atunse.core.v1.ToolCallId
-	(*timestamppb.Timestamp)(nil), // 21: google.protobuf.Timestamp
-	(*v11.Error)(nil),             // 22: atunse.core.v1.Error
-	(*v1.EvidenceRef)(nil),        // 23: atunse.cases.v1.EvidenceRef
-	(*v1.DiagnosisReport)(nil),    // 24: atunse.cases.v1.DiagnosisReport
-	(*v1.FixProposal)(nil),        // 25: atunse.cases.v1.FixProposal
-	(*v1.ApprovalBinding)(nil),    // 26: atunse.cases.v1.ApprovalBinding
-	(*v1.CostUpdate)(nil),         // 27: atunse.cases.v1.CostUpdate
-	(*v1.Grant)(nil),              // 28: atunse.cases.v1.Grant
-	(*v11.SnapshotId)(nil),        // 29: atunse.core.v1.SnapshotId
-	(*v11.PlanId)(nil),            // 30: atunse.core.v1.PlanId
-	(*v11.EventId)(nil),           // 31: atunse.core.v1.EventId
-	(*v11.OrgId)(nil),             // 32: atunse.core.v1.OrgId
-	(*v11.CaseId)(nil),            // 33: atunse.core.v1.CaseId
-	(*v11.TraceContext)(nil),      // 34: atunse.core.v1.TraceContext
+	(*UserWaitlisted)(nil),        // 16: atunse.events.v1.UserWaitlisted
+	(*UserAdmitted)(nil),          // 17: atunse.events.v1.UserAdmitted
+	(*ReferralVerified)(nil),      // 18: atunse.events.v1.ReferralVerified
+	(*PointsChanged)(nil),         // 19: atunse.events.v1.PointsChanged
+	(*WaitlistModeChanged)(nil),   // 20: atunse.events.v1.WaitlistModeChanged
+	(*PlatformEvent)(nil),         // 21: atunse.events.v1.PlatformEvent
+	(*CaseEvent)(nil),             // 22: atunse.events.v1.CaseEvent
+	(*AuditEvent)(nil),            // 23: atunse.events.v1.AuditEvent
+	nil,                           // 24: atunse.events.v1.AuditEvent.DetailsEntry
+	(v1.CaseState)(0),             // 25: atunse.cases.v1.CaseState
+	(*v11.ToolCallId)(nil),        // 26: atunse.core.v1.ToolCallId
+	(*timestamppb.Timestamp)(nil), // 27: google.protobuf.Timestamp
+	(*v11.Error)(nil),             // 28: atunse.core.v1.Error
+	(*v1.EvidenceRef)(nil),        // 29: atunse.cases.v1.EvidenceRef
+	(*v1.DiagnosisReport)(nil),    // 30: atunse.cases.v1.DiagnosisReport
+	(*v1.FixProposal)(nil),        // 31: atunse.cases.v1.FixProposal
+	(*v1.ApprovalBinding)(nil),    // 32: atunse.cases.v1.ApprovalBinding
+	(*v1.CostUpdate)(nil),         // 33: atunse.cases.v1.CostUpdate
+	(*v1.Grant)(nil),              // 34: atunse.cases.v1.Grant
+	(*v11.SnapshotId)(nil),        // 35: atunse.core.v1.SnapshotId
+	(*v11.PlanId)(nil),            // 36: atunse.core.v1.PlanId
+	(*v11.UserId)(nil),            // 37: atunse.core.v1.UserId
+	(*v11.EventId)(nil),           // 38: atunse.core.v1.EventId
+	(*v11.TraceContext)(nil),      // 39: atunse.core.v1.TraceContext
+	(*v11.OrgId)(nil),             // 40: atunse.core.v1.OrgId
+	(*v11.CaseId)(nil),            // 41: atunse.core.v1.CaseId
 }
 var file_atunse_events_v1_events_proto_depIdxs = []int32{
-	19, // 0: atunse.events.v1.CaseStateChanged.previous_state:type_name -> atunse.cases.v1.CaseState
-	19, // 1: atunse.events.v1.CaseStateChanged.current_state:type_name -> atunse.cases.v1.CaseState
-	20, // 2: atunse.events.v1.ToolCallStarted.tool_call_id:type_name -> atunse.core.v1.ToolCallId
-	21, // 3: atunse.events.v1.ToolCallStarted.started_at:type_name -> google.protobuf.Timestamp
-	20, // 4: atunse.events.v1.ToolCallFinished.tool_call_id:type_name -> atunse.core.v1.ToolCallId
+	25, // 0: atunse.events.v1.CaseStateChanged.previous_state:type_name -> atunse.cases.v1.CaseState
+	25, // 1: atunse.events.v1.CaseStateChanged.current_state:type_name -> atunse.cases.v1.CaseState
+	26, // 2: atunse.events.v1.ToolCallStarted.tool_call_id:type_name -> atunse.core.v1.ToolCallId
+	27, // 3: atunse.events.v1.ToolCallStarted.started_at:type_name -> google.protobuf.Timestamp
+	26, // 4: atunse.events.v1.ToolCallFinished.tool_call_id:type_name -> atunse.core.v1.ToolCallId
 	0,  // 5: atunse.events.v1.ToolCallFinished.status:type_name -> atunse.events.v1.ToolCallStatus
-	22, // 6: atunse.events.v1.ToolCallFinished.error:type_name -> atunse.core.v1.Error
-	21, // 7: atunse.events.v1.ToolCallFinished.finished_at:type_name -> google.protobuf.Timestamp
-	23, // 8: atunse.events.v1.EvidenceAdded.evidence:type_name -> atunse.cases.v1.EvidenceRef
-	24, // 9: atunse.events.v1.DiagnosisPublished.report:type_name -> atunse.cases.v1.DiagnosisReport
-	25, // 10: atunse.events.v1.FixProposalPublished.proposal:type_name -> atunse.cases.v1.FixProposal
-	26, // 11: atunse.events.v1.ApprovalRecorded.approval:type_name -> atunse.cases.v1.ApprovalBinding
-	27, // 12: atunse.events.v1.CostUpdated.update:type_name -> atunse.cases.v1.CostUpdate
-	28, // 13: atunse.events.v1.GrantChanged.grant:type_name -> atunse.cases.v1.Grant
-	29, // 14: atunse.events.v1.SnapshotTaken.snapshot_id:type_name -> atunse.core.v1.SnapshotId
-	30, // 15: atunse.events.v1.SnapshotTaken.plan_id:type_name -> atunse.core.v1.PlanId
-	21, // 16: atunse.events.v1.SnapshotTaken.taken_at:type_name -> google.protobuf.Timestamp
-	30, // 17: atunse.events.v1.PlanApplied.plan_id:type_name -> atunse.core.v1.PlanId
-	21, // 18: atunse.events.v1.PlanApplied.applied_at:type_name -> google.protobuf.Timestamp
-	30, // 19: atunse.events.v1.VerificationCompleted.plan_id:type_name -> atunse.core.v1.PlanId
-	21, // 20: atunse.events.v1.VerificationCompleted.verified_at:type_name -> google.protobuf.Timestamp
-	30, // 21: atunse.events.v1.PlanRestored.plan_id:type_name -> atunse.core.v1.PlanId
-	29, // 22: atunse.events.v1.PlanRestored.snapshot_id:type_name -> atunse.core.v1.SnapshotId
-	21, // 23: atunse.events.v1.PlanRestored.restored_at:type_name -> google.protobuf.Timestamp
-	21, // 24: atunse.events.v1.CaseClosed.closed_at:type_name -> google.protobuf.Timestamp
-	31, // 25: atunse.events.v1.CaseEvent.event_id:type_name -> atunse.core.v1.EventId
-	32, // 26: atunse.events.v1.CaseEvent.org_id:type_name -> atunse.core.v1.OrgId
-	33, // 27: atunse.events.v1.CaseEvent.case_id:type_name -> atunse.core.v1.CaseId
-	21, // 28: atunse.events.v1.CaseEvent.occurred_at:type_name -> google.protobuf.Timestamp
-	34, // 29: atunse.events.v1.CaseEvent.trace:type_name -> atunse.core.v1.TraceContext
-	2,  // 30: atunse.events.v1.CaseEvent.state_changed:type_name -> atunse.events.v1.CaseStateChanged
-	3,  // 31: atunse.events.v1.CaseEvent.tool_call_started:type_name -> atunse.events.v1.ToolCallStarted
-	4,  // 32: atunse.events.v1.CaseEvent.tool_call_finished:type_name -> atunse.events.v1.ToolCallFinished
-	5,  // 33: atunse.events.v1.CaseEvent.evidence_added:type_name -> atunse.events.v1.EvidenceAdded
-	6,  // 34: atunse.events.v1.CaseEvent.diagnosis_published:type_name -> atunse.events.v1.DiagnosisPublished
-	7,  // 35: atunse.events.v1.CaseEvent.fix_proposal_published:type_name -> atunse.events.v1.FixProposalPublished
-	8,  // 36: atunse.events.v1.CaseEvent.approval_recorded:type_name -> atunse.events.v1.ApprovalRecorded
-	9,  // 37: atunse.events.v1.CaseEvent.cost_updated:type_name -> atunse.events.v1.CostUpdated
-	10, // 38: atunse.events.v1.CaseEvent.grant_changed:type_name -> atunse.events.v1.GrantChanged
-	11, // 39: atunse.events.v1.CaseEvent.snapshot_taken:type_name -> atunse.events.v1.SnapshotTaken
-	12, // 40: atunse.events.v1.CaseEvent.plan_applied:type_name -> atunse.events.v1.PlanApplied
-	13, // 41: atunse.events.v1.CaseEvent.verification_completed:type_name -> atunse.events.v1.VerificationCompleted
-	14, // 42: atunse.events.v1.CaseEvent.plan_restored:type_name -> atunse.events.v1.PlanRestored
-	15, // 43: atunse.events.v1.CaseEvent.case_closed:type_name -> atunse.events.v1.CaseClosed
-	31, // 44: atunse.events.v1.AuditEvent.event_id:type_name -> atunse.core.v1.EventId
-	32, // 45: atunse.events.v1.AuditEvent.org_id:type_name -> atunse.core.v1.OrgId
-	21, // 46: atunse.events.v1.AuditEvent.occurred_at:type_name -> google.protobuf.Timestamp
-	1,  // 47: atunse.events.v1.AuditEvent.actor_type:type_name -> atunse.events.v1.AuditActorType
-	34, // 48: atunse.events.v1.AuditEvent.trace:type_name -> atunse.core.v1.TraceContext
-	18, // 49: atunse.events.v1.AuditEvent.details:type_name -> atunse.events.v1.AuditEvent.DetailsEntry
-	50, // [50:50] is the sub-list for method output_type
-	50, // [50:50] is the sub-list for method input_type
-	50, // [50:50] is the sub-list for extension type_name
-	50, // [50:50] is the sub-list for extension extendee
-	0,  // [0:50] is the sub-list for field type_name
+	28, // 6: atunse.events.v1.ToolCallFinished.error:type_name -> atunse.core.v1.Error
+	27, // 7: atunse.events.v1.ToolCallFinished.finished_at:type_name -> google.protobuf.Timestamp
+	29, // 8: atunse.events.v1.EvidenceAdded.evidence:type_name -> atunse.cases.v1.EvidenceRef
+	30, // 9: atunse.events.v1.DiagnosisPublished.report:type_name -> atunse.cases.v1.DiagnosisReport
+	31, // 10: atunse.events.v1.FixProposalPublished.proposal:type_name -> atunse.cases.v1.FixProposal
+	32, // 11: atunse.events.v1.ApprovalRecorded.approval:type_name -> atunse.cases.v1.ApprovalBinding
+	33, // 12: atunse.events.v1.CostUpdated.update:type_name -> atunse.cases.v1.CostUpdate
+	34, // 13: atunse.events.v1.GrantChanged.grant:type_name -> atunse.cases.v1.Grant
+	35, // 14: atunse.events.v1.SnapshotTaken.snapshot_id:type_name -> atunse.core.v1.SnapshotId
+	36, // 15: atunse.events.v1.SnapshotTaken.plan_id:type_name -> atunse.core.v1.PlanId
+	27, // 16: atunse.events.v1.SnapshotTaken.taken_at:type_name -> google.protobuf.Timestamp
+	36, // 17: atunse.events.v1.PlanApplied.plan_id:type_name -> atunse.core.v1.PlanId
+	27, // 18: atunse.events.v1.PlanApplied.applied_at:type_name -> google.protobuf.Timestamp
+	36, // 19: atunse.events.v1.VerificationCompleted.plan_id:type_name -> atunse.core.v1.PlanId
+	27, // 20: atunse.events.v1.VerificationCompleted.verified_at:type_name -> google.protobuf.Timestamp
+	36, // 21: atunse.events.v1.PlanRestored.plan_id:type_name -> atunse.core.v1.PlanId
+	35, // 22: atunse.events.v1.PlanRestored.snapshot_id:type_name -> atunse.core.v1.SnapshotId
+	27, // 23: atunse.events.v1.PlanRestored.restored_at:type_name -> google.protobuf.Timestamp
+	27, // 24: atunse.events.v1.CaseClosed.closed_at:type_name -> google.protobuf.Timestamp
+	37, // 25: atunse.events.v1.UserWaitlisted.user_id:type_name -> atunse.core.v1.UserId
+	37, // 26: atunse.events.v1.UserAdmitted.user_id:type_name -> atunse.core.v1.UserId
+	37, // 27: atunse.events.v1.ReferralVerified.referrer_user_id:type_name -> atunse.core.v1.UserId
+	37, // 28: atunse.events.v1.ReferralVerified.referee_user_id:type_name -> atunse.core.v1.UserId
+	37, // 29: atunse.events.v1.PointsChanged.user_id:type_name -> atunse.core.v1.UserId
+	38, // 30: atunse.events.v1.PlatformEvent.event_id:type_name -> atunse.core.v1.EventId
+	27, // 31: atunse.events.v1.PlatformEvent.occurred_at:type_name -> google.protobuf.Timestamp
+	1,  // 32: atunse.events.v1.PlatformEvent.actor_type:type_name -> atunse.events.v1.AuditActorType
+	39, // 33: atunse.events.v1.PlatformEvent.trace:type_name -> atunse.core.v1.TraceContext
+	16, // 34: atunse.events.v1.PlatformEvent.user_waitlisted:type_name -> atunse.events.v1.UserWaitlisted
+	17, // 35: atunse.events.v1.PlatformEvent.user_admitted:type_name -> atunse.events.v1.UserAdmitted
+	18, // 36: atunse.events.v1.PlatformEvent.referral_verified:type_name -> atunse.events.v1.ReferralVerified
+	19, // 37: atunse.events.v1.PlatformEvent.points_changed:type_name -> atunse.events.v1.PointsChanged
+	20, // 38: atunse.events.v1.PlatformEvent.waitlist_mode_changed:type_name -> atunse.events.v1.WaitlistModeChanged
+	38, // 39: atunse.events.v1.CaseEvent.event_id:type_name -> atunse.core.v1.EventId
+	40, // 40: atunse.events.v1.CaseEvent.org_id:type_name -> atunse.core.v1.OrgId
+	41, // 41: atunse.events.v1.CaseEvent.case_id:type_name -> atunse.core.v1.CaseId
+	27, // 42: atunse.events.v1.CaseEvent.occurred_at:type_name -> google.protobuf.Timestamp
+	39, // 43: atunse.events.v1.CaseEvent.trace:type_name -> atunse.core.v1.TraceContext
+	2,  // 44: atunse.events.v1.CaseEvent.state_changed:type_name -> atunse.events.v1.CaseStateChanged
+	3,  // 45: atunse.events.v1.CaseEvent.tool_call_started:type_name -> atunse.events.v1.ToolCallStarted
+	4,  // 46: atunse.events.v1.CaseEvent.tool_call_finished:type_name -> atunse.events.v1.ToolCallFinished
+	5,  // 47: atunse.events.v1.CaseEvent.evidence_added:type_name -> atunse.events.v1.EvidenceAdded
+	6,  // 48: atunse.events.v1.CaseEvent.diagnosis_published:type_name -> atunse.events.v1.DiagnosisPublished
+	7,  // 49: atunse.events.v1.CaseEvent.fix_proposal_published:type_name -> atunse.events.v1.FixProposalPublished
+	8,  // 50: atunse.events.v1.CaseEvent.approval_recorded:type_name -> atunse.events.v1.ApprovalRecorded
+	9,  // 51: atunse.events.v1.CaseEvent.cost_updated:type_name -> atunse.events.v1.CostUpdated
+	10, // 52: atunse.events.v1.CaseEvent.grant_changed:type_name -> atunse.events.v1.GrantChanged
+	11, // 53: atunse.events.v1.CaseEvent.snapshot_taken:type_name -> atunse.events.v1.SnapshotTaken
+	12, // 54: atunse.events.v1.CaseEvent.plan_applied:type_name -> atunse.events.v1.PlanApplied
+	13, // 55: atunse.events.v1.CaseEvent.verification_completed:type_name -> atunse.events.v1.VerificationCompleted
+	14, // 56: atunse.events.v1.CaseEvent.plan_restored:type_name -> atunse.events.v1.PlanRestored
+	15, // 57: atunse.events.v1.CaseEvent.case_closed:type_name -> atunse.events.v1.CaseClosed
+	38, // 58: atunse.events.v1.AuditEvent.event_id:type_name -> atunse.core.v1.EventId
+	40, // 59: atunse.events.v1.AuditEvent.org_id:type_name -> atunse.core.v1.OrgId
+	27, // 60: atunse.events.v1.AuditEvent.occurred_at:type_name -> google.protobuf.Timestamp
+	1,  // 61: atunse.events.v1.AuditEvent.actor_type:type_name -> atunse.events.v1.AuditActorType
+	39, // 62: atunse.events.v1.AuditEvent.trace:type_name -> atunse.core.v1.TraceContext
+	24, // 63: atunse.events.v1.AuditEvent.details:type_name -> atunse.events.v1.AuditEvent.DetailsEntry
+	64, // [64:64] is the sub-list for method output_type
+	64, // [64:64] is the sub-list for method input_type
+	64, // [64:64] is the sub-list for extension type_name
+	64, // [64:64] is the sub-list for extension extendee
+	0,  // [0:64] is the sub-list for field type_name
 }
 
 func init() { file_atunse_events_v1_events_proto_init() }
@@ -1588,7 +2167,14 @@ func file_atunse_events_v1_events_proto_init() {
 	if File_atunse_events_v1_events_proto != nil {
 		return
 	}
-	file_atunse_events_v1_events_proto_msgTypes[14].OneofWrappers = []any{
+	file_atunse_events_v1_events_proto_msgTypes[19].OneofWrappers = []any{
+		(*PlatformEvent_UserWaitlisted)(nil),
+		(*PlatformEvent_UserAdmitted)(nil),
+		(*PlatformEvent_ReferralVerified)(nil),
+		(*PlatformEvent_PointsChanged)(nil),
+		(*PlatformEvent_WaitlistModeChanged)(nil),
+	}
+	file_atunse_events_v1_events_proto_msgTypes[20].OneofWrappers = []any{
 		(*CaseEvent_StateChanged)(nil),
 		(*CaseEvent_ToolCallStarted)(nil),
 		(*CaseEvent_ToolCallFinished)(nil),
@@ -1610,7 +2196,7 @@ func file_atunse_events_v1_events_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_atunse_events_v1_events_proto_rawDesc), len(file_atunse_events_v1_events_proto_rawDesc)),
 			NumEnums:      2,
-			NumMessages:   17,
+			NumMessages:   23,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

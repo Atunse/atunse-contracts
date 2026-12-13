@@ -5,7 +5,7 @@ package atunse.cases.v1;
 import "atunse/core/v1/types.proto";
 import "google/protobuf/timestamp.proto";
 
-option go_package = "github.com/jamesadewara/atunse-contracts/gen/go/atunse/cases/v1;casesv1";
+option go_package = "atunse-contracts/atunse/cases/v1;casesv1";
 
 enum DiagnosisConfidence {
   DIAGNOSIS_CONFIDENCE_UNSPECIFIED = 0;

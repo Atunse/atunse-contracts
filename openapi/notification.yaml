@@ -1,0 +1,267 @@
+openapi: 3.1.0
+info:
+  title: Atunse Notification API
+  version: 1.0.0
+  description: Authenticated organization inbox and user-owned push-device registration.
+servers:
+  - url: https://notification.atunse.example
+tags:
+  - name: Inbox
+  - name: Push devices
+paths:
+  /v1/organizations/{orgId}/me/notifications:
+    get:
+      operationId: listMyNotifications
+      tags: [Inbox]
+      security:
+        - BearerAuth: []
+      description: >
+        Lists the authenticated user's inbox for the organization in the
+        organization-scoped token. orgId is a resource selector and must match
+        the verified token claim; it is not authorization evidence.
+      parameters:
+        - $ref: "#/components/parameters/OrgId"
+        - name: pageSize
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
+        - name: cursor
+          in: query
+          schema:
+            type: string
+            maxLength: 2048
+            x-sensitive: true
+        - name: unreadOnly
+          in: query
+          schema:
+            type: boolean
+            default: false
+      responses:
+        "200":
+          description: A page of notifications visible to the authenticated user and organization.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NotificationPage"
+        "401":
+          description: Missing, invalid, expired, or revoked access token.
+          content:
+            application/json:
+              schema:
+                $ref: "./common.yaml#/components/schemas/ErrorEnvelope"
+        "403":
+          description: The token is not scoped to the requested organization.
+          content:
+            application/json:
+              schema:
+                $ref: "./common.yaml#/components/schemas/ErrorEnvelope"
+        default:
+          $ref: "#/components/responses/Error"
+  /v1/organizations/{orgId}/me/notifications/{notificationId}/read:
+    post:
+      operationId: markMyNotificationRead
+      tags: [Inbox]
+      security:
+        - BearerAuth: []
+      description: >
+        Marks only the authenticated user's notification in the token
+        organization as read. Repeating the request has no additional effect.
+      parameters:
+        - $ref: "#/components/parameters/OrgId"
+        - $ref: "#/components/parameters/NotificationId"
+        - $ref: "#/components/parameters/IdempotencyKey"
+      responses:
+        "204":
+          description: Notification is marked read, or was already read.
+        "401":
+          description: Missing, invalid, expired, or revoked access token.
+          content:
+            application/json:
+              schema:
+                $ref: "./common.yaml#/components/schemas/ErrorEnvelope"
+        "403":
+          description: The token is not scoped to the requested organization.
+          content:
+            application/json:
+              schema:
+                $ref: "./common.yaml#/components/schemas/ErrorEnvelope"
+        "404":
+          description: Notification does not exist in this user's inbox.
+          content:
+            application/json:
+              schema:
+                $ref: "./common.yaml#/components/schemas/ErrorEnvelope"
+        default:
+          $ref: "#/components/responses/Error"
+  /v1/me/push-devices:
+    post:
+      operationId: registerMyPushDevice
+      tags: [Push devices]
+      security:
+        - BearerAuth: []
+      description: >
+        Registers a push token to the authenticated token subject. The token
+        is secret material and must not be logged or returned after creation.
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [platform, token]
+              properties:
+                platform:
+                  type: string
+                  enum: [android, ios, web]
+                token:
+                  type: string
+                  minLength: 1
+                  maxLength: 4096
+                  x-sensitive: true
+                deviceName:
+                  type: string
+                  maxLength: 100
+              additionalProperties: false
+      responses:
+        "201":
+          description: Push device registered for the authenticated user.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PushDevice"
+        "401":
+          description: Missing, invalid, expired, or revoked access token.
+          content:
+            application/json:
+              schema:
+                $ref: "./common.yaml#/components/schemas/ErrorEnvelope"
+        default:
+          $ref: "#/components/responses/Error"
+  /v1/me/push-devices/{deviceId}:
+    delete:
+      operationId: revokeMyPushDevice
+      tags: [Push devices]
+      security:
+        - BearerAuth: []
+      description: Revokes only a push device owned by the authenticated token subject.
+      parameters:
+        - $ref: "#/components/parameters/DeviceId"
+        - $ref: "#/components/parameters/IdempotencyKey"
+      responses:
+        "204":
+          description: Device revoked, or was already revoked.
+        "401":
+          description: Missing, invalid, expired, or revoked access token.
+          content:
+            application/json:
+              schema:
+                $ref: "./common.yaml#/components/schemas/ErrorEnvelope"
+        "404":
+          description: Device does not exist for the authenticated user.
+          content:
+            application/json:
+              schema:
+                $ref: "./common.yaml#/components/schemas/ErrorEnvelope"
+        default:
+          $ref: "#/components/responses/Error"
+components:
+  securitySchemes:
+    BearerAuth:
+      $ref: "./common.yaml#/components/securitySchemes/BearerAuth"
+  parameters:
+    OrgId:
+      name: orgId
+      in: path
+      required: true
+      description: Resource selector only; must match org_id in the verified organization-scoped token.
+      schema:
+        type: string
+        format: uuid
+    NotificationId:
+      name: notificationId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    DeviceId:
+      name: deviceId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: true
+      schema:
+        type: string
+        minLength: 1
+        maxLength: 255
+      x-sensitive: true
+  responses:
+    Error:
+      description: Safe error with trace correlation.
+      content:
+        application/json:
+          schema:
+            $ref: "./common.yaml#/components/schemas/ErrorEnvelope"
+  schemas:
+    NotificationPage:
+      type: object
+      required: [notifications, pageInfo]
+      properties:
+        notifications:
+          type: array
+          items:
+            $ref: "#/components/schemas/Notification"
+        pageInfo:
+          $ref: "./common.yaml#/components/schemas/PageInfo"
+      additionalProperties: false
+    Notification:
+      type: object
+      required: [notificationId, type, title, body, createdAt]
+      properties:
+        notificationId:
+          type: string
+          format: uuid
+        type:
+          $ref: "./common.yaml#/components/schemas/NotificationType"
+        title:
+          type: string
+          maxLength: 160
+          x-sensitive: true
+        body:
+          type: string
+          maxLength: 4000
+          x-sensitive: true
+        createdAt:
+          type: string
+          format: date-time
+        readAt:
+          type: [string, "null"]
+          format: date-time
+      additionalProperties: false
+    PushDevice:
+      type: object
+      required: [deviceId, platform, createdAt]
+      properties:
+        deviceId:
+          type: string
+          format: uuid
+        platform:
+          type: string
+          enum: [android, ios, web]
+        deviceName:
+          type: string
+          maxLength: 100
+        createdAt:
+          type: string
+          format: date-time
+      additionalProperties: false

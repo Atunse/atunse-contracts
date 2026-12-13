@@ -7,7 +7,7 @@
 package platformv1
 
 import (
-	v1 "github.com/jamesadewara/atunse-contracts/gen/go/atunse/core/v1"
+	v1 "atunse-contracts/atunse/core/v1"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	timestamppb "google.golang.org/protobuf/types/known/timestamppb"
@@ -129,6 +129,62 @@ func (TokenScope) EnumDescriptor() ([]byte, []int) {
 	return file_atunse_platform_v1_platform_proto_rawDescGZIP(), []int{1}
 }
 
+// AccessState is the platform-wide admission state carried in customer tokens.
+// Waitlisted users may call only waitlist endpoints; services must re-check on
+// token refresh or through GetAccessState so admission takes effect quickly.
+// Admitted users never return to WAITLISTED; suspension is a separate state.
+type AccessState int32
+
+const (
+	AccessState_ACCESS_STATE_UNSPECIFIED AccessState = 0
+	AccessState_ACCESS_STATE_WAITLISTED  AccessState = 1
+	AccessState_ACCESS_STATE_ACTIVE      AccessState = 2
+	AccessState_ACCESS_STATE_SUSPENDED   AccessState = 3
+)
+
+// Enum value maps for AccessState.
+var (
+	AccessState_name = map[int32]string{
+		0: "ACCESS_STATE_UNSPECIFIED",
+		1: "ACCESS_STATE_WAITLISTED",
+		2: "ACCESS_STATE_ACTIVE",
+		3: "ACCESS_STATE_SUSPENDED",
+	}
+	AccessState_value = map[string]int32{
+		"ACCESS_STATE_UNSPECIFIED": 0,
+		"ACCESS_STATE_WAITLISTED":  1,
+		"ACCESS_STATE_ACTIVE":      2,
+		"ACCESS_STATE_SUSPENDED":   3,
+	}
+)
+
+func (x AccessState) Enum() *AccessState {
+	p := new(AccessState)
+	*p = x
+	return p
+}
+
+func (x AccessState) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (AccessState) Descriptor() protoreflect.EnumDescriptor {
+	return file_atunse_platform_v1_platform_proto_enumTypes[2].Descriptor()
+}
+
+func (AccessState) Type() protoreflect.EnumType {
+	return &file_atunse_platform_v1_platform_proto_enumTypes[2]
+}
+
+func (x AccessState) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use AccessState.Descriptor instead.
+func (AccessState) EnumDescriptor() ([]byte, []int) {
+	return file_atunse_platform_v1_platform_proto_rawDescGZIP(), []int{2}
+}
+
 type TokenClaims struct {
 	state       protoimpl.MessageState `protogen:"open.v1"`
 	Issuer      string                 `protobuf:"bytes,1,opt,name=issuer,proto3" json:"issuer,omitempty"`
@@ -143,7 +199,9 @@ type TokenClaims struct {
 	ExpiresAt   *timestamppb.Timestamp `protobuf:"bytes,10,opt,name=expires_at,json=expiresAt,proto3" json:"expires_at,omitempty"`
 	CaseId      *v1.CaseId             `protobuf:"bytes,11,opt,name=case_id,json=caseId,proto3" json:"case_id,omitempty"`
 	// Required for customer/staff access tokens; see TokenScope invariants.
-	TokenScope    TokenScope `protobuf:"varint,12,opt,name=token_scope,json=tokenScope,proto3,enum=atunse.platform.v1.TokenScope" json:"token_scope,omitempty"`
+	TokenScope TokenScope `protobuf:"varint,12,opt,name=token_scope,json=tokenScope,proto3,enum=atunse.platform.v1.TokenScope" json:"token_scope,omitempty"`
+	// Admission state for customer-realm tokens; UNSPECIFIED for staff/service.
+	AccessState   AccessState `protobuf:"varint,13,opt,name=access_state,json=accessState,proto3,enum=atunse.platform.v1.AccessState" json:"access_state,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -260,6 +318,13 @@ func (x *TokenClaims) GetTokenScope() TokenScope {
 		return x.TokenScope
 	}
 	return TokenScope_TOKEN_SCOPE_UNSPECIFIED
+}
+
+func (x *TokenClaims) GetAccessState() AccessState {
+	if x != nil {
+		return x.AccessState
+	}
+	return AccessState_ACCESS_STATE_UNSPECIFIED
 }
 
 type CheckPermissionRequest struct {
@@ -390,6 +455,275 @@ func (x *CheckPermissionResponse) GetEvaluatedAt() *timestamppb.Timestamp {
 	return nil
 }
 
+// IssueServiceDelegationRequest asks Platform to exchange an organization-
+// scoped user permission for one narrowly scoped, service-to-service grant.
+// Platform derives the organization and actor from user_access_token; callers
+// must not supply org_id or caller_service_id.
+type IssueServiceDelegationRequest struct {
+	state                  protoimpl.MessageState `protogen:"open.v1"`
+	UserAccessToken        string                 `protobuf:"bytes,1,opt,name=user_access_token,json=userAccessToken,proto3" json:"user_access_token,omitempty"`
+	Audience               string                 `protobuf:"bytes,2,opt,name=audience,proto3" json:"audience,omitempty"`
+	SourcePermissionKey    string                 `protobuf:"bytes,3,opt,name=source_permission_key,json=sourcePermissionKey,proto3" json:"source_permission_key,omitempty"`
+	DelegatedPermissionKey string                 `protobuf:"bytes,4,opt,name=delegated_permission_key,json=delegatedPermissionKey,proto3" json:"delegated_permission_key,omitempty"`
+	ResourceType           string                 `protobuf:"bytes,5,opt,name=resource_type,json=resourceType,proto3" json:"resource_type,omitempty"`
+	ResourceId             string                 `protobuf:"bytes,6,opt,name=resource_id,json=resourceId,proto3" json:"resource_id,omitempty"`
+	unknownFields          protoimpl.UnknownFields
+	sizeCache              protoimpl.SizeCache
+}
+
+func (x *IssueServiceDelegationRequest) Reset() {
+	*x = IssueServiceDelegationRequest{}
+	mi := &file_atunse_platform_v1_platform_proto_msgTypes[3]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *IssueServiceDelegationRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*IssueServiceDelegationRequest) ProtoMessage() {}
+
+func (x *IssueServiceDelegationRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_atunse_platform_v1_platform_proto_msgTypes[3]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use IssueServiceDelegationRequest.ProtoReflect.Descriptor instead.
+func (*IssueServiceDelegationRequest) Descriptor() ([]byte, []int) {
+	return file_atunse_platform_v1_platform_proto_rawDescGZIP(), []int{3}
+}
+
+func (x *IssueServiceDelegationRequest) GetUserAccessToken() string {
+	if x != nil {
+		return x.UserAccessToken
+	}
+	return ""
+}
+
+func (x *IssueServiceDelegationRequest) GetAudience() string {
+	if x != nil {
+		return x.Audience
+	}
+	return ""
+}
+
+func (x *IssueServiceDelegationRequest) GetSourcePermissionKey() string {
+	if x != nil {
+		return x.SourcePermissionKey
+	}
+	return ""
+}
+
+func (x *IssueServiceDelegationRequest) GetDelegatedPermissionKey() string {
+	if x != nil {
+		return x.DelegatedPermissionKey
+	}
+	return ""
+}
+
+func (x *IssueServiceDelegationRequest) GetResourceType() string {
+	if x != nil {
+		return x.ResourceType
+	}
+	return ""
+}
+
+func (x *IssueServiceDelegationRequest) GetResourceId() string {
+	if x != nil {
+		return x.ResourceId
+	}
+	return ""
+}
+
+type IssueServiceDelegationResponse struct {
+	state           protoimpl.MessageState `protogen:"open.v1"`
+	DelegationToken string                 `protobuf:"bytes,1,opt,name=delegation_token,json=delegationToken,proto3" json:"delegation_token,omitempty"`
+	ExpiresAt       *timestamppb.Timestamp `protobuf:"bytes,2,opt,name=expires_at,json=expiresAt,proto3" json:"expires_at,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
+}
+
+func (x *IssueServiceDelegationResponse) Reset() {
+	*x = IssueServiceDelegationResponse{}
+	mi := &file_atunse_platform_v1_platform_proto_msgTypes[4]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *IssueServiceDelegationResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*IssueServiceDelegationResponse) ProtoMessage() {}
+
+func (x *IssueServiceDelegationResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_atunse_platform_v1_platform_proto_msgTypes[4]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use IssueServiceDelegationResponse.ProtoReflect.Descriptor instead.
+func (*IssueServiceDelegationResponse) Descriptor() ([]byte, []int) {
+	return file_atunse_platform_v1_platform_proto_rawDescGZIP(), []int{4}
+}
+
+func (x *IssueServiceDelegationResponse) GetDelegationToken() string {
+	if x != nil {
+		return x.DelegationToken
+	}
+	return ""
+}
+
+func (x *IssueServiceDelegationResponse) GetExpiresAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.ExpiresAt
+	}
+	return nil
+}
+
+// ServiceDelegationClaims is the payload of a Platform-signed RS256 JWT.
+// Protobuf JSON names match JWT claims; issued_at_unix_seconds and
+// expires_at_unix_seconds are NumericDate seconds. The token lifetime is at
+// most 120 seconds. Downstream services must also bind sub to the verified
+// caller mTLS identity and enforce the exact audience, permission and resource.
+type ServiceDelegationClaims struct {
+	state                protoimpl.MessageState `protogen:"open.v1"`
+	Issuer               string                 `protobuf:"bytes,1,opt,name=issuer,json=iss,proto3" json:"issuer,omitempty"`
+	Audience             string                 `protobuf:"bytes,2,opt,name=audience,json=aud,proto3" json:"audience,omitempty"`
+	CallerServiceId      string                 `protobuf:"bytes,3,opt,name=caller_service_id,json=sub,proto3" json:"caller_service_id,omitempty"`
+	ActorUserId          string                 `protobuf:"bytes,4,opt,name=actor_user_id,json=actor_sub,proto3" json:"actor_user_id,omitempty"`
+	OrgId                string                 `protobuf:"bytes,5,opt,name=org_id,json=orgId,proto3" json:"org_id,omitempty"`
+	Permission           string                 `protobuf:"bytes,6,opt,name=permission,json=scope,proto3" json:"permission,omitempty"`
+	ResourceType         string                 `protobuf:"bytes,7,opt,name=resource_type,json=resourceType,proto3" json:"resource_type,omitempty"`
+	ResourceId           string                 `protobuf:"bytes,8,opt,name=resource_id,json=resourceId,proto3" json:"resource_id,omitempty"`
+	TokenId              string                 `protobuf:"bytes,9,opt,name=token_id,json=jti,proto3" json:"token_id,omitempty"`
+	IssuedAtUnixSeconds  int64                  `protobuf:"varint,10,opt,name=issued_at_unix_seconds,json=iat,proto3" json:"issued_at_unix_seconds,omitempty"`
+	ExpiresAtUnixSeconds int64                  `protobuf:"varint,11,opt,name=expires_at_unix_seconds,json=exp,proto3" json:"expires_at_unix_seconds,omitempty"`
+	unknownFields        protoimpl.UnknownFields
+	sizeCache            protoimpl.SizeCache
+}
+
+func (x *ServiceDelegationClaims) Reset() {
+	*x = ServiceDelegationClaims{}
+	mi := &file_atunse_platform_v1_platform_proto_msgTypes[5]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ServiceDelegationClaims) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ServiceDelegationClaims) ProtoMessage() {}
+
+func (x *ServiceDelegationClaims) ProtoReflect() protoreflect.Message {
+	mi := &file_atunse_platform_v1_platform_proto_msgTypes[5]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ServiceDelegationClaims.ProtoReflect.Descriptor instead.
+func (*ServiceDelegationClaims) Descriptor() ([]byte, []int) {
+	return file_atunse_platform_v1_platform_proto_rawDescGZIP(), []int{5}
+}
+
+func (x *ServiceDelegationClaims) GetIssuer() string {
+	if x != nil {
+		return x.Issuer
+	}
+	return ""
+}
+
+func (x *ServiceDelegationClaims) GetAudience() string {
+	if x != nil {
+		return x.Audience
+	}
+	return ""
+}
+
+func (x *ServiceDelegationClaims) GetCallerServiceId() string {
+	if x != nil {
+		return x.CallerServiceId
+	}
+	return ""
+}
+
+func (x *ServiceDelegationClaims) GetActorUserId() string {
+	if x != nil {
+		return x.ActorUserId
+	}
+	return ""
+}
+
+func (x *ServiceDelegationClaims) GetOrgId() string {
+	if x != nil {
+		return x.OrgId
+	}
+	return ""
+}
+
+func (x *ServiceDelegationClaims) GetPermission() string {
+	if x != nil {
+		return x.Permission
+	}
+	return ""
+}
+
+func (x *ServiceDelegationClaims) GetResourceType() string {
+	if x != nil {
+		return x.ResourceType
+	}
+	return ""
+}
+
+func (x *ServiceDelegationClaims) GetResourceId() string {
+	if x != nil {
+		return x.ResourceId
+	}
+	return ""
+}
+
+func (x *ServiceDelegationClaims) GetTokenId() string {
+	if x != nil {
+		return x.TokenId
+	}
+	return ""
+}
+
+func (x *ServiceDelegationClaims) GetIssuedAtUnixSeconds() int64 {
+	if x != nil {
+		return x.IssuedAtUnixSeconds
+	}
+	return 0
+}
+
+func (x *ServiceDelegationClaims) GetExpiresAtUnixSeconds() int64 {
+	if x != nil {
+		return x.ExpiresAtUnixSeconds
+	}
+	return 0
+}
+
 type GetMembershipRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	UserId        *v1.UserId             `protobuf:"bytes,1,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
@@ -399,7 +733,7 @@ type GetMembershipRequest struct {
 
 func (x *GetMembershipRequest) Reset() {
 	*x = GetMembershipRequest{}
-	mi := &file_atunse_platform_v1_platform_proto_msgTypes[3]
+	mi := &file_atunse_platform_v1_platform_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -411,7 +745,7 @@ func (x *GetMembershipRequest) String() string {
 func (*GetMembershipRequest) ProtoMessage() {}
 
 func (x *GetMembershipRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_atunse_platform_v1_platform_proto_msgTypes[3]
+	mi := &file_atunse_platform_v1_platform_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -424,7 +758,7 @@ func (x *GetMembershipRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetMembershipRequest.ProtoReflect.Descriptor instead.
 func (*GetMembershipRequest) Descriptor() ([]byte, []int) {
-	return file_atunse_platform_v1_platform_proto_rawDescGZIP(), []int{3}
+	return file_atunse_platform_v1_platform_proto_rawDescGZIP(), []int{6}
 }
 
 func (x *GetMembershipRequest) GetUserId() *v1.UserId {
@@ -450,7 +784,7 @@ type Membership struct {
 
 func (x *Membership) Reset() {
 	*x = Membership{}
-	mi := &file_atunse_platform_v1_platform_proto_msgTypes[4]
+	mi := &file_atunse_platform_v1_platform_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -462,7 +796,7 @@ func (x *Membership) String() string {
 func (*Membership) ProtoMessage() {}
 
 func (x *Membership) ProtoReflect() protoreflect.Message {
-	mi := &file_atunse_platform_v1_platform_proto_msgTypes[4]
+	mi := &file_atunse_platform_v1_platform_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -475,7 +809,7 @@ func (x *Membership) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Membership.ProtoReflect.Descriptor instead.
 func (*Membership) Descriptor() ([]byte, []int) {
-	return file_atunse_platform_v1_platform_proto_rawDescGZIP(), []int{4}
+	return file_atunse_platform_v1_platform_proto_rawDescGZIP(), []int{7}
 }
 
 func (x *Membership) GetMembershipId() *v1.MembershipId {
@@ -529,7 +863,7 @@ type GetMembershipResponse struct {
 
 func (x *GetMembershipResponse) Reset() {
 	*x = GetMembershipResponse{}
-	mi := &file_atunse_platform_v1_platform_proto_msgTypes[5]
+	mi := &file_atunse_platform_v1_platform_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -541,7 +875,7 @@ func (x *GetMembershipResponse) String() string {
 func (*GetMembershipResponse) ProtoMessage() {}
 
 func (x *GetMembershipResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_atunse_platform_v1_platform_proto_msgTypes[5]
+	mi := &file_atunse_platform_v1_platform_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -554,7 +888,7 @@ func (x *GetMembershipResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetMembershipResponse.ProtoReflect.Descriptor instead.
 func (*GetMembershipResponse) Descriptor() ([]byte, []int) {
-	return file_atunse_platform_v1_platform_proto_rawDescGZIP(), []int{5}
+	return file_atunse_platform_v1_platform_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *GetMembershipResponse) GetMembership() *Membership {
@@ -576,7 +910,7 @@ type ResolveOrganizationAccessRequest struct {
 
 func (x *ResolveOrganizationAccessRequest) Reset() {
 	*x = ResolveOrganizationAccessRequest{}
-	mi := &file_atunse_platform_v1_platform_proto_msgTypes[6]
+	mi := &file_atunse_platform_v1_platform_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -588,7 +922,7 @@ func (x *ResolveOrganizationAccessRequest) String() string {
 func (*ResolveOrganizationAccessRequest) ProtoMessage() {}
 
 func (x *ResolveOrganizationAccessRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_atunse_platform_v1_platform_proto_msgTypes[6]
+	mi := &file_atunse_platform_v1_platform_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -601,7 +935,7 @@ func (x *ResolveOrganizationAccessRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ResolveOrganizationAccessRequest.ProtoReflect.Descriptor instead.
 func (*ResolveOrganizationAccessRequest) Descriptor() ([]byte, []int) {
-	return file_atunse_platform_v1_platform_proto_rawDescGZIP(), []int{6}
+	return file_atunse_platform_v1_platform_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *ResolveOrganizationAccessRequest) GetUserId() *v1.UserId {
@@ -627,7 +961,7 @@ type ResolveOrganizationAccessResponse struct {
 
 func (x *ResolveOrganizationAccessResponse) Reset() {
 	*x = ResolveOrganizationAccessResponse{}
-	mi := &file_atunse_platform_v1_platform_proto_msgTypes[7]
+	mi := &file_atunse_platform_v1_platform_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -639,7 +973,7 @@ func (x *ResolveOrganizationAccessResponse) String() string {
 func (*ResolveOrganizationAccessResponse) ProtoMessage() {}
 
 func (x *ResolveOrganizationAccessResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_atunse_platform_v1_platform_proto_msgTypes[7]
+	mi := &file_atunse_platform_v1_platform_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -652,7 +986,7 @@ func (x *ResolveOrganizationAccessResponse) ProtoReflect() protoreflect.Message 
 
 // Deprecated: Use ResolveOrganizationAccessResponse.ProtoReflect.Descriptor instead.
 func (*ResolveOrganizationAccessResponse) Descriptor() ([]byte, []int) {
-	return file_atunse_platform_v1_platform_proto_rawDescGZIP(), []int{7}
+	return file_atunse_platform_v1_platform_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *ResolveOrganizationAccessResponse) GetMembership() *Membership {
@@ -671,7 +1005,7 @@ type GetGrantRequest struct {
 
 func (x *GetGrantRequest) Reset() {
 	*x = GetGrantRequest{}
-	mi := &file_atunse_platform_v1_platform_proto_msgTypes[8]
+	mi := &file_atunse_platform_v1_platform_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -683,7 +1017,7 @@ func (x *GetGrantRequest) String() string {
 func (*GetGrantRequest) ProtoMessage() {}
 
 func (x *GetGrantRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_atunse_platform_v1_platform_proto_msgTypes[8]
+	mi := &file_atunse_platform_v1_platform_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -696,7 +1030,7 @@ func (x *GetGrantRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetGrantRequest.ProtoReflect.Descriptor instead.
 func (*GetGrantRequest) Descriptor() ([]byte, []int) {
-	return file_atunse_platform_v1_platform_proto_rawDescGZIP(), []int{8}
+	return file_atunse_platform_v1_platform_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *GetGrantRequest) GetGrantId() *v1.GrantId {
@@ -721,7 +1055,7 @@ type GetGrantResponse struct {
 
 func (x *GetGrantResponse) Reset() {
 	*x = GetGrantResponse{}
-	mi := &file_atunse_platform_v1_platform_proto_msgTypes[9]
+	mi := &file_atunse_platform_v1_platform_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -733,7 +1067,7 @@ func (x *GetGrantResponse) String() string {
 func (*GetGrantResponse) ProtoMessage() {}
 
 func (x *GetGrantResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_atunse_platform_v1_platform_proto_msgTypes[9]
+	mi := &file_atunse_platform_v1_platform_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -746,7 +1080,7 @@ func (x *GetGrantResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetGrantResponse.ProtoReflect.Descriptor instead.
 func (*GetGrantResponse) Descriptor() ([]byte, []int) {
-	return file_atunse_platform_v1_platform_proto_rawDescGZIP(), []int{9}
+	return file_atunse_platform_v1_platform_proto_rawDescGZIP(), []int{12}
 }
 
 func (x *GetGrantResponse) GetGrantId() *v1.GrantId {
@@ -798,11 +1132,111 @@ func (x *GetGrantResponse) GetRevoked() bool {
 	return false
 }
 
+// GetAccessStateRequest asks Platform for the current admission state of a
+// user. Services that enforce access (control-plane, billing, media) call this
+// when a token's access_state claim is stale or missing, so admission and
+// suspension take effect without waiting for token expiry.
+type GetAccessStateRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	UserId        *v1.UserId             `protobuf:"bytes,1,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetAccessStateRequest) Reset() {
+	*x = GetAccessStateRequest{}
+	mi := &file_atunse_platform_v1_platform_proto_msgTypes[13]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetAccessStateRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetAccessStateRequest) ProtoMessage() {}
+
+func (x *GetAccessStateRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_atunse_platform_v1_platform_proto_msgTypes[13]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetAccessStateRequest.ProtoReflect.Descriptor instead.
+func (*GetAccessStateRequest) Descriptor() ([]byte, []int) {
+	return file_atunse_platform_v1_platform_proto_rawDescGZIP(), []int{13}
+}
+
+func (x *GetAccessStateRequest) GetUserId() *v1.UserId {
+	if x != nil {
+		return x.UserId
+	}
+	return nil
+}
+
+type GetAccessStateResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	AccessState   AccessState            `protobuf:"varint,1,opt,name=access_state,json=accessState,proto3,enum=atunse.platform.v1.AccessState" json:"access_state,omitempty"`
+	EvaluatedAt   *timestamppb.Timestamp `protobuf:"bytes,2,opt,name=evaluated_at,json=evaluatedAt,proto3" json:"evaluated_at,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetAccessStateResponse) Reset() {
+	*x = GetAccessStateResponse{}
+	mi := &file_atunse_platform_v1_platform_proto_msgTypes[14]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetAccessStateResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetAccessStateResponse) ProtoMessage() {}
+
+func (x *GetAccessStateResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_atunse_platform_v1_platform_proto_msgTypes[14]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetAccessStateResponse.ProtoReflect.Descriptor instead.
+func (*GetAccessStateResponse) Descriptor() ([]byte, []int) {
+	return file_atunse_platform_v1_platform_proto_rawDescGZIP(), []int{14}
+}
+
+func (x *GetAccessStateResponse) GetAccessState() AccessState {
+	if x != nil {
+		return x.AccessState
+	}
+	return AccessState_ACCESS_STATE_UNSPECIFIED
+}
+
+func (x *GetAccessStateResponse) GetEvaluatedAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.EvaluatedAt
+	}
+	return nil
+}
+
 var File_atunse_platform_v1_platform_proto protoreflect.FileDescriptor
 
 const file_atunse_platform_v1_platform_proto_rawDesc = "" +
 	"\n" +
-	"!atunse/platform/v1/platform.proto\x12\x12atunse.platform.v1\x1a\x1aatunse/core/v1/types.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\x80\x04\n" +
+	"!atunse/platform/v1/platform.proto\x12\x12atunse.platform.v1\x1a\x1aatunse/core/v1/types.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xc4\x04\n" +
 	"\vTokenClaims\x12\x16\n" +
 	"\x06issuer\x18\x01 \x01(\tR\x06issuer\x12\x1a\n" +
 	"\baudience\x18\x02 \x01(\tR\baudience\x12\x1d\n" +
@@ -819,7 +1253,8 @@ const file_atunse_platform_v1_platform_proto_rawDesc = "" +
 	" \x01(\v2\x1a.google.protobuf.TimestampR\texpiresAt\x12/\n" +
 	"\acase_id\x18\v \x01(\v2\x16.atunse.core.v1.CaseIdR\x06caseId\x12?\n" +
 	"\vtoken_scope\x18\f \x01(\x0e2\x1e.atunse.platform.v1.TokenScopeR\n" +
-	"tokenScope\"\xbd\x01\n" +
+	"tokenScope\x12B\n" +
+	"\faccess_state\x18\r \x01(\x0e2\x1f.atunse.platform.v1.AccessStateR\vaccessState\"\xbd\x01\n" +
 	"\x16CheckPermissionRequest\x12%\n" +
 	"\x0epermission_key\x18\x01 \x01(\tR\rpermissionKey\x12#\n" +
 	"\rresource_type\x18\x02 \x01(\tR\fresourceType\x12%\n" +
@@ -829,7 +1264,34 @@ const file_atunse_platform_v1_platform_proto_rawDesc = "" +
 	"\x17CheckPermissionResponse\x12\x18\n" +
 	"\aallowed\x18\x01 \x01(\bR\aallowed\x12%\n" +
 	"\x0epolicy_version\x18\x02 \x01(\tR\rpolicyVersion\x12=\n" +
-	"\fevaluated_at\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampR\vevaluatedAt\"G\n" +
+	"\fevaluated_at\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampR\vevaluatedAt\"\xa7\x02\n" +
+	"\x1dIssueServiceDelegationRequest\x120\n" +
+	"\x11user_access_token\x18\x01 \x01(\tB\x04\xc8\xf3\x18\x01R\x0fuserAccessToken\x12\x1a\n" +
+	"\baudience\x18\x02 \x01(\tR\baudience\x122\n" +
+	"\x15source_permission_key\x18\x03 \x01(\tR\x13sourcePermissionKey\x128\n" +
+	"\x18delegated_permission_key\x18\x04 \x01(\tR\x16delegatedPermissionKey\x12#\n" +
+	"\rresource_type\x18\x05 \x01(\tR\fresourceType\x12%\n" +
+	"\vresource_id\x18\x06 \x01(\tB\x04\xc8\xf3\x18\x01R\n" +
+	"resourceId\"\x8c\x01\n" +
+	"\x1eIssueServiceDelegationResponse\x12/\n" +
+	"\x10delegation_token\x18\x01 \x01(\tB\x04\xc8\xf3\x18\x01R\x0fdelegationToken\x129\n" +
+	"\n" +
+	"expires_at\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampR\texpiresAt\"\xe1\x02\n" +
+	"\x17ServiceDelegationClaims\x12\x13\n" +
+	"\x06issuer\x18\x01 \x01(\tR\x03iss\x12\x15\n" +
+	"\baudience\x18\x02 \x01(\tR\x03aud\x12\x1e\n" +
+	"\x11caller_service_id\x18\x03 \x01(\tR\x03sub\x12 \n" +
+	"\ractor_user_id\x18\x04 \x01(\tR\tactor_sub\x12\x15\n" +
+	"\x06org_id\x18\x05 \x01(\tR\x05orgId\x12\x19\n" +
+	"\n" +
+	"permission\x18\x06 \x01(\tR\x05scope\x12#\n" +
+	"\rresource_type\x18\a \x01(\tR\fresourceType\x12\x1f\n" +
+	"\vresource_id\x18\b \x01(\tR\n" +
+	"resourceId\x12\x15\n" +
+	"\btoken_id\x18\t \x01(\tR\x03jti\x12#\n" +
+	"\x16issued_at_unix_seconds\x18\n" +
+	" \x01(\x03R\x03iat\x12$\n" +
+	"\x17expires_at_unix_seconds\x18\v \x01(\x03R\x03exp\"G\n" +
 	"\x14GetMembershipRequest\x12/\n" +
 	"\auser_id\x18\x01 \x01(\v2\x16.atunse.core.v1.UserIdR\x06userId\"\xfe\x01\n" +
 	"\n" +
@@ -861,7 +1323,12 @@ const file_atunse_platform_v1_platform_proto_rawDesc = "" +
 	"\x06scopes\x18\x05 \x03(\tB\x04\xc8\xf3\x18\x01R\x06scopes\x129\n" +
 	"\n" +
 	"expires_at\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampR\texpiresAt\x12\x18\n" +
-	"\arevoked\x18\a \x01(\bR\arevoked*\x82\x01\n" +
+	"\arevoked\x18\a \x01(\bR\arevoked\"H\n" +
+	"\x15GetAccessStateRequest\x12/\n" +
+	"\auser_id\x18\x01 \x01(\v2\x16.atunse.core.v1.UserIdR\x06userId\"\x9b\x01\n" +
+	"\x16GetAccessStateResponse\x12B\n" +
+	"\faccess_state\x18\x01 \x01(\x0e2\x1f.atunse.platform.v1.AccessStateR\vaccessState\x12=\n" +
+	"\fevaluated_at\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampR\vevaluatedAt*\x82\x01\n" +
 	"\rIdentityRealm\x12\x1e\n" +
 	"\x1aIDENTITY_REALM_UNSPECIFIED\x10\x00\x12\x1b\n" +
 	"\x17IDENTITY_REALM_CUSTOMER\x10\x01\x12\x18\n" +
@@ -871,12 +1338,19 @@ const file_atunse_platform_v1_platform_proto_rawDesc = "" +
 	"TokenScope\x12\x1b\n" +
 	"\x17TOKEN_SCOPE_UNSPECIFIED\x10\x00\x12\x14\n" +
 	"\x10TOKEN_SCOPE_USER\x10\x01\x12\x1c\n" +
-	"\x18TOKEN_SCOPE_ORGANIZATION\x10\x022\xca\x03\n" +
+	"\x18TOKEN_SCOPE_ORGANIZATION\x10\x02*}\n" +
+	"\vAccessState\x12\x1c\n" +
+	"\x18ACCESS_STATE_UNSPECIFIED\x10\x00\x12\x1b\n" +
+	"\x17ACCESS_STATE_WAITLISTED\x10\x01\x12\x17\n" +
+	"\x13ACCESS_STATE_ACTIVE\x10\x02\x12\x1a\n" +
+	"\x16ACCESS_STATE_SUSPENDED\x10\x032\xb4\x05\n" +
 	"\x14AuthorizationService\x12j\n" +
-	"\x0fCheckPermission\x12*.atunse.platform.v1.CheckPermissionRequest\x1a+.atunse.platform.v1.CheckPermissionResponse\x12d\n" +
+	"\x0fCheckPermission\x12*.atunse.platform.v1.CheckPermissionRequest\x1a+.atunse.platform.v1.CheckPermissionResponse\x12\x7f\n" +
+	"\x16IssueServiceDelegation\x121.atunse.platform.v1.IssueServiceDelegationRequest\x1a2.atunse.platform.v1.IssueServiceDelegationResponse\x12d\n" +
 	"\rGetMembership\x12(.atunse.platform.v1.GetMembershipRequest\x1a).atunse.platform.v1.GetMembershipResponse\x12\x88\x01\n" +
 	"\x19ResolveOrganizationAccess\x124.atunse.platform.v1.ResolveOrganizationAccessRequest\x1a5.atunse.platform.v1.ResolveOrganizationAccessResponse\x12U\n" +
-	"\bGetGrant\x12#.atunse.platform.v1.GetGrantRequest\x1a$.atunse.platform.v1.GetGrantResponseBOZMgithub.com/jamesadewara/atunse-contracts/gen/go/atunse/platform/v1;platformv1b\x06proto3"
+	"\bGetGrant\x12#.atunse.platform.v1.GetGrantRequest\x1a$.atunse.platform.v1.GetGrantResponse\x12g\n" +
+	"\x0eGetAccessState\x12).atunse.platform.v1.GetAccessStateRequest\x1a*.atunse.platform.v1.GetAccessStateResponseB0Z.atunse-contracts/atunse/platform/v1;platformv1b\x06proto3"
 
 var (
 	file_atunse_platform_v1_platform_proto_rawDescOnce sync.Once
@@ -890,61 +1364,76 @@ func file_atunse_platform_v1_platform_proto_rawDescGZIP() []byte {
 	return file_atunse_platform_v1_platform_proto_rawDescData
 }
 
-var file_atunse_platform_v1_platform_proto_enumTypes = make([]protoimpl.EnumInfo, 2)
-var file_atunse_platform_v1_platform_proto_msgTypes = make([]protoimpl.MessageInfo, 10)
+var file_atunse_platform_v1_platform_proto_enumTypes = make([]protoimpl.EnumInfo, 3)
+var file_atunse_platform_v1_platform_proto_msgTypes = make([]protoimpl.MessageInfo, 15)
 var file_atunse_platform_v1_platform_proto_goTypes = []any{
 	(IdentityRealm)(0),                        // 0: atunse.platform.v1.IdentityRealm
 	(TokenScope)(0),                           // 1: atunse.platform.v1.TokenScope
-	(*TokenClaims)(nil),                       // 2: atunse.platform.v1.TokenClaims
-	(*CheckPermissionRequest)(nil),            // 3: atunse.platform.v1.CheckPermissionRequest
-	(*CheckPermissionResponse)(nil),           // 4: atunse.platform.v1.CheckPermissionResponse
-	(*GetMembershipRequest)(nil),              // 5: atunse.platform.v1.GetMembershipRequest
-	(*Membership)(nil),                        // 6: atunse.platform.v1.Membership
-	(*GetMembershipResponse)(nil),             // 7: atunse.platform.v1.GetMembershipResponse
-	(*ResolveOrganizationAccessRequest)(nil),  // 8: atunse.platform.v1.ResolveOrganizationAccessRequest
-	(*ResolveOrganizationAccessResponse)(nil), // 9: atunse.platform.v1.ResolveOrganizationAccessResponse
-	(*GetGrantRequest)(nil),                   // 10: atunse.platform.v1.GetGrantRequest
-	(*GetGrantResponse)(nil),                  // 11: atunse.platform.v1.GetGrantResponse
-	(*v1.OrgId)(nil),                          // 12: atunse.core.v1.OrgId
-	(*timestamppb.Timestamp)(nil),             // 13: google.protobuf.Timestamp
-	(*v1.CaseId)(nil),                         // 14: atunse.core.v1.CaseId
-	(*v1.UserId)(nil),                         // 15: atunse.core.v1.UserId
-	(*v1.MembershipId)(nil),                   // 16: atunse.core.v1.MembershipId
-	(*v1.GrantId)(nil),                        // 17: atunse.core.v1.GrantId
+	(AccessState)(0),                          // 2: atunse.platform.v1.AccessState
+	(*TokenClaims)(nil),                       // 3: atunse.platform.v1.TokenClaims
+	(*CheckPermissionRequest)(nil),            // 4: atunse.platform.v1.CheckPermissionRequest
+	(*CheckPermissionResponse)(nil),           // 5: atunse.platform.v1.CheckPermissionResponse
+	(*IssueServiceDelegationRequest)(nil),     // 6: atunse.platform.v1.IssueServiceDelegationRequest
+	(*IssueServiceDelegationResponse)(nil),    // 7: atunse.platform.v1.IssueServiceDelegationResponse
+	(*ServiceDelegationClaims)(nil),           // 8: atunse.platform.v1.ServiceDelegationClaims
+	(*GetMembershipRequest)(nil),              // 9: atunse.platform.v1.GetMembershipRequest
+	(*Membership)(nil),                        // 10: atunse.platform.v1.Membership
+	(*GetMembershipResponse)(nil),             // 11: atunse.platform.v1.GetMembershipResponse
+	(*ResolveOrganizationAccessRequest)(nil),  // 12: atunse.platform.v1.ResolveOrganizationAccessRequest
+	(*ResolveOrganizationAccessResponse)(nil), // 13: atunse.platform.v1.ResolveOrganizationAccessResponse
+	(*GetGrantRequest)(nil),                   // 14: atunse.platform.v1.GetGrantRequest
+	(*GetGrantResponse)(nil),                  // 15: atunse.platform.v1.GetGrantResponse
+	(*GetAccessStateRequest)(nil),             // 16: atunse.platform.v1.GetAccessStateRequest
+	(*GetAccessStateResponse)(nil),            // 17: atunse.platform.v1.GetAccessStateResponse
+	(*v1.OrgId)(nil),                          // 18: atunse.core.v1.OrgId
+	(*timestamppb.Timestamp)(nil),             // 19: google.protobuf.Timestamp
+	(*v1.CaseId)(nil),                         // 20: atunse.core.v1.CaseId
+	(*v1.UserId)(nil),                         // 21: atunse.core.v1.UserId
+	(*v1.MembershipId)(nil),                   // 22: atunse.core.v1.MembershipId
+	(*v1.GrantId)(nil),                        // 23: atunse.core.v1.GrantId
 }
 var file_atunse_platform_v1_platform_proto_depIdxs = []int32{
-	12, // 0: atunse.platform.v1.TokenClaims.org_id:type_name -> atunse.core.v1.OrgId
+	18, // 0: atunse.platform.v1.TokenClaims.org_id:type_name -> atunse.core.v1.OrgId
 	0,  // 1: atunse.platform.v1.TokenClaims.realm:type_name -> atunse.platform.v1.IdentityRealm
-	13, // 2: atunse.platform.v1.TokenClaims.issued_at:type_name -> google.protobuf.Timestamp
-	13, // 3: atunse.platform.v1.TokenClaims.expires_at:type_name -> google.protobuf.Timestamp
-	14, // 4: atunse.platform.v1.TokenClaims.case_id:type_name -> atunse.core.v1.CaseId
+	19, // 2: atunse.platform.v1.TokenClaims.issued_at:type_name -> google.protobuf.Timestamp
+	19, // 3: atunse.platform.v1.TokenClaims.expires_at:type_name -> google.protobuf.Timestamp
+	20, // 4: atunse.platform.v1.TokenClaims.case_id:type_name -> atunse.core.v1.CaseId
 	1,  // 5: atunse.platform.v1.TokenClaims.token_scope:type_name -> atunse.platform.v1.TokenScope
-	13, // 6: atunse.platform.v1.CheckPermissionResponse.evaluated_at:type_name -> google.protobuf.Timestamp
-	15, // 7: atunse.platform.v1.GetMembershipRequest.user_id:type_name -> atunse.core.v1.UserId
-	16, // 8: atunse.platform.v1.Membership.membership_id:type_name -> atunse.core.v1.MembershipId
-	12, // 9: atunse.platform.v1.Membership.org_id:type_name -> atunse.core.v1.OrgId
-	15, // 10: atunse.platform.v1.Membership.user_id:type_name -> atunse.core.v1.UserId
-	6,  // 11: atunse.platform.v1.GetMembershipResponse.membership:type_name -> atunse.platform.v1.Membership
-	15, // 12: atunse.platform.v1.ResolveOrganizationAccessRequest.user_id:type_name -> atunse.core.v1.UserId
-	12, // 13: atunse.platform.v1.ResolveOrganizationAccessRequest.org_id:type_name -> atunse.core.v1.OrgId
-	6,  // 14: atunse.platform.v1.ResolveOrganizationAccessResponse.membership:type_name -> atunse.platform.v1.Membership
-	17, // 15: atunse.platform.v1.GetGrantRequest.grant_id:type_name -> atunse.core.v1.GrantId
-	17, // 16: atunse.platform.v1.GetGrantResponse.grant_id:type_name -> atunse.core.v1.GrantId
-	12, // 17: atunse.platform.v1.GetGrantResponse.org_id:type_name -> atunse.core.v1.OrgId
-	13, // 18: atunse.platform.v1.GetGrantResponse.expires_at:type_name -> google.protobuf.Timestamp
-	3,  // 19: atunse.platform.v1.AuthorizationService.CheckPermission:input_type -> atunse.platform.v1.CheckPermissionRequest
-	5,  // 20: atunse.platform.v1.AuthorizationService.GetMembership:input_type -> atunse.platform.v1.GetMembershipRequest
-	8,  // 21: atunse.platform.v1.AuthorizationService.ResolveOrganizationAccess:input_type -> atunse.platform.v1.ResolveOrganizationAccessRequest
-	10, // 22: atunse.platform.v1.AuthorizationService.GetGrant:input_type -> atunse.platform.v1.GetGrantRequest
-	4,  // 23: atunse.platform.v1.AuthorizationService.CheckPermission:output_type -> atunse.platform.v1.CheckPermissionResponse
-	7,  // 24: atunse.platform.v1.AuthorizationService.GetMembership:output_type -> atunse.platform.v1.GetMembershipResponse
-	9,  // 25: atunse.platform.v1.AuthorizationService.ResolveOrganizationAccess:output_type -> atunse.platform.v1.ResolveOrganizationAccessResponse
-	11, // 26: atunse.platform.v1.AuthorizationService.GetGrant:output_type -> atunse.platform.v1.GetGrantResponse
-	23, // [23:27] is the sub-list for method output_type
-	19, // [19:23] is the sub-list for method input_type
-	19, // [19:19] is the sub-list for extension type_name
-	19, // [19:19] is the sub-list for extension extendee
-	0,  // [0:19] is the sub-list for field type_name
+	2,  // 6: atunse.platform.v1.TokenClaims.access_state:type_name -> atunse.platform.v1.AccessState
+	19, // 7: atunse.platform.v1.CheckPermissionResponse.evaluated_at:type_name -> google.protobuf.Timestamp
+	19, // 8: atunse.platform.v1.IssueServiceDelegationResponse.expires_at:type_name -> google.protobuf.Timestamp
+	21, // 9: atunse.platform.v1.GetMembershipRequest.user_id:type_name -> atunse.core.v1.UserId
+	22, // 10: atunse.platform.v1.Membership.membership_id:type_name -> atunse.core.v1.MembershipId
+	18, // 11: atunse.platform.v1.Membership.org_id:type_name -> atunse.core.v1.OrgId
+	21, // 12: atunse.platform.v1.Membership.user_id:type_name -> atunse.core.v1.UserId
+	10, // 13: atunse.platform.v1.GetMembershipResponse.membership:type_name -> atunse.platform.v1.Membership
+	21, // 14: atunse.platform.v1.ResolveOrganizationAccessRequest.user_id:type_name -> atunse.core.v1.UserId
+	18, // 15: atunse.platform.v1.ResolveOrganizationAccessRequest.org_id:type_name -> atunse.core.v1.OrgId
+	10, // 16: atunse.platform.v1.ResolveOrganizationAccessResponse.membership:type_name -> atunse.platform.v1.Membership
+	23, // 17: atunse.platform.v1.GetGrantRequest.grant_id:type_name -> atunse.core.v1.GrantId
+	23, // 18: atunse.platform.v1.GetGrantResponse.grant_id:type_name -> atunse.core.v1.GrantId
+	18, // 19: atunse.platform.v1.GetGrantResponse.org_id:type_name -> atunse.core.v1.OrgId
+	19, // 20: atunse.platform.v1.GetGrantResponse.expires_at:type_name -> google.protobuf.Timestamp
+	21, // 21: atunse.platform.v1.GetAccessStateRequest.user_id:type_name -> atunse.core.v1.UserId
+	2,  // 22: atunse.platform.v1.GetAccessStateResponse.access_state:type_name -> atunse.platform.v1.AccessState
+	19, // 23: atunse.platform.v1.GetAccessStateResponse.evaluated_at:type_name -> google.protobuf.Timestamp
+	4,  // 24: atunse.platform.v1.AuthorizationService.CheckPermission:input_type -> atunse.platform.v1.CheckPermissionRequest
+	6,  // 25: atunse.platform.v1.AuthorizationService.IssueServiceDelegation:input_type -> atunse.platform.v1.IssueServiceDelegationRequest
+	9,  // 26: atunse.platform.v1.AuthorizationService.GetMembership:input_type -> atunse.platform.v1.GetMembershipRequest
+	12, // 27: atunse.platform.v1.AuthorizationService.ResolveOrganizationAccess:input_type -> atunse.platform.v1.ResolveOrganizationAccessRequest
+	14, // 28: atunse.platform.v1.AuthorizationService.GetGrant:input_type -> atunse.platform.v1.GetGrantRequest
+	16, // 29: atunse.platform.v1.AuthorizationService.GetAccessState:input_type -> atunse.platform.v1.GetAccessStateRequest
+	5,  // 30: atunse.platform.v1.AuthorizationService.CheckPermission:output_type -> atunse.platform.v1.CheckPermissionResponse
+	7,  // 31: atunse.platform.v1.AuthorizationService.IssueServiceDelegation:output_type -> atunse.platform.v1.IssueServiceDelegationResponse
+	11, // 32: atunse.platform.v1.AuthorizationService.GetMembership:output_type -> atunse.platform.v1.GetMembershipResponse
+	13, // 33: atunse.platform.v1.AuthorizationService.ResolveOrganizationAccess:output_type -> atunse.platform.v1.ResolveOrganizationAccessResponse
+	15, // 34: atunse.platform.v1.AuthorizationService.GetGrant:output_type -> atunse.platform.v1.GetGrantResponse
+	17, // 35: atunse.platform.v1.AuthorizationService.GetAccessState:output_type -> atunse.platform.v1.GetAccessStateResponse
+	30, // [30:36] is the sub-list for method output_type
+	24, // [24:30] is the sub-list for method input_type
+	24, // [24:24] is the sub-list for extension type_name
+	24, // [24:24] is the sub-list for extension extendee
+	0,  // [0:24] is the sub-list for field type_name
 }
 
 func init() { file_atunse_platform_v1_platform_proto_init() }
@@ -957,8 +1446,8 @@ func file_atunse_platform_v1_platform_proto_init() {
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_atunse_platform_v1_platform_proto_rawDesc), len(file_atunse_platform_v1_platform_proto_rawDesc)),
-			NumEnums:      2,
-			NumMessages:   10,
+			NumEnums:      3,
+			NumMessages:   15,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

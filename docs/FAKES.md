@@ -8,6 +8,10 @@ local development and contract tests only:
   resolver instead requires a global service identity with its dedicated scope.
 - User-scoped tokens have no organization, role, or permission claims and cannot
   authorize organization-scoped methods.
+- Platform delegation fakes issue visibly synthetic fixture tokens only after
+  checking the calling service scope, user permission, audience, and approved
+  source-to-service permission mapping. Those tokens are not signed and are
+  never valid credentials outside tests.
 - Gateway public checks and provider reads return fixture-only data and never make
   network calls. Plan execution is an in-memory state machine that requires a
   registered matching approval and snapshot.

@@ -7,9 +7,10 @@
 package billingv1
 
 import (
-	v1 "github.com/jamesadewara/atunse-contracts/gen/go/atunse/core/v1"
+	v1 "atunse-contracts/atunse/core/v1"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
+	durationpb "google.golang.org/protobuf/types/known/durationpb"
 	timestamppb "google.golang.org/protobuf/types/known/timestamppb"
 	reflect "reflect"
 	sync "sync"
@@ -76,6 +77,65 @@ func (x HoldState) Number() protoreflect.EnumNumber {
 // Deprecated: Use HoldState.Descriptor instead.
 func (HoldState) EnumDescriptor() ([]byte, []int) {
 	return file_atunse_billing_v1_billing_proto_rawDescGZIP(), []int{0}
+}
+
+// PaymentStatus is the checkout state of a pack purchase or top-up.
+type PaymentStatus int32
+
+const (
+	PaymentStatus_PAYMENT_STATUS_UNSPECIFIED PaymentStatus = 0
+	PaymentStatus_PAYMENT_STATUS_PENDING     PaymentStatus = 1
+	PaymentStatus_PAYMENT_STATUS_SUCCEEDED   PaymentStatus = 2
+	PaymentStatus_PAYMENT_STATUS_FAILED      PaymentStatus = 3
+	PaymentStatus_PAYMENT_STATUS_EXPIRED     PaymentStatus = 4
+	PaymentStatus_PAYMENT_STATUS_REFUNDED    PaymentStatus = 5
+)
+
+// Enum value maps for PaymentStatus.
+var (
+	PaymentStatus_name = map[int32]string{
+		0: "PAYMENT_STATUS_UNSPECIFIED",
+		1: "PAYMENT_STATUS_PENDING",
+		2: "PAYMENT_STATUS_SUCCEEDED",
+		3: "PAYMENT_STATUS_FAILED",
+		4: "PAYMENT_STATUS_EXPIRED",
+		5: "PAYMENT_STATUS_REFUNDED",
+	}
+	PaymentStatus_value = map[string]int32{
+		"PAYMENT_STATUS_UNSPECIFIED": 0,
+		"PAYMENT_STATUS_PENDING":     1,
+		"PAYMENT_STATUS_SUCCEEDED":   2,
+		"PAYMENT_STATUS_FAILED":      3,
+		"PAYMENT_STATUS_EXPIRED":     4,
+		"PAYMENT_STATUS_REFUNDED":    5,
+	}
+)
+
+func (x PaymentStatus) Enum() *PaymentStatus {
+	p := new(PaymentStatus)
+	*p = x
+	return p
+}
+
+func (x PaymentStatus) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (PaymentStatus) Descriptor() protoreflect.EnumDescriptor {
+	return file_atunse_billing_v1_billing_proto_enumTypes[1].Descriptor()
+}
+
+func (PaymentStatus) Type() protoreflect.EnumType {
+	return &file_atunse_billing_v1_billing_proto_enumTypes[1]
+}
+
+func (x PaymentStatus) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use PaymentStatus.Descriptor instead.
+func (PaymentStatus) EnumDescriptor() ([]byte, []int) {
+	return file_atunse_billing_v1_billing_proto_rawDescGZIP(), []int{1}
 }
 
 type QuoteRequest struct {
@@ -806,11 +866,1640 @@ func (x *WalletBalanceResponse) GetOrgId() *v1.OrgId {
 	return nil
 }
 
+// Pack is a credit pack from the global catalog (BILLING.md section 9).
+type Pack struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	PackId        string                 `protobuf:"bytes,1,opt,name=pack_id,json=packId,proto3" json:"pack_id,omitempty"`
+	Name          string                 `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
+	Credit        *v1.Money              `protobuf:"bytes,3,opt,name=credit,proto3" json:"credit,omitempty"`
+	Bonus         *v1.Money              `protobuf:"bytes,4,opt,name=bonus,proto3" json:"bonus,omitempty"`
+	Price         *v1.Money              `protobuf:"bytes,5,opt,name=price,proto3" json:"price,omitempty"`
+	ValidityDays  int32                  `protobuf:"varint,6,opt,name=validity_days,json=validityDays,proto3" json:"validity_days,omitempty"`
+	SortOrder     int32                  `protobuf:"varint,7,opt,name=sort_order,json=sortOrder,proto3" json:"sort_order,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *Pack) Reset() {
+	*x = Pack{}
+	mi := &file_atunse_billing_v1_billing_proto_msgTypes[12]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *Pack) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*Pack) ProtoMessage() {}
+
+func (x *Pack) ProtoReflect() protoreflect.Message {
+	mi := &file_atunse_billing_v1_billing_proto_msgTypes[12]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use Pack.ProtoReflect.Descriptor instead.
+func (*Pack) Descriptor() ([]byte, []int) {
+	return file_atunse_billing_v1_billing_proto_rawDescGZIP(), []int{12}
+}
+
+func (x *Pack) GetPackId() string {
+	if x != nil {
+		return x.PackId
+	}
+	return ""
+}
+
+func (x *Pack) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *Pack) GetCredit() *v1.Money {
+	if x != nil {
+		return x.Credit
+	}
+	return nil
+}
+
+func (x *Pack) GetBonus() *v1.Money {
+	if x != nil {
+		return x.Bonus
+	}
+	return nil
+}
+
+func (x *Pack) GetPrice() *v1.Money {
+	if x != nil {
+		return x.Price
+	}
+	return nil
+}
+
+func (x *Pack) GetValidityDays() int32 {
+	if x != nil {
+		return x.ValidityDays
+	}
+	return 0
+}
+
+func (x *Pack) GetSortOrder() int32 {
+	if x != nil {
+		return x.SortOrder
+	}
+	return 0
+}
+
+type ListPacksRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// When true, inactive packs are included (admin surfaces only).
+	IncludeInactive bool `protobuf:"varint,1,opt,name=include_inactive,json=includeInactive,proto3" json:"include_inactive,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
+}
+
+func (x *ListPacksRequest) Reset() {
+	*x = ListPacksRequest{}
+	mi := &file_atunse_billing_v1_billing_proto_msgTypes[13]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListPacksRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListPacksRequest) ProtoMessage() {}
+
+func (x *ListPacksRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_atunse_billing_v1_billing_proto_msgTypes[13]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListPacksRequest.ProtoReflect.Descriptor instead.
+func (*ListPacksRequest) Descriptor() ([]byte, []int) {
+	return file_atunse_billing_v1_billing_proto_rawDescGZIP(), []int{13}
+}
+
+func (x *ListPacksRequest) GetIncludeInactive() bool {
+	if x != nil {
+		return x.IncludeInactive
+	}
+	return false
+}
+
+type ListPacksResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Packs         []*Pack                `protobuf:"bytes,1,rep,name=packs,proto3" json:"packs,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListPacksResponse) Reset() {
+	*x = ListPacksResponse{}
+	mi := &file_atunse_billing_v1_billing_proto_msgTypes[14]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListPacksResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListPacksResponse) ProtoMessage() {}
+
+func (x *ListPacksResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_atunse_billing_v1_billing_proto_msgTypes[14]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListPacksResponse.ProtoReflect.Descriptor instead.
+func (*ListPacksResponse) Descriptor() ([]byte, []int) {
+	return file_atunse_billing_v1_billing_proto_rawDescGZIP(), []int{14}
+}
+
+func (x *ListPacksResponse) GetPacks() []*Pack {
+	if x != nil {
+		return x.Packs
+	}
+	return nil
+}
+
+type PaymentView struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	PaymentId     *v1.PaymentId          `protobuf:"bytes,1,opt,name=payment_id,json=paymentId,proto3" json:"payment_id,omitempty"`
+	Status        PaymentStatus          `protobuf:"varint,2,opt,name=status,proto3,enum=atunse.billing.v1.PaymentStatus" json:"status,omitempty"`
+	CheckoutUrl   string                 `protobuf:"bytes,3,opt,name=checkout_url,json=checkoutUrl,proto3" json:"checkout_url,omitempty"`
+	Amount        *v1.Money              `protobuf:"bytes,4,opt,name=amount,proto3" json:"amount,omitempty"`
+	Currency      string                 `protobuf:"bytes,5,opt,name=currency,proto3" json:"currency,omitempty"`
+	CreatedAt     *timestamppb.Timestamp `protobuf:"bytes,6,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *PaymentView) Reset() {
+	*x = PaymentView{}
+	mi := &file_atunse_billing_v1_billing_proto_msgTypes[15]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PaymentView) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PaymentView) ProtoMessage() {}
+
+func (x *PaymentView) ProtoReflect() protoreflect.Message {
+	mi := &file_atunse_billing_v1_billing_proto_msgTypes[15]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PaymentView.ProtoReflect.Descriptor instead.
+func (*PaymentView) Descriptor() ([]byte, []int) {
+	return file_atunse_billing_v1_billing_proto_rawDescGZIP(), []int{15}
+}
+
+func (x *PaymentView) GetPaymentId() *v1.PaymentId {
+	if x != nil {
+		return x.PaymentId
+	}
+	return nil
+}
+
+func (x *PaymentView) GetStatus() PaymentStatus {
+	if x != nil {
+		return x.Status
+	}
+	return PaymentStatus_PAYMENT_STATUS_UNSPECIFIED
+}
+
+func (x *PaymentView) GetCheckoutUrl() string {
+	if x != nil {
+		return x.CheckoutUrl
+	}
+	return ""
+}
+
+func (x *PaymentView) GetAmount() *v1.Money {
+	if x != nil {
+		return x.Amount
+	}
+	return nil
+}
+
+func (x *PaymentView) GetCurrency() string {
+	if x != nil {
+		return x.Currency
+	}
+	return ""
+}
+
+func (x *PaymentView) GetCreatedAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.CreatedAt
+	}
+	return nil
+}
+
+type CreatePackPurchaseRequest struct {
+	state          protoimpl.MessageState `protogen:"open.v1"`
+	PackId         string                 `protobuf:"bytes,1,opt,name=pack_id,json=packId,proto3" json:"pack_id,omitempty"`
+	IdempotencyKey string                 `protobuf:"bytes,2,opt,name=idempotency_key,json=idempotencyKey,proto3" json:"idempotency_key,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
+}
+
+func (x *CreatePackPurchaseRequest) Reset() {
+	*x = CreatePackPurchaseRequest{}
+	mi := &file_atunse_billing_v1_billing_proto_msgTypes[16]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CreatePackPurchaseRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CreatePackPurchaseRequest) ProtoMessage() {}
+
+func (x *CreatePackPurchaseRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_atunse_billing_v1_billing_proto_msgTypes[16]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CreatePackPurchaseRequest.ProtoReflect.Descriptor instead.
+func (*CreatePackPurchaseRequest) Descriptor() ([]byte, []int) {
+	return file_atunse_billing_v1_billing_proto_rawDescGZIP(), []int{16}
+}
+
+func (x *CreatePackPurchaseRequest) GetPackId() string {
+	if x != nil {
+		return x.PackId
+	}
+	return ""
+}
+
+func (x *CreatePackPurchaseRequest) GetIdempotencyKey() string {
+	if x != nil {
+		return x.IdempotencyKey
+	}
+	return ""
+}
+
+type CreatePackPurchaseResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Payment       *PaymentView           `protobuf:"bytes,1,opt,name=payment,proto3" json:"payment,omitempty"`
+	OrgId         *v1.OrgId              `protobuf:"bytes,2,opt,name=org_id,json=orgId,proto3" json:"org_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CreatePackPurchaseResponse) Reset() {
+	*x = CreatePackPurchaseResponse{}
+	mi := &file_atunse_billing_v1_billing_proto_msgTypes[17]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CreatePackPurchaseResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CreatePackPurchaseResponse) ProtoMessage() {}
+
+func (x *CreatePackPurchaseResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_atunse_billing_v1_billing_proto_msgTypes[17]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CreatePackPurchaseResponse.ProtoReflect.Descriptor instead.
+func (*CreatePackPurchaseResponse) Descriptor() ([]byte, []int) {
+	return file_atunse_billing_v1_billing_proto_rawDescGZIP(), []int{17}
+}
+
+func (x *CreatePackPurchaseResponse) GetPayment() *PaymentView {
+	if x != nil {
+		return x.Payment
+	}
+	return nil
+}
+
+func (x *CreatePackPurchaseResponse) GetOrgId() *v1.OrgId {
+	if x != nil {
+		return x.OrgId
+	}
+	return nil
+}
+
+type GetPurchaseStatusRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	PaymentId     *v1.PaymentId          `protobuf:"bytes,1,opt,name=payment_id,json=paymentId,proto3" json:"payment_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetPurchaseStatusRequest) Reset() {
+	*x = GetPurchaseStatusRequest{}
+	mi := &file_atunse_billing_v1_billing_proto_msgTypes[18]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetPurchaseStatusRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetPurchaseStatusRequest) ProtoMessage() {}
+
+func (x *GetPurchaseStatusRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_atunse_billing_v1_billing_proto_msgTypes[18]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetPurchaseStatusRequest.ProtoReflect.Descriptor instead.
+func (*GetPurchaseStatusRequest) Descriptor() ([]byte, []int) {
+	return file_atunse_billing_v1_billing_proto_rawDescGZIP(), []int{18}
+}
+
+func (x *GetPurchaseStatusRequest) GetPaymentId() *v1.PaymentId {
+	if x != nil {
+		return x.PaymentId
+	}
+	return nil
+}
+
+type GetPurchaseStatusResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Payment       *PaymentView           `protobuf:"bytes,1,opt,name=payment,proto3" json:"payment,omitempty"`
+	Credited      bool                   `protobuf:"varint,2,opt,name=credited,proto3" json:"credited,omitempty"`
+	OrgId         *v1.OrgId              `protobuf:"bytes,3,opt,name=org_id,json=orgId,proto3" json:"org_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetPurchaseStatusResponse) Reset() {
+	*x = GetPurchaseStatusResponse{}
+	mi := &file_atunse_billing_v1_billing_proto_msgTypes[19]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetPurchaseStatusResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetPurchaseStatusResponse) ProtoMessage() {}
+
+func (x *GetPurchaseStatusResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_atunse_billing_v1_billing_proto_msgTypes[19]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetPurchaseStatusResponse.ProtoReflect.Descriptor instead.
+func (*GetPurchaseStatusResponse) Descriptor() ([]byte, []int) {
+	return file_atunse_billing_v1_billing_proto_rawDescGZIP(), []int{19}
+}
+
+func (x *GetPurchaseStatusResponse) GetPayment() *PaymentView {
+	if x != nil {
+		return x.Payment
+	}
+	return nil
+}
+
+func (x *GetPurchaseStatusResponse) GetCredited() bool {
+	if x != nil {
+		return x.Credited
+	}
+	return false
+}
+
+func (x *GetPurchaseStatusResponse) GetOrgId() *v1.OrgId {
+	if x != nil {
+		return x.OrgId
+	}
+	return nil
+}
+
+type CreateGiftRequest struct {
+	state          protoimpl.MessageState `protogen:"open.v1"`
+	RecipientOrgId *v1.OrgId              `protobuf:"bytes,1,opt,name=recipient_org_id,json=recipientOrgId,proto3" json:"recipient_org_id,omitempty"`
+	Amount         *v1.Money              `protobuf:"bytes,2,opt,name=amount,proto3" json:"amount,omitempty"`
+	PayerLabel     string                 `protobuf:"bytes,3,opt,name=payer_label,json=payerLabel,proto3" json:"payer_label,omitempty"`
+	Note           string                 `protobuf:"bytes,4,opt,name=note,proto3" json:"note,omitempty"`
+	SenderHidden   bool                   `protobuf:"varint,5,opt,name=sender_hidden,json=senderHidden,proto3" json:"sender_hidden,omitempty"`
+	IdempotencyKey string                 `protobuf:"bytes,6,opt,name=idempotency_key,json=idempotencyKey,proto3" json:"idempotency_key,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
+}
+
+func (x *CreateGiftRequest) Reset() {
+	*x = CreateGiftRequest{}
+	mi := &file_atunse_billing_v1_billing_proto_msgTypes[20]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CreateGiftRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CreateGiftRequest) ProtoMessage() {}
+
+func (x *CreateGiftRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_atunse_billing_v1_billing_proto_msgTypes[20]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CreateGiftRequest.ProtoReflect.Descriptor instead.
+func (*CreateGiftRequest) Descriptor() ([]byte, []int) {
+	return file_atunse_billing_v1_billing_proto_rawDescGZIP(), []int{20}
+}
+
+func (x *CreateGiftRequest) GetRecipientOrgId() *v1.OrgId {
+	if x != nil {
+		return x.RecipientOrgId
+	}
+	return nil
+}
+
+func (x *CreateGiftRequest) GetAmount() *v1.Money {
+	if x != nil {
+		return x.Amount
+	}
+	return nil
+}
+
+func (x *CreateGiftRequest) GetPayerLabel() string {
+	if x != nil {
+		return x.PayerLabel
+	}
+	return ""
+}
+
+func (x *CreateGiftRequest) GetNote() string {
+	if x != nil {
+		return x.Note
+	}
+	return ""
+}
+
+func (x *CreateGiftRequest) GetSenderHidden() bool {
+	if x != nil {
+		return x.SenderHidden
+	}
+	return false
+}
+
+func (x *CreateGiftRequest) GetIdempotencyKey() string {
+	if x != nil {
+		return x.IdempotencyKey
+	}
+	return ""
+}
+
+type GiftView struct {
+	state          protoimpl.MessageState `protogen:"open.v1"`
+	GiftId         string                 `protobuf:"bytes,1,opt,name=gift_id,json=giftId,proto3" json:"gift_id,omitempty"`
+	PayerOrgId     *v1.OrgId              `protobuf:"bytes,2,opt,name=payer_org_id,json=payerOrgId,proto3" json:"payer_org_id,omitempty"`
+	RecipientOrgId *v1.OrgId              `protobuf:"bytes,3,opt,name=recipient_org_id,json=recipientOrgId,proto3" json:"recipient_org_id,omitempty"`
+	Status         string                 `protobuf:"bytes,4,opt,name=status,proto3" json:"status,omitempty"`
+	PayerLabel     string                 `protobuf:"bytes,5,opt,name=payer_label,json=payerLabel,proto3" json:"payer_label,omitempty"`
+	Note           string                 `protobuf:"bytes,6,opt,name=note,proto3" json:"note,omitempty"`
+	CreatedAt      *timestamppb.Timestamp `protobuf:"bytes,7,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
+}
+
+func (x *GiftView) Reset() {
+	*x = GiftView{}
+	mi := &file_atunse_billing_v1_billing_proto_msgTypes[21]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GiftView) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GiftView) ProtoMessage() {}
+
+func (x *GiftView) ProtoReflect() protoreflect.Message {
+	mi := &file_atunse_billing_v1_billing_proto_msgTypes[21]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GiftView.ProtoReflect.Descriptor instead.
+func (*GiftView) Descriptor() ([]byte, []int) {
+	return file_atunse_billing_v1_billing_proto_rawDescGZIP(), []int{21}
+}
+
+func (x *GiftView) GetGiftId() string {
+	if x != nil {
+		return x.GiftId
+	}
+	return ""
+}
+
+func (x *GiftView) GetPayerOrgId() *v1.OrgId {
+	if x != nil {
+		return x.PayerOrgId
+	}
+	return nil
+}
+
+func (x *GiftView) GetRecipientOrgId() *v1.OrgId {
+	if x != nil {
+		return x.RecipientOrgId
+	}
+	return nil
+}
+
+func (x *GiftView) GetStatus() string {
+	if x != nil {
+		return x.Status
+	}
+	return ""
+}
+
+func (x *GiftView) GetPayerLabel() string {
+	if x != nil {
+		return x.PayerLabel
+	}
+	return ""
+}
+
+func (x *GiftView) GetNote() string {
+	if x != nil {
+		return x.Note
+	}
+	return ""
+}
+
+func (x *GiftView) GetCreatedAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.CreatedAt
+	}
+	return nil
+}
+
+type CreateGiftResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Gift          *GiftView              `protobuf:"bytes,1,opt,name=gift,proto3" json:"gift,omitempty"`
+	Payment       *PaymentView           `protobuf:"bytes,2,opt,name=payment,proto3" json:"payment,omitempty"`
+	OrgId         *v1.OrgId              `protobuf:"bytes,3,opt,name=org_id,json=orgId,proto3" json:"org_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CreateGiftResponse) Reset() {
+	*x = CreateGiftResponse{}
+	mi := &file_atunse_billing_v1_billing_proto_msgTypes[22]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CreateGiftResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CreateGiftResponse) ProtoMessage() {}
+
+func (x *CreateGiftResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_atunse_billing_v1_billing_proto_msgTypes[22]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CreateGiftResponse.ProtoReflect.Descriptor instead.
+func (*CreateGiftResponse) Descriptor() ([]byte, []int) {
+	return file_atunse_billing_v1_billing_proto_rawDescGZIP(), []int{22}
+}
+
+func (x *CreateGiftResponse) GetGift() *GiftView {
+	if x != nil {
+		return x.Gift
+	}
+	return nil
+}
+
+func (x *CreateGiftResponse) GetPayment() *PaymentView {
+	if x != nil {
+		return x.Payment
+	}
+	return nil
+}
+
+func (x *CreateGiftResponse) GetOrgId() *v1.OrgId {
+	if x != nil {
+		return x.OrgId
+	}
+	return nil
+}
+
+// CreditRequest is a pay link: anyone can pay into the owner's wallet
+// without an account (BILLING.md section 10.2).
+type CreditRequest struct {
+	state           protoimpl.MessageState `protogen:"open.v1"`
+	CreditRequestId string                 `protobuf:"bytes,1,opt,name=credit_request_id,json=creditRequestId,proto3" json:"credit_request_id,omitempty"`
+	AmountOptions   []*v1.Money            `protobuf:"bytes,2,rep,name=amount_options,json=amountOptions,proto3" json:"amount_options,omitempty"`
+	Currency        string                 `protobuf:"bytes,3,opt,name=currency,proto3" json:"currency,omitempty"`
+	ExpiresAt       *timestamppb.Timestamp `protobuf:"bytes,4,opt,name=expires_at,json=expiresAt,proto3" json:"expires_at,omitempty"`
+	MaxUses         int32                  `protobuf:"varint,5,opt,name=max_uses,json=maxUses,proto3" json:"max_uses,omitempty"`
+	Uses            int32                  `protobuf:"varint,6,opt,name=uses,proto3" json:"uses,omitempty"`
+	Status          string                 `protobuf:"bytes,7,opt,name=status,proto3" json:"status,omitempty"`
+	CreatedAt       *timestamppb.Timestamp `protobuf:"bytes,8,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
+}
+
+func (x *CreditRequest) Reset() {
+	*x = CreditRequest{}
+	mi := &file_atunse_billing_v1_billing_proto_msgTypes[23]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CreditRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CreditRequest) ProtoMessage() {}
+
+func (x *CreditRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_atunse_billing_v1_billing_proto_msgTypes[23]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CreditRequest.ProtoReflect.Descriptor instead.
+func (*CreditRequest) Descriptor() ([]byte, []int) {
+	return file_atunse_billing_v1_billing_proto_rawDescGZIP(), []int{23}
+}
+
+func (x *CreditRequest) GetCreditRequestId() string {
+	if x != nil {
+		return x.CreditRequestId
+	}
+	return ""
+}
+
+func (x *CreditRequest) GetAmountOptions() []*v1.Money {
+	if x != nil {
+		return x.AmountOptions
+	}
+	return nil
+}
+
+func (x *CreditRequest) GetCurrency() string {
+	if x != nil {
+		return x.Currency
+	}
+	return ""
+}
+
+func (x *CreditRequest) GetExpiresAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.ExpiresAt
+	}
+	return nil
+}
+
+func (x *CreditRequest) GetMaxUses() int32 {
+	if x != nil {
+		return x.MaxUses
+	}
+	return 0
+}
+
+func (x *CreditRequest) GetUses() int32 {
+	if x != nil {
+		return x.Uses
+	}
+	return 0
+}
+
+func (x *CreditRequest) GetStatus() string {
+	if x != nil {
+		return x.Status
+	}
+	return ""
+}
+
+func (x *CreditRequest) GetCreatedAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.CreatedAt
+	}
+	return nil
+}
+
+type CreateCreditRequestRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	AmountOptions []*v1.Money            `protobuf:"bytes,1,rep,name=amount_options,json=amountOptions,proto3" json:"amount_options,omitempty"`
+	Currency      string                 `protobuf:"bytes,2,opt,name=currency,proto3" json:"currency,omitempty"`
+	ExpiresIn     *durationpb.Duration   `protobuf:"bytes,3,opt,name=expires_in,json=expiresIn,proto3" json:"expires_in,omitempty"`
+	MaxUses       int32                  `protobuf:"varint,4,opt,name=max_uses,json=maxUses,proto3" json:"max_uses,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CreateCreditRequestRequest) Reset() {
+	*x = CreateCreditRequestRequest{}
+	mi := &file_atunse_billing_v1_billing_proto_msgTypes[24]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CreateCreditRequestRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CreateCreditRequestRequest) ProtoMessage() {}
+
+func (x *CreateCreditRequestRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_atunse_billing_v1_billing_proto_msgTypes[24]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CreateCreditRequestRequest.ProtoReflect.Descriptor instead.
+func (*CreateCreditRequestRequest) Descriptor() ([]byte, []int) {
+	return file_atunse_billing_v1_billing_proto_rawDescGZIP(), []int{24}
+}
+
+func (x *CreateCreditRequestRequest) GetAmountOptions() []*v1.Money {
+	if x != nil {
+		return x.AmountOptions
+	}
+	return nil
+}
+
+func (x *CreateCreditRequestRequest) GetCurrency() string {
+	if x != nil {
+		return x.Currency
+	}
+	return ""
+}
+
+func (x *CreateCreditRequestRequest) GetExpiresIn() *durationpb.Duration {
+	if x != nil {
+		return x.ExpiresIn
+	}
+	return nil
+}
+
+func (x *CreateCreditRequestRequest) GetMaxUses() int32 {
+	if x != nil {
+		return x.MaxUses
+	}
+	return 0
+}
+
+type CreateCreditRequestResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	CreditRequest *CreditRequest         `protobuf:"bytes,1,opt,name=credit_request,json=creditRequest,proto3" json:"credit_request,omitempty"`
+	// code is the public pay-link code; sensitive — shown once, stored hashed.
+	Code          string    `protobuf:"bytes,2,opt,name=code,proto3" json:"code,omitempty"`
+	OrgId         *v1.OrgId `protobuf:"bytes,3,opt,name=org_id,json=orgId,proto3" json:"org_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CreateCreditRequestResponse) Reset() {
+	*x = CreateCreditRequestResponse{}
+	mi := &file_atunse_billing_v1_billing_proto_msgTypes[25]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CreateCreditRequestResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CreateCreditRequestResponse) ProtoMessage() {}
+
+func (x *CreateCreditRequestResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_atunse_billing_v1_billing_proto_msgTypes[25]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CreateCreditRequestResponse.ProtoReflect.Descriptor instead.
+func (*CreateCreditRequestResponse) Descriptor() ([]byte, []int) {
+	return file_atunse_billing_v1_billing_proto_rawDescGZIP(), []int{25}
+}
+
+func (x *CreateCreditRequestResponse) GetCreditRequest() *CreditRequest {
+	if x != nil {
+		return x.CreditRequest
+	}
+	return nil
+}
+
+func (x *CreateCreditRequestResponse) GetCode() string {
+	if x != nil {
+		return x.Code
+	}
+	return ""
+}
+
+func (x *CreateCreditRequestResponse) GetOrgId() *v1.OrgId {
+	if x != nil {
+		return x.OrgId
+	}
+	return nil
+}
+
+type ListCreditRequestsRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListCreditRequestsRequest) Reset() {
+	*x = ListCreditRequestsRequest{}
+	mi := &file_atunse_billing_v1_billing_proto_msgTypes[26]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListCreditRequestsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListCreditRequestsRequest) ProtoMessage() {}
+
+func (x *ListCreditRequestsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_atunse_billing_v1_billing_proto_msgTypes[26]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListCreditRequestsRequest.ProtoReflect.Descriptor instead.
+func (*ListCreditRequestsRequest) Descriptor() ([]byte, []int) {
+	return file_atunse_billing_v1_billing_proto_rawDescGZIP(), []int{26}
+}
+
+type ListCreditRequestsResponse struct {
+	state          protoimpl.MessageState `protogen:"open.v1"`
+	CreditRequests []*CreditRequest       `protobuf:"bytes,1,rep,name=credit_requests,json=creditRequests,proto3" json:"credit_requests,omitempty"`
+	OrgId          *v1.OrgId              `protobuf:"bytes,2,opt,name=org_id,json=orgId,proto3" json:"org_id,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
+}
+
+func (x *ListCreditRequestsResponse) Reset() {
+	*x = ListCreditRequestsResponse{}
+	mi := &file_atunse_billing_v1_billing_proto_msgTypes[27]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListCreditRequestsResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListCreditRequestsResponse) ProtoMessage() {}
+
+func (x *ListCreditRequestsResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_atunse_billing_v1_billing_proto_msgTypes[27]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListCreditRequestsResponse.ProtoReflect.Descriptor instead.
+func (*ListCreditRequestsResponse) Descriptor() ([]byte, []int) {
+	return file_atunse_billing_v1_billing_proto_rawDescGZIP(), []int{27}
+}
+
+func (x *ListCreditRequestsResponse) GetCreditRequests() []*CreditRequest {
+	if x != nil {
+		return x.CreditRequests
+	}
+	return nil
+}
+
+func (x *ListCreditRequestsResponse) GetOrgId() *v1.OrgId {
+	if x != nil {
+		return x.OrgId
+	}
+	return nil
+}
+
+type RevokeCreditRequestRequest struct {
+	state           protoimpl.MessageState `protogen:"open.v1"`
+	CreditRequestId string                 `protobuf:"bytes,1,opt,name=credit_request_id,json=creditRequestId,proto3" json:"credit_request_id,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
+}
+
+func (x *RevokeCreditRequestRequest) Reset() {
+	*x = RevokeCreditRequestRequest{}
+	mi := &file_atunse_billing_v1_billing_proto_msgTypes[28]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RevokeCreditRequestRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RevokeCreditRequestRequest) ProtoMessage() {}
+
+func (x *RevokeCreditRequestRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_atunse_billing_v1_billing_proto_msgTypes[28]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RevokeCreditRequestRequest.ProtoReflect.Descriptor instead.
+func (*RevokeCreditRequestRequest) Descriptor() ([]byte, []int) {
+	return file_atunse_billing_v1_billing_proto_rawDescGZIP(), []int{28}
+}
+
+func (x *RevokeCreditRequestRequest) GetCreditRequestId() string {
+	if x != nil {
+		return x.CreditRequestId
+	}
+	return ""
+}
+
+type RevokeCreditRequestResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	CreditRequest *CreditRequest         `protobuf:"bytes,1,opt,name=credit_request,json=creditRequest,proto3" json:"credit_request,omitempty"`
+	OrgId         *v1.OrgId              `protobuf:"bytes,2,opt,name=org_id,json=orgId,proto3" json:"org_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RevokeCreditRequestResponse) Reset() {
+	*x = RevokeCreditRequestResponse{}
+	mi := &file_atunse_billing_v1_billing_proto_msgTypes[29]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RevokeCreditRequestResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RevokeCreditRequestResponse) ProtoMessage() {}
+
+func (x *RevokeCreditRequestResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_atunse_billing_v1_billing_proto_msgTypes[29]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RevokeCreditRequestResponse.ProtoReflect.Descriptor instead.
+func (*RevokeCreditRequestResponse) Descriptor() ([]byte, []int) {
+	return file_atunse_billing_v1_billing_proto_rawDescGZIP(), []int{29}
+}
+
+func (x *RevokeCreditRequestResponse) GetCreditRequest() *CreditRequest {
+	if x != nil {
+		return x.CreditRequest
+	}
+	return nil
+}
+
+func (x *RevokeCreditRequestResponse) GetOrgId() *v1.OrgId {
+	if x != nil {
+		return x.OrgId
+	}
+	return nil
+}
+
+// LedgerEntry is one append-only wallet movement (BILLING.md section 7).
+type LedgerEntry struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	EntryId       string                 `protobuf:"bytes,1,opt,name=entry_id,json=entryId,proto3" json:"entry_id,omitempty"`
+	Kind          string                 `protobuf:"bytes,2,opt,name=kind,proto3" json:"kind,omitempty"`
+	Source        string                 `protobuf:"bytes,3,opt,name=source,proto3" json:"source,omitempty"`
+	Amount        *v1.Money              `protobuf:"bytes,4,opt,name=amount,proto3" json:"amount,omitempty"`
+	RefType       string                 `protobuf:"bytes,5,opt,name=ref_type,json=refType,proto3" json:"ref_type,omitempty"`
+	RefId         string                 `protobuf:"bytes,6,opt,name=ref_id,json=refId,proto3" json:"ref_id,omitempty"`
+	CreatedAt     *timestamppb.Timestamp `protobuf:"bytes,7,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
+	ExpiresAt     *timestamppb.Timestamp `protobuf:"bytes,8,opt,name=expires_at,json=expiresAt,proto3" json:"expires_at,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *LedgerEntry) Reset() {
+	*x = LedgerEntry{}
+	mi := &file_atunse_billing_v1_billing_proto_msgTypes[30]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *LedgerEntry) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*LedgerEntry) ProtoMessage() {}
+
+func (x *LedgerEntry) ProtoReflect() protoreflect.Message {
+	mi := &file_atunse_billing_v1_billing_proto_msgTypes[30]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use LedgerEntry.ProtoReflect.Descriptor instead.
+func (*LedgerEntry) Descriptor() ([]byte, []int) {
+	return file_atunse_billing_v1_billing_proto_rawDescGZIP(), []int{30}
+}
+
+func (x *LedgerEntry) GetEntryId() string {
+	if x != nil {
+		return x.EntryId
+	}
+	return ""
+}
+
+func (x *LedgerEntry) GetKind() string {
+	if x != nil {
+		return x.Kind
+	}
+	return ""
+}
+
+func (x *LedgerEntry) GetSource() string {
+	if x != nil {
+		return x.Source
+	}
+	return ""
+}
+
+func (x *LedgerEntry) GetAmount() *v1.Money {
+	if x != nil {
+		return x.Amount
+	}
+	return nil
+}
+
+func (x *LedgerEntry) GetRefType() string {
+	if x != nil {
+		return x.RefType
+	}
+	return ""
+}
+
+func (x *LedgerEntry) GetRefId() string {
+	if x != nil {
+		return x.RefId
+	}
+	return ""
+}
+
+func (x *LedgerEntry) GetCreatedAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.CreatedAt
+	}
+	return nil
+}
+
+func (x *LedgerEntry) GetExpiresAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.ExpiresAt
+	}
+	return nil
+}
+
+type ListCreditHistoryRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Currency      string                 `protobuf:"bytes,1,opt,name=currency,proto3" json:"currency,omitempty"`
+	Page          *v1.PageRequest        `protobuf:"bytes,2,opt,name=page,proto3" json:"page,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListCreditHistoryRequest) Reset() {
+	*x = ListCreditHistoryRequest{}
+	mi := &file_atunse_billing_v1_billing_proto_msgTypes[31]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListCreditHistoryRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListCreditHistoryRequest) ProtoMessage() {}
+
+func (x *ListCreditHistoryRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_atunse_billing_v1_billing_proto_msgTypes[31]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListCreditHistoryRequest.ProtoReflect.Descriptor instead.
+func (*ListCreditHistoryRequest) Descriptor() ([]byte, []int) {
+	return file_atunse_billing_v1_billing_proto_rawDescGZIP(), []int{31}
+}
+
+func (x *ListCreditHistoryRequest) GetCurrency() string {
+	if x != nil {
+		return x.Currency
+	}
+	return ""
+}
+
+func (x *ListCreditHistoryRequest) GetPage() *v1.PageRequest {
+	if x != nil {
+		return x.Page
+	}
+	return nil
+}
+
+type ListCreditHistoryResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Entries       []*LedgerEntry         `protobuf:"bytes,1,rep,name=entries,proto3" json:"entries,omitempty"`
+	Page          *v1.PageInfo           `protobuf:"bytes,2,opt,name=page,proto3" json:"page,omitempty"`
+	OrgId         *v1.OrgId              `protobuf:"bytes,3,opt,name=org_id,json=orgId,proto3" json:"org_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListCreditHistoryResponse) Reset() {
+	*x = ListCreditHistoryResponse{}
+	mi := &file_atunse_billing_v1_billing_proto_msgTypes[32]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListCreditHistoryResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListCreditHistoryResponse) ProtoMessage() {}
+
+func (x *ListCreditHistoryResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_atunse_billing_v1_billing_proto_msgTypes[32]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListCreditHistoryResponse.ProtoReflect.Descriptor instead.
+func (*ListCreditHistoryResponse) Descriptor() ([]byte, []int) {
+	return file_atunse_billing_v1_billing_proto_rawDescGZIP(), []int{32}
+}
+
+func (x *ListCreditHistoryResponse) GetEntries() []*LedgerEntry {
+	if x != nil {
+		return x.Entries
+	}
+	return nil
+}
+
+func (x *ListCreditHistoryResponse) GetPage() *v1.PageInfo {
+	if x != nil {
+		return x.Page
+	}
+	return nil
+}
+
+func (x *ListCreditHistoryResponse) GetOrgId() *v1.OrgId {
+	if x != nil {
+		return x.OrgId
+	}
+	return nil
+}
+
+type GetWalletSummaryRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Currency      string                 `protobuf:"bytes,1,opt,name=currency,proto3" json:"currency,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetWalletSummaryRequest) Reset() {
+	*x = GetWalletSummaryRequest{}
+	mi := &file_atunse_billing_v1_billing_proto_msgTypes[33]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetWalletSummaryRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetWalletSummaryRequest) ProtoMessage() {}
+
+func (x *GetWalletSummaryRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_atunse_billing_v1_billing_proto_msgTypes[33]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetWalletSummaryRequest.ProtoReflect.Descriptor instead.
+func (*GetWalletSummaryRequest) Descriptor() ([]byte, []int) {
+	return file_atunse_billing_v1_billing_proto_rawDescGZIP(), []int{33}
+}
+
+func (x *GetWalletSummaryRequest) GetCurrency() string {
+	if x != nil {
+		return x.Currency
+	}
+	return ""
+}
+
+type GetWalletSummaryResponse struct {
+	state     protoimpl.MessageState `protogen:"open.v1"`
+	Available *v1.Money              `protobuf:"bytes,1,opt,name=available,proto3" json:"available,omitempty"`
+	Held      *v1.Money              `protobuf:"bytes,2,opt,name=held,proto3" json:"held,omitempty"`
+	// next_expiry_at is the soonest expiry among outstanding credit lots.
+	NextExpiryAt  *timestamppb.Timestamp `protobuf:"bytes,3,opt,name=next_expiry_at,json=nextExpiryAt,proto3" json:"next_expiry_at,omitempty"`
+	OrgId         *v1.OrgId              `protobuf:"bytes,4,opt,name=org_id,json=orgId,proto3" json:"org_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetWalletSummaryResponse) Reset() {
+	*x = GetWalletSummaryResponse{}
+	mi := &file_atunse_billing_v1_billing_proto_msgTypes[34]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetWalletSummaryResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetWalletSummaryResponse) ProtoMessage() {}
+
+func (x *GetWalletSummaryResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_atunse_billing_v1_billing_proto_msgTypes[34]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetWalletSummaryResponse.ProtoReflect.Descriptor instead.
+func (*GetWalletSummaryResponse) Descriptor() ([]byte, []int) {
+	return file_atunse_billing_v1_billing_proto_rawDescGZIP(), []int{34}
+}
+
+func (x *GetWalletSummaryResponse) GetAvailable() *v1.Money {
+	if x != nil {
+		return x.Available
+	}
+	return nil
+}
+
+func (x *GetWalletSummaryResponse) GetHeld() *v1.Money {
+	if x != nil {
+		return x.Held
+	}
+	return nil
+}
+
+func (x *GetWalletSummaryResponse) GetNextExpiryAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.NextExpiryAt
+	}
+	return nil
+}
+
+func (x *GetWalletSummaryResponse) GetOrgId() *v1.OrgId {
+	if x != nil {
+		return x.OrgId
+	}
+	return nil
+}
+
+// GrantPromoCreditsRequest is the staff/platform-initiated promo grant used by
+// the waitlist: credits earned while waitlisted are recorded as pending and
+// granted here on admission. Promo credits always expire, are never giftable,
+// and draw from a staff-controlled promo budget enforced by Billing.
+// Idempotent on idempotency_key — the waitlist uses
+// "waitlist-grant:{user_id}" so retries and concurrent admissions grant once.
+type GrantPromoCreditsRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Organization wallet to credit; Platform picks the user's home org.
+	OrgId *v1.OrgId `protobuf:"bytes,1,opt,name=org_id,json=orgId,proto3" json:"org_id,omitempty"`
+	// User the grant is for; recorded for audit and budget attribution.
+	UserId *v1.UserId `protobuf:"bytes,2,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
+	// Promo campaign/budget key configured by staff (for example "waitlist-v1").
+	PromoId string    `protobuf:"bytes,3,opt,name=promo_id,json=promoId,proto3" json:"promo_id,omitempty"`
+	Amount  *v1.Money `protobuf:"bytes,4,opt,name=amount,proto3" json:"amount,omitempty"`
+	// Credits expire after this duration; required for promo grants.
+	ExpiresIn      *durationpb.Duration `protobuf:"bytes,5,opt,name=expires_in,json=expiresIn,proto3" json:"expires_in,omitempty"`
+	Reason         string               `protobuf:"bytes,6,opt,name=reason,proto3" json:"reason,omitempty"`
+	IdempotencyKey string               `protobuf:"bytes,7,opt,name=idempotency_key,json=idempotencyKey,proto3" json:"idempotency_key,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
+}
+
+func (x *GrantPromoCreditsRequest) Reset() {
+	*x = GrantPromoCreditsRequest{}
+	mi := &file_atunse_billing_v1_billing_proto_msgTypes[35]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GrantPromoCreditsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GrantPromoCreditsRequest) ProtoMessage() {}
+
+func (x *GrantPromoCreditsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_atunse_billing_v1_billing_proto_msgTypes[35]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GrantPromoCreditsRequest.ProtoReflect.Descriptor instead.
+func (*GrantPromoCreditsRequest) Descriptor() ([]byte, []int) {
+	return file_atunse_billing_v1_billing_proto_rawDescGZIP(), []int{35}
+}
+
+func (x *GrantPromoCreditsRequest) GetOrgId() *v1.OrgId {
+	if x != nil {
+		return x.OrgId
+	}
+	return nil
+}
+
+func (x *GrantPromoCreditsRequest) GetUserId() *v1.UserId {
+	if x != nil {
+		return x.UserId
+	}
+	return nil
+}
+
+func (x *GrantPromoCreditsRequest) GetPromoId() string {
+	if x != nil {
+		return x.PromoId
+	}
+	return ""
+}
+
+func (x *GrantPromoCreditsRequest) GetAmount() *v1.Money {
+	if x != nil {
+		return x.Amount
+	}
+	return nil
+}
+
+func (x *GrantPromoCreditsRequest) GetExpiresIn() *durationpb.Duration {
+	if x != nil {
+		return x.ExpiresIn
+	}
+	return nil
+}
+
+func (x *GrantPromoCreditsRequest) GetReason() string {
+	if x != nil {
+		return x.Reason
+	}
+	return ""
+}
+
+func (x *GrantPromoCreditsRequest) GetIdempotencyKey() string {
+	if x != nil {
+		return x.IdempotencyKey
+	}
+	return ""
+}
+
+type GrantPromoCreditsResponse struct {
+	state          protoimpl.MessageState `protogen:"open.v1"`
+	GrantId        string                 `protobuf:"bytes,1,opt,name=grant_id,json=grantId,proto3" json:"grant_id,omitempty"`
+	LedgerEntryId  string                 `protobuf:"bytes,2,opt,name=ledger_entry_id,json=ledgerEntryId,proto3" json:"ledger_entry_id,omitempty"`
+	AlreadyGranted bool                   `protobuf:"varint,3,opt,name=already_granted,json=alreadyGranted,proto3" json:"already_granted,omitempty"`
+	ExpiresAt      *timestamppb.Timestamp `protobuf:"bytes,4,opt,name=expires_at,json=expiresAt,proto3" json:"expires_at,omitempty"`
+	OrgId          *v1.OrgId              `protobuf:"bytes,5,opt,name=org_id,json=orgId,proto3" json:"org_id,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
+}
+
+func (x *GrantPromoCreditsResponse) Reset() {
+	*x = GrantPromoCreditsResponse{}
+	mi := &file_atunse_billing_v1_billing_proto_msgTypes[36]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GrantPromoCreditsResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GrantPromoCreditsResponse) ProtoMessage() {}
+
+func (x *GrantPromoCreditsResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_atunse_billing_v1_billing_proto_msgTypes[36]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GrantPromoCreditsResponse.ProtoReflect.Descriptor instead.
+func (*GrantPromoCreditsResponse) Descriptor() ([]byte, []int) {
+	return file_atunse_billing_v1_billing_proto_rawDescGZIP(), []int{36}
+}
+
+func (x *GrantPromoCreditsResponse) GetGrantId() string {
+	if x != nil {
+		return x.GrantId
+	}
+	return ""
+}
+
+func (x *GrantPromoCreditsResponse) GetLedgerEntryId() string {
+	if x != nil {
+		return x.LedgerEntryId
+	}
+	return ""
+}
+
+func (x *GrantPromoCreditsResponse) GetAlreadyGranted() bool {
+	if x != nil {
+		return x.AlreadyGranted
+	}
+	return false
+}
+
+func (x *GrantPromoCreditsResponse) GetExpiresAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.ExpiresAt
+	}
+	return nil
+}
+
+func (x *GrantPromoCreditsResponse) GetOrgId() *v1.OrgId {
+	if x != nil {
+		return x.OrgId
+	}
+	return nil
+}
+
 var File_atunse_billing_v1_billing_proto protoreflect.FileDescriptor
 
 const file_atunse_billing_v1_billing_proto_rawDesc = "" +
 	"\n" +
-	"\x1fatunse/billing/v1/billing.proto\x12\x11atunse.billing.v1\x1a\x1aatunse/core/v1/types.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"d\n" +
+	"\x1fatunse/billing/v1/billing.proto\x12\x11atunse.billing.v1\x1a\x1aatunse/core/v1/types.proto\x1a\x1egoogle/protobuf/duration.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"d\n" +
 	"\fQuoteRequest\x12/\n" +
 	"\acase_id\x18\x01 \x01(\v2\x16.atunse.core.v1.CaseIdR\x06caseId\x12#\n" +
 	"\rproblem_class\x18\x02 \x01(\tR\fproblemClass\"\xdb\x01\n" +
@@ -862,13 +2551,149 @@ const file_atunse_billing_v1_billing_proto_rawDesc = "" +
 	"\x15WalletBalanceResponse\x123\n" +
 	"\tavailable\x18\x01 \x01(\v2\x15.atunse.core.v1.MoneyR\tavailable\x12)\n" +
 	"\x04held\x18\x02 \x01(\v2\x15.atunse.core.v1.MoneyR\x04held\x12,\n" +
-	"\x06org_id\x18\x03 \x01(\v2\x15.atunse.core.v1.OrgIdR\x05orgId*\x88\x01\n" +
+	"\x06org_id\x18\x03 \x01(\v2\x15.atunse.core.v1.OrgIdR\x05orgId\"\x80\x02\n" +
+	"\x04Pack\x12\x17\n" +
+	"\apack_id\x18\x01 \x01(\tR\x06packId\x12\x12\n" +
+	"\x04name\x18\x02 \x01(\tR\x04name\x12-\n" +
+	"\x06credit\x18\x03 \x01(\v2\x15.atunse.core.v1.MoneyR\x06credit\x12+\n" +
+	"\x05bonus\x18\x04 \x01(\v2\x15.atunse.core.v1.MoneyR\x05bonus\x12+\n" +
+	"\x05price\x18\x05 \x01(\v2\x15.atunse.core.v1.MoneyR\x05price\x12#\n" +
+	"\rvalidity_days\x18\x06 \x01(\x05R\fvalidityDays\x12\x1d\n" +
+	"\n" +
+	"sort_order\x18\a \x01(\x05R\tsortOrder\"=\n" +
+	"\x10ListPacksRequest\x12)\n" +
+	"\x10include_inactive\x18\x01 \x01(\bR\x0fincludeInactive\"B\n" +
+	"\x11ListPacksResponse\x12-\n" +
+	"\x05packs\x18\x01 \x03(\v2\x17.atunse.billing.v1.PackR\x05packs\"\xb0\x02\n" +
+	"\vPaymentView\x128\n" +
+	"\n" +
+	"payment_id\x18\x01 \x01(\v2\x19.atunse.core.v1.PaymentIdR\tpaymentId\x128\n" +
+	"\x06status\x18\x02 \x01(\x0e2 .atunse.billing.v1.PaymentStatusR\x06status\x12'\n" +
+	"\fcheckout_url\x18\x03 \x01(\tB\x04\xc8\xf3\x18\x01R\vcheckoutUrl\x12-\n" +
+	"\x06amount\x18\x04 \x01(\v2\x15.atunse.core.v1.MoneyR\x06amount\x12\x1a\n" +
+	"\bcurrency\x18\x05 \x01(\tR\bcurrency\x129\n" +
+	"\n" +
+	"created_at\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\"c\n" +
+	"\x19CreatePackPurchaseRequest\x12\x17\n" +
+	"\apack_id\x18\x01 \x01(\tR\x06packId\x12-\n" +
+	"\x0fidempotency_key\x18\x02 \x01(\tB\x04\xc8\xf3\x18\x01R\x0eidempotencyKey\"\x84\x01\n" +
+	"\x1aCreatePackPurchaseResponse\x128\n" +
+	"\apayment\x18\x01 \x01(\v2\x1e.atunse.billing.v1.PaymentViewR\apayment\x12,\n" +
+	"\x06org_id\x18\x02 \x01(\v2\x15.atunse.core.v1.OrgIdR\x05orgId\"T\n" +
+	"\x18GetPurchaseStatusRequest\x128\n" +
+	"\n" +
+	"payment_id\x18\x01 \x01(\v2\x19.atunse.core.v1.PaymentIdR\tpaymentId\"\x9f\x01\n" +
+	"\x19GetPurchaseStatusResponse\x128\n" +
+	"\apayment\x18\x01 \x01(\v2\x1e.atunse.billing.v1.PaymentViewR\apayment\x12\x1a\n" +
+	"\bcredited\x18\x02 \x01(\bR\bcredited\x12,\n" +
+	"\x06org_id\x18\x03 \x01(\v2\x15.atunse.core.v1.OrgIdR\x05orgId\"\x98\x02\n" +
+	"\x11CreateGiftRequest\x12?\n" +
+	"\x10recipient_org_id\x18\x01 \x01(\v2\x15.atunse.core.v1.OrgIdR\x0erecipientOrgId\x12-\n" +
+	"\x06amount\x18\x02 \x01(\v2\x15.atunse.core.v1.MoneyR\x06amount\x12%\n" +
+	"\vpayer_label\x18\x03 \x01(\tB\x04\xc8\xf3\x18\x01R\n" +
+	"payerLabel\x12\x18\n" +
+	"\x04note\x18\x04 \x01(\tB\x04\xc8\xf3\x18\x01R\x04note\x12#\n" +
+	"\rsender_hidden\x18\x05 \x01(\bR\fsenderHidden\x12-\n" +
+	"\x0fidempotency_key\x18\x06 \x01(\tB\x04\xc8\xf3\x18\x01R\x0eidempotencyKey\"\xb1\x02\n" +
+	"\bGiftView\x12\x17\n" +
+	"\agift_id\x18\x01 \x01(\tR\x06giftId\x127\n" +
+	"\fpayer_org_id\x18\x02 \x01(\v2\x15.atunse.core.v1.OrgIdR\n" +
+	"payerOrgId\x12?\n" +
+	"\x10recipient_org_id\x18\x03 \x01(\v2\x15.atunse.core.v1.OrgIdR\x0erecipientOrgId\x12\x16\n" +
+	"\x06status\x18\x04 \x01(\tR\x06status\x12%\n" +
+	"\vpayer_label\x18\x05 \x01(\tB\x04\xc8\xf3\x18\x01R\n" +
+	"payerLabel\x12\x18\n" +
+	"\x04note\x18\x06 \x01(\tB\x04\xc8\xf3\x18\x01R\x04note\x129\n" +
+	"\n" +
+	"created_at\x18\a \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\"\xad\x01\n" +
+	"\x12CreateGiftResponse\x12/\n" +
+	"\x04gift\x18\x01 \x01(\v2\x1b.atunse.billing.v1.GiftViewR\x04gift\x128\n" +
+	"\apayment\x18\x02 \x01(\v2\x1e.atunse.billing.v1.PaymentViewR\apayment\x12,\n" +
+	"\x06org_id\x18\x03 \x01(\v2\x15.atunse.core.v1.OrgIdR\x05orgId\"\xd2\x02\n" +
+	"\rCreditRequest\x12*\n" +
+	"\x11credit_request_id\x18\x01 \x01(\tR\x0fcreditRequestId\x12<\n" +
+	"\x0eamount_options\x18\x02 \x03(\v2\x15.atunse.core.v1.MoneyR\ramountOptions\x12\x1a\n" +
+	"\bcurrency\x18\x03 \x01(\tR\bcurrency\x129\n" +
+	"\n" +
+	"expires_at\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampR\texpiresAt\x12\x19\n" +
+	"\bmax_uses\x18\x05 \x01(\x05R\amaxUses\x12\x12\n" +
+	"\x04uses\x18\x06 \x01(\x05R\x04uses\x12\x16\n" +
+	"\x06status\x18\a \x01(\tR\x06status\x129\n" +
+	"\n" +
+	"created_at\x18\b \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\"\xcb\x01\n" +
+	"\x1aCreateCreditRequestRequest\x12<\n" +
+	"\x0eamount_options\x18\x01 \x03(\v2\x15.atunse.core.v1.MoneyR\ramountOptions\x12\x1a\n" +
+	"\bcurrency\x18\x02 \x01(\tR\bcurrency\x128\n" +
+	"\n" +
+	"expires_in\x18\x03 \x01(\v2\x19.google.protobuf.DurationR\texpiresIn\x12\x19\n" +
+	"\bmax_uses\x18\x04 \x01(\x05R\amaxUses\"\xae\x01\n" +
+	"\x1bCreateCreditRequestResponse\x12G\n" +
+	"\x0ecredit_request\x18\x01 \x01(\v2 .atunse.billing.v1.CreditRequestR\rcreditRequest\x12\x18\n" +
+	"\x04code\x18\x02 \x01(\tB\x04\xc8\xf3\x18\x01R\x04code\x12,\n" +
+	"\x06org_id\x18\x03 \x01(\v2\x15.atunse.core.v1.OrgIdR\x05orgId\"\x1b\n" +
+	"\x19ListCreditRequestsRequest\"\x95\x01\n" +
+	"\x1aListCreditRequestsResponse\x12I\n" +
+	"\x0fcredit_requests\x18\x01 \x03(\v2 .atunse.billing.v1.CreditRequestR\x0ecreditRequests\x12,\n" +
+	"\x06org_id\x18\x02 \x01(\v2\x15.atunse.core.v1.OrgIdR\x05orgId\"H\n" +
+	"\x1aRevokeCreditRequestRequest\x12*\n" +
+	"\x11credit_request_id\x18\x01 \x01(\tR\x0fcreditRequestId\"\x94\x01\n" +
+	"\x1bRevokeCreditRequestResponse\x12G\n" +
+	"\x0ecredit_request\x18\x01 \x01(\v2 .atunse.billing.v1.CreditRequestR\rcreditRequest\x12,\n" +
+	"\x06org_id\x18\x02 \x01(\v2\x15.atunse.core.v1.OrgIdR\x05orgId\"\xab\x02\n" +
+	"\vLedgerEntry\x12\x19\n" +
+	"\bentry_id\x18\x01 \x01(\tR\aentryId\x12\x12\n" +
+	"\x04kind\x18\x02 \x01(\tR\x04kind\x12\x16\n" +
+	"\x06source\x18\x03 \x01(\tR\x06source\x12-\n" +
+	"\x06amount\x18\x04 \x01(\v2\x15.atunse.core.v1.MoneyR\x06amount\x12\x19\n" +
+	"\bref_type\x18\x05 \x01(\tR\arefType\x12\x15\n" +
+	"\x06ref_id\x18\x06 \x01(\tR\x05refId\x129\n" +
+	"\n" +
+	"created_at\x18\a \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\x129\n" +
+	"\n" +
+	"expires_at\x18\b \x01(\v2\x1a.google.protobuf.TimestampR\texpiresAt\"g\n" +
+	"\x18ListCreditHistoryRequest\x12\x1a\n" +
+	"\bcurrency\x18\x01 \x01(\tR\bcurrency\x12/\n" +
+	"\x04page\x18\x02 \x01(\v2\x1b.atunse.core.v1.PageRequestR\x04page\"\xb1\x01\n" +
+	"\x19ListCreditHistoryResponse\x128\n" +
+	"\aentries\x18\x01 \x03(\v2\x1e.atunse.billing.v1.LedgerEntryR\aentries\x12,\n" +
+	"\x04page\x18\x02 \x01(\v2\x18.atunse.core.v1.PageInfoR\x04page\x12,\n" +
+	"\x06org_id\x18\x03 \x01(\v2\x15.atunse.core.v1.OrgIdR\x05orgId\"5\n" +
+	"\x17GetWalletSummaryRequest\x12\x1a\n" +
+	"\bcurrency\x18\x01 \x01(\tR\bcurrency\"\xea\x01\n" +
+	"\x18GetWalletSummaryResponse\x123\n" +
+	"\tavailable\x18\x01 \x01(\v2\x15.atunse.core.v1.MoneyR\tavailable\x12)\n" +
+	"\x04held\x18\x02 \x01(\v2\x15.atunse.core.v1.MoneyR\x04held\x12@\n" +
+	"\x0enext_expiry_at\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampR\fnextExpiryAt\x12,\n" +
+	"\x06org_id\x18\x04 \x01(\v2\x15.atunse.core.v1.OrgIdR\x05orgId\"\xca\x02\n" +
+	"\x18GrantPromoCreditsRequest\x12,\n" +
+	"\x06org_id\x18\x01 \x01(\v2\x15.atunse.core.v1.OrgIdR\x05orgId\x12/\n" +
+	"\auser_id\x18\x02 \x01(\v2\x16.atunse.core.v1.UserIdR\x06userId\x12\x19\n" +
+	"\bpromo_id\x18\x03 \x01(\tR\apromoId\x12-\n" +
+	"\x06amount\x18\x04 \x01(\v2\x15.atunse.core.v1.MoneyR\x06amount\x128\n" +
+	"\n" +
+	"expires_in\x18\x05 \x01(\v2\x19.google.protobuf.DurationR\texpiresIn\x12\x1c\n" +
+	"\x06reason\x18\x06 \x01(\tB\x04\xc8\xf3\x18\x01R\x06reason\x12-\n" +
+	"\x0fidempotency_key\x18\a \x01(\tB\x04\xc8\xf3\x18\x01R\x0eidempotencyKey\"\xf0\x01\n" +
+	"\x19GrantPromoCreditsResponse\x12\x19\n" +
+	"\bgrant_id\x18\x01 \x01(\tR\agrantId\x12&\n" +
+	"\x0fledger_entry_id\x18\x02 \x01(\tR\rledgerEntryId\x12'\n" +
+	"\x0falready_granted\x18\x03 \x01(\bR\x0ealreadyGranted\x129\n" +
+	"\n" +
+	"expires_at\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampR\texpiresAt\x12,\n" +
+	"\x06org_id\x18\x05 \x01(\v2\x15.atunse.core.v1.OrgIdR\x05orgId*\x88\x01\n" +
 	"\tHoldState\x12\x1a\n" +
 	"\x16HOLD_STATE_UNSPECIFIED\x10\x00\x12\x15\n" +
 	"\x11HOLD_STATE_ACTIVE\x10\x01\x12\x17\n" +
 	"\x13HOLD_STATE_CAPTURED\x10\x02\x12\x17\n" +
 	"\x13HOLD_STATE_RELEASED\x10\x03\x12\x16\n" +
-	"\x12HOLD_STATE_EXPIRED\x10\x042\xbb\x04\n" +
+	"\x12HOLD_STATE_EXPIRED\x10\x04*\xbd\x01\n" +
+	"\rPaymentStatus\x12\x1e\n" +
+	"\x1aPAYMENT_STATUS_UNSPECIFIED\x10\x00\x12\x1a\n" +
+	"\x16PAYMENT_STATUS_PENDING\x10\x01\x12\x1c\n" +
+	"\x18PAYMENT_STATUS_SUCCEEDED\x10\x02\x12\x19\n" +
+	"\x15PAYMENT_STATUS_FAILED\x10\x03\x12\x1a\n" +
+	"\x16PAYMENT_STATUS_EXPIRED\x10\x04\x12\x1b\n" +
+	"\x17PAYMENT_STATUS_REFUNDED\x10\x052\xfd\f\n" +
 	"\x0eBillingService\x12J\n" +
 	"\x05Quote\x12\x1f.atunse.billing.v1.QuoteRequest\x1a .atunse.billing.v1.QuoteResponse\x12Y\n" +
 	"\n" +
@@ -876,7 +2701,18 @@ const file_atunse_billing_v1_billing_proto_rawDesc = "" +
 	"\vCaptureHold\x12%.atunse.billing.v1.CaptureHoldRequest\x1a&.atunse.billing.v1.CaptureHoldResponse\x12\\\n" +
 	"\vReleaseHold\x12%.atunse.billing.v1.ReleaseHoldRequest\x1a&.atunse.billing.v1.ReleaseHoldResponse\x12b\n" +
 	"\rRefundPayment\x12'.atunse.billing.v1.RefundPaymentRequest\x1a(.atunse.billing.v1.RefundPaymentResponse\x12b\n" +
-	"\rWalletBalance\x12'.atunse.billing.v1.WalletBalanceRequest\x1a(.atunse.billing.v1.WalletBalanceResponseBMZKgithub.com/jamesadewara/atunse-contracts/gen/go/atunse/billing/v1;billingv1b\x06proto3"
+	"\rWalletBalance\x12'.atunse.billing.v1.WalletBalanceRequest\x1a(.atunse.billing.v1.WalletBalanceResponse\x12V\n" +
+	"\tListPacks\x12#.atunse.billing.v1.ListPacksRequest\x1a$.atunse.billing.v1.ListPacksResponse\x12q\n" +
+	"\x12CreatePackPurchase\x12,.atunse.billing.v1.CreatePackPurchaseRequest\x1a-.atunse.billing.v1.CreatePackPurchaseResponse\x12n\n" +
+	"\x11GetPurchaseStatus\x12+.atunse.billing.v1.GetPurchaseStatusRequest\x1a,.atunse.billing.v1.GetPurchaseStatusResponse\x12Y\n" +
+	"\n" +
+	"CreateGift\x12$.atunse.billing.v1.CreateGiftRequest\x1a%.atunse.billing.v1.CreateGiftResponse\x12t\n" +
+	"\x13CreateCreditRequest\x12-.atunse.billing.v1.CreateCreditRequestRequest\x1a..atunse.billing.v1.CreateCreditRequestResponse\x12q\n" +
+	"\x12ListCreditRequests\x12,.atunse.billing.v1.ListCreditRequestsRequest\x1a-.atunse.billing.v1.ListCreditRequestsResponse\x12t\n" +
+	"\x13RevokeCreditRequest\x12-.atunse.billing.v1.RevokeCreditRequestRequest\x1a..atunse.billing.v1.RevokeCreditRequestResponse\x12n\n" +
+	"\x11ListCreditHistory\x12+.atunse.billing.v1.ListCreditHistoryRequest\x1a,.atunse.billing.v1.ListCreditHistoryResponse\x12k\n" +
+	"\x10GetWalletSummary\x12*.atunse.billing.v1.GetWalletSummaryRequest\x1a+.atunse.billing.v1.GetWalletSummaryResponse\x12n\n" +
+	"\x11GrantPromoCredits\x12+.atunse.billing.v1.GrantPromoCreditsRequest\x1a,.atunse.billing.v1.GrantPromoCreditsResponseB.Z,atunse-contracts/atunse/billing/v1;billingv1b\x06proto3"
 
 var (
 	file_atunse_billing_v1_billing_proto_rawDescOnce sync.Once
@@ -890,77 +2726,176 @@ func file_atunse_billing_v1_billing_proto_rawDescGZIP() []byte {
 	return file_atunse_billing_v1_billing_proto_rawDescData
 }
 
-var file_atunse_billing_v1_billing_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
-var file_atunse_billing_v1_billing_proto_msgTypes = make([]protoimpl.MessageInfo, 12)
+var file_atunse_billing_v1_billing_proto_enumTypes = make([]protoimpl.EnumInfo, 2)
+var file_atunse_billing_v1_billing_proto_msgTypes = make([]protoimpl.MessageInfo, 37)
 var file_atunse_billing_v1_billing_proto_goTypes = []any{
-	(HoldState)(0),                // 0: atunse.billing.v1.HoldState
-	(*QuoteRequest)(nil),          // 1: atunse.billing.v1.QuoteRequest
-	(*QuoteResponse)(nil),         // 2: atunse.billing.v1.QuoteResponse
-	(*CreateHoldRequest)(nil),     // 3: atunse.billing.v1.CreateHoldRequest
-	(*CreateHoldResponse)(nil),    // 4: atunse.billing.v1.CreateHoldResponse
-	(*CaptureHoldResponse)(nil),   // 5: atunse.billing.v1.CaptureHoldResponse
-	(*ReleaseHoldResponse)(nil),   // 6: atunse.billing.v1.ReleaseHoldResponse
-	(*CaptureHoldRequest)(nil),    // 7: atunse.billing.v1.CaptureHoldRequest
-	(*ReleaseHoldRequest)(nil),    // 8: atunse.billing.v1.ReleaseHoldRequest
-	(*RefundPaymentRequest)(nil),  // 9: atunse.billing.v1.RefundPaymentRequest
-	(*RefundPaymentResponse)(nil), // 10: atunse.billing.v1.RefundPaymentResponse
-	(*WalletBalanceRequest)(nil),  // 11: atunse.billing.v1.WalletBalanceRequest
-	(*WalletBalanceResponse)(nil), // 12: atunse.billing.v1.WalletBalanceResponse
-	(*v1.CaseId)(nil),             // 13: atunse.core.v1.CaseId
-	(*v1.QuoteId)(nil),            // 14: atunse.core.v1.QuoteId
-	(*v1.Money)(nil),              // 15: atunse.core.v1.Money
-	(*timestamppb.Timestamp)(nil), // 16: google.protobuf.Timestamp
-	(*v1.OrgId)(nil),              // 17: atunse.core.v1.OrgId
-	(*v1.HoldId)(nil),             // 18: atunse.core.v1.HoldId
-	(*v1.PaymentId)(nil),          // 19: atunse.core.v1.PaymentId
+	(HoldState)(0),                      // 0: atunse.billing.v1.HoldState
+	(PaymentStatus)(0),                  // 1: atunse.billing.v1.PaymentStatus
+	(*QuoteRequest)(nil),                // 2: atunse.billing.v1.QuoteRequest
+	(*QuoteResponse)(nil),               // 3: atunse.billing.v1.QuoteResponse
+	(*CreateHoldRequest)(nil),           // 4: atunse.billing.v1.CreateHoldRequest
+	(*CreateHoldResponse)(nil),          // 5: atunse.billing.v1.CreateHoldResponse
+	(*CaptureHoldResponse)(nil),         // 6: atunse.billing.v1.CaptureHoldResponse
+	(*ReleaseHoldResponse)(nil),         // 7: atunse.billing.v1.ReleaseHoldResponse
+	(*CaptureHoldRequest)(nil),          // 8: atunse.billing.v1.CaptureHoldRequest
+	(*ReleaseHoldRequest)(nil),          // 9: atunse.billing.v1.ReleaseHoldRequest
+	(*RefundPaymentRequest)(nil),        // 10: atunse.billing.v1.RefundPaymentRequest
+	(*RefundPaymentResponse)(nil),       // 11: atunse.billing.v1.RefundPaymentResponse
+	(*WalletBalanceRequest)(nil),        // 12: atunse.billing.v1.WalletBalanceRequest
+	(*WalletBalanceResponse)(nil),       // 13: atunse.billing.v1.WalletBalanceResponse
+	(*Pack)(nil),                        // 14: atunse.billing.v1.Pack
+	(*ListPacksRequest)(nil),            // 15: atunse.billing.v1.ListPacksRequest
+	(*ListPacksResponse)(nil),           // 16: atunse.billing.v1.ListPacksResponse
+	(*PaymentView)(nil),                 // 17: atunse.billing.v1.PaymentView
+	(*CreatePackPurchaseRequest)(nil),   // 18: atunse.billing.v1.CreatePackPurchaseRequest
+	(*CreatePackPurchaseResponse)(nil),  // 19: atunse.billing.v1.CreatePackPurchaseResponse
+	(*GetPurchaseStatusRequest)(nil),    // 20: atunse.billing.v1.GetPurchaseStatusRequest
+	(*GetPurchaseStatusResponse)(nil),   // 21: atunse.billing.v1.GetPurchaseStatusResponse
+	(*CreateGiftRequest)(nil),           // 22: atunse.billing.v1.CreateGiftRequest
+	(*GiftView)(nil),                    // 23: atunse.billing.v1.GiftView
+	(*CreateGiftResponse)(nil),          // 24: atunse.billing.v1.CreateGiftResponse
+	(*CreditRequest)(nil),               // 25: atunse.billing.v1.CreditRequest
+	(*CreateCreditRequestRequest)(nil),  // 26: atunse.billing.v1.CreateCreditRequestRequest
+	(*CreateCreditRequestResponse)(nil), // 27: atunse.billing.v1.CreateCreditRequestResponse
+	(*ListCreditRequestsRequest)(nil),   // 28: atunse.billing.v1.ListCreditRequestsRequest
+	(*ListCreditRequestsResponse)(nil),  // 29: atunse.billing.v1.ListCreditRequestsResponse
+	(*RevokeCreditRequestRequest)(nil),  // 30: atunse.billing.v1.RevokeCreditRequestRequest
+	(*RevokeCreditRequestResponse)(nil), // 31: atunse.billing.v1.RevokeCreditRequestResponse
+	(*LedgerEntry)(nil),                 // 32: atunse.billing.v1.LedgerEntry
+	(*ListCreditHistoryRequest)(nil),    // 33: atunse.billing.v1.ListCreditHistoryRequest
+	(*ListCreditHistoryResponse)(nil),   // 34: atunse.billing.v1.ListCreditHistoryResponse
+	(*GetWalletSummaryRequest)(nil),     // 35: atunse.billing.v1.GetWalletSummaryRequest
+	(*GetWalletSummaryResponse)(nil),    // 36: atunse.billing.v1.GetWalletSummaryResponse
+	(*GrantPromoCreditsRequest)(nil),    // 37: atunse.billing.v1.GrantPromoCreditsRequest
+	(*GrantPromoCreditsResponse)(nil),   // 38: atunse.billing.v1.GrantPromoCreditsResponse
+	(*v1.CaseId)(nil),                   // 39: atunse.core.v1.CaseId
+	(*v1.QuoteId)(nil),                  // 40: atunse.core.v1.QuoteId
+	(*v1.Money)(nil),                    // 41: atunse.core.v1.Money
+	(*timestamppb.Timestamp)(nil),       // 42: google.protobuf.Timestamp
+	(*v1.OrgId)(nil),                    // 43: atunse.core.v1.OrgId
+	(*v1.HoldId)(nil),                   // 44: atunse.core.v1.HoldId
+	(*v1.PaymentId)(nil),                // 45: atunse.core.v1.PaymentId
+	(*durationpb.Duration)(nil),         // 46: google.protobuf.Duration
+	(*v1.PageRequest)(nil),              // 47: atunse.core.v1.PageRequest
+	(*v1.PageInfo)(nil),                 // 48: atunse.core.v1.PageInfo
+	(*v1.UserId)(nil),                   // 49: atunse.core.v1.UserId
 }
 var file_atunse_billing_v1_billing_proto_depIdxs = []int32{
-	13, // 0: atunse.billing.v1.QuoteRequest.case_id:type_name -> atunse.core.v1.CaseId
-	14, // 1: atunse.billing.v1.QuoteResponse.quote_id:type_name -> atunse.core.v1.QuoteId
-	15, // 2: atunse.billing.v1.QuoteResponse.amount:type_name -> atunse.core.v1.Money
-	16, // 3: atunse.billing.v1.QuoteResponse.expires_at:type_name -> google.protobuf.Timestamp
-	17, // 4: atunse.billing.v1.QuoteResponse.org_id:type_name -> atunse.core.v1.OrgId
-	14, // 5: atunse.billing.v1.CreateHoldRequest.quote_id:type_name -> atunse.core.v1.QuoteId
-	18, // 6: atunse.billing.v1.CreateHoldResponse.hold_id:type_name -> atunse.core.v1.HoldId
-	15, // 7: atunse.billing.v1.CreateHoldResponse.amount:type_name -> atunse.core.v1.Money
+	39, // 0: atunse.billing.v1.QuoteRequest.case_id:type_name -> atunse.core.v1.CaseId
+	40, // 1: atunse.billing.v1.QuoteResponse.quote_id:type_name -> atunse.core.v1.QuoteId
+	41, // 2: atunse.billing.v1.QuoteResponse.amount:type_name -> atunse.core.v1.Money
+	42, // 3: atunse.billing.v1.QuoteResponse.expires_at:type_name -> google.protobuf.Timestamp
+	43, // 4: atunse.billing.v1.QuoteResponse.org_id:type_name -> atunse.core.v1.OrgId
+	40, // 5: atunse.billing.v1.CreateHoldRequest.quote_id:type_name -> atunse.core.v1.QuoteId
+	44, // 6: atunse.billing.v1.CreateHoldResponse.hold_id:type_name -> atunse.core.v1.HoldId
+	41, // 7: atunse.billing.v1.CreateHoldResponse.amount:type_name -> atunse.core.v1.Money
 	0,  // 8: atunse.billing.v1.CreateHoldResponse.state:type_name -> atunse.billing.v1.HoldState
-	16, // 9: atunse.billing.v1.CreateHoldResponse.expires_at:type_name -> google.protobuf.Timestamp
-	17, // 10: atunse.billing.v1.CreateHoldResponse.org_id:type_name -> atunse.core.v1.OrgId
-	18, // 11: atunse.billing.v1.CaptureHoldResponse.hold_id:type_name -> atunse.core.v1.HoldId
-	15, // 12: atunse.billing.v1.CaptureHoldResponse.amount:type_name -> atunse.core.v1.Money
+	42, // 9: atunse.billing.v1.CreateHoldResponse.expires_at:type_name -> google.protobuf.Timestamp
+	43, // 10: atunse.billing.v1.CreateHoldResponse.org_id:type_name -> atunse.core.v1.OrgId
+	44, // 11: atunse.billing.v1.CaptureHoldResponse.hold_id:type_name -> atunse.core.v1.HoldId
+	41, // 12: atunse.billing.v1.CaptureHoldResponse.amount:type_name -> atunse.core.v1.Money
 	0,  // 13: atunse.billing.v1.CaptureHoldResponse.state:type_name -> atunse.billing.v1.HoldState
-	17, // 14: atunse.billing.v1.CaptureHoldResponse.org_id:type_name -> atunse.core.v1.OrgId
-	18, // 15: atunse.billing.v1.ReleaseHoldResponse.hold_id:type_name -> atunse.core.v1.HoldId
-	15, // 16: atunse.billing.v1.ReleaseHoldResponse.amount:type_name -> atunse.core.v1.Money
+	43, // 14: atunse.billing.v1.CaptureHoldResponse.org_id:type_name -> atunse.core.v1.OrgId
+	44, // 15: atunse.billing.v1.ReleaseHoldResponse.hold_id:type_name -> atunse.core.v1.HoldId
+	41, // 16: atunse.billing.v1.ReleaseHoldResponse.amount:type_name -> atunse.core.v1.Money
 	0,  // 17: atunse.billing.v1.ReleaseHoldResponse.state:type_name -> atunse.billing.v1.HoldState
-	17, // 18: atunse.billing.v1.ReleaseHoldResponse.org_id:type_name -> atunse.core.v1.OrgId
-	18, // 19: atunse.billing.v1.CaptureHoldRequest.hold_id:type_name -> atunse.core.v1.HoldId
-	15, // 20: atunse.billing.v1.CaptureHoldRequest.actual_amount:type_name -> atunse.core.v1.Money
-	18, // 21: atunse.billing.v1.ReleaseHoldRequest.hold_id:type_name -> atunse.core.v1.HoldId
-	19, // 22: atunse.billing.v1.RefundPaymentRequest.payment_id:type_name -> atunse.core.v1.PaymentId
-	15, // 23: atunse.billing.v1.RefundPaymentRequest.amount:type_name -> atunse.core.v1.Money
-	15, // 24: atunse.billing.v1.RefundPaymentResponse.amount:type_name -> atunse.core.v1.Money
-	17, // 25: atunse.billing.v1.RefundPaymentResponse.org_id:type_name -> atunse.core.v1.OrgId
-	15, // 26: atunse.billing.v1.WalletBalanceResponse.available:type_name -> atunse.core.v1.Money
-	15, // 27: atunse.billing.v1.WalletBalanceResponse.held:type_name -> atunse.core.v1.Money
-	17, // 28: atunse.billing.v1.WalletBalanceResponse.org_id:type_name -> atunse.core.v1.OrgId
-	1,  // 29: atunse.billing.v1.BillingService.Quote:input_type -> atunse.billing.v1.QuoteRequest
-	3,  // 30: atunse.billing.v1.BillingService.CreateHold:input_type -> atunse.billing.v1.CreateHoldRequest
-	7,  // 31: atunse.billing.v1.BillingService.CaptureHold:input_type -> atunse.billing.v1.CaptureHoldRequest
-	8,  // 32: atunse.billing.v1.BillingService.ReleaseHold:input_type -> atunse.billing.v1.ReleaseHoldRequest
-	9,  // 33: atunse.billing.v1.BillingService.RefundPayment:input_type -> atunse.billing.v1.RefundPaymentRequest
-	11, // 34: atunse.billing.v1.BillingService.WalletBalance:input_type -> atunse.billing.v1.WalletBalanceRequest
-	2,  // 35: atunse.billing.v1.BillingService.Quote:output_type -> atunse.billing.v1.QuoteResponse
-	4,  // 36: atunse.billing.v1.BillingService.CreateHold:output_type -> atunse.billing.v1.CreateHoldResponse
-	5,  // 37: atunse.billing.v1.BillingService.CaptureHold:output_type -> atunse.billing.v1.CaptureHoldResponse
-	6,  // 38: atunse.billing.v1.BillingService.ReleaseHold:output_type -> atunse.billing.v1.ReleaseHoldResponse
-	10, // 39: atunse.billing.v1.BillingService.RefundPayment:output_type -> atunse.billing.v1.RefundPaymentResponse
-	12, // 40: atunse.billing.v1.BillingService.WalletBalance:output_type -> atunse.billing.v1.WalletBalanceResponse
-	35, // [35:41] is the sub-list for method output_type
-	29, // [29:35] is the sub-list for method input_type
-	29, // [29:29] is the sub-list for extension type_name
-	29, // [29:29] is the sub-list for extension extendee
-	0,  // [0:29] is the sub-list for field type_name
+	43, // 18: atunse.billing.v1.ReleaseHoldResponse.org_id:type_name -> atunse.core.v1.OrgId
+	44, // 19: atunse.billing.v1.CaptureHoldRequest.hold_id:type_name -> atunse.core.v1.HoldId
+	41, // 20: atunse.billing.v1.CaptureHoldRequest.actual_amount:type_name -> atunse.core.v1.Money
+	44, // 21: atunse.billing.v1.ReleaseHoldRequest.hold_id:type_name -> atunse.core.v1.HoldId
+	45, // 22: atunse.billing.v1.RefundPaymentRequest.payment_id:type_name -> atunse.core.v1.PaymentId
+	41, // 23: atunse.billing.v1.RefundPaymentRequest.amount:type_name -> atunse.core.v1.Money
+	41, // 24: atunse.billing.v1.RefundPaymentResponse.amount:type_name -> atunse.core.v1.Money
+	43, // 25: atunse.billing.v1.RefundPaymentResponse.org_id:type_name -> atunse.core.v1.OrgId
+	41, // 26: atunse.billing.v1.WalletBalanceResponse.available:type_name -> atunse.core.v1.Money
+	41, // 27: atunse.billing.v1.WalletBalanceResponse.held:type_name -> atunse.core.v1.Money
+	43, // 28: atunse.billing.v1.WalletBalanceResponse.org_id:type_name -> atunse.core.v1.OrgId
+	41, // 29: atunse.billing.v1.Pack.credit:type_name -> atunse.core.v1.Money
+	41, // 30: atunse.billing.v1.Pack.bonus:type_name -> atunse.core.v1.Money
+	41, // 31: atunse.billing.v1.Pack.price:type_name -> atunse.core.v1.Money
+	14, // 32: atunse.billing.v1.ListPacksResponse.packs:type_name -> atunse.billing.v1.Pack
+	45, // 33: atunse.billing.v1.PaymentView.payment_id:type_name -> atunse.core.v1.PaymentId
+	1,  // 34: atunse.billing.v1.PaymentView.status:type_name -> atunse.billing.v1.PaymentStatus
+	41, // 35: atunse.billing.v1.PaymentView.amount:type_name -> atunse.core.v1.Money
+	42, // 36: atunse.billing.v1.PaymentView.created_at:type_name -> google.protobuf.Timestamp
+	17, // 37: atunse.billing.v1.CreatePackPurchaseResponse.payment:type_name -> atunse.billing.v1.PaymentView
+	43, // 38: atunse.billing.v1.CreatePackPurchaseResponse.org_id:type_name -> atunse.core.v1.OrgId
+	45, // 39: atunse.billing.v1.GetPurchaseStatusRequest.payment_id:type_name -> atunse.core.v1.PaymentId
+	17, // 40: atunse.billing.v1.GetPurchaseStatusResponse.payment:type_name -> atunse.billing.v1.PaymentView
+	43, // 41: atunse.billing.v1.GetPurchaseStatusResponse.org_id:type_name -> atunse.core.v1.OrgId
+	43, // 42: atunse.billing.v1.CreateGiftRequest.recipient_org_id:type_name -> atunse.core.v1.OrgId
+	41, // 43: atunse.billing.v1.CreateGiftRequest.amount:type_name -> atunse.core.v1.Money
+	43, // 44: atunse.billing.v1.GiftView.payer_org_id:type_name -> atunse.core.v1.OrgId
+	43, // 45: atunse.billing.v1.GiftView.recipient_org_id:type_name -> atunse.core.v1.OrgId
+	42, // 46: atunse.billing.v1.GiftView.created_at:type_name -> google.protobuf.Timestamp
+	23, // 47: atunse.billing.v1.CreateGiftResponse.gift:type_name -> atunse.billing.v1.GiftView
+	17, // 48: atunse.billing.v1.CreateGiftResponse.payment:type_name -> atunse.billing.v1.PaymentView
+	43, // 49: atunse.billing.v1.CreateGiftResponse.org_id:type_name -> atunse.core.v1.OrgId
+	41, // 50: atunse.billing.v1.CreditRequest.amount_options:type_name -> atunse.core.v1.Money
+	42, // 51: atunse.billing.v1.CreditRequest.expires_at:type_name -> google.protobuf.Timestamp
+	42, // 52: atunse.billing.v1.CreditRequest.created_at:type_name -> google.protobuf.Timestamp
+	41, // 53: atunse.billing.v1.CreateCreditRequestRequest.amount_options:type_name -> atunse.core.v1.Money
+	46, // 54: atunse.billing.v1.CreateCreditRequestRequest.expires_in:type_name -> google.protobuf.Duration
+	25, // 55: atunse.billing.v1.CreateCreditRequestResponse.credit_request:type_name -> atunse.billing.v1.CreditRequest
+	43, // 56: atunse.billing.v1.CreateCreditRequestResponse.org_id:type_name -> atunse.core.v1.OrgId
+	25, // 57: atunse.billing.v1.ListCreditRequestsResponse.credit_requests:type_name -> atunse.billing.v1.CreditRequest
+	43, // 58: atunse.billing.v1.ListCreditRequestsResponse.org_id:type_name -> atunse.core.v1.OrgId
+	25, // 59: atunse.billing.v1.RevokeCreditRequestResponse.credit_request:type_name -> atunse.billing.v1.CreditRequest
+	43, // 60: atunse.billing.v1.RevokeCreditRequestResponse.org_id:type_name -> atunse.core.v1.OrgId
+	41, // 61: atunse.billing.v1.LedgerEntry.amount:type_name -> atunse.core.v1.Money
+	42, // 62: atunse.billing.v1.LedgerEntry.created_at:type_name -> google.protobuf.Timestamp
+	42, // 63: atunse.billing.v1.LedgerEntry.expires_at:type_name -> google.protobuf.Timestamp
+	47, // 64: atunse.billing.v1.ListCreditHistoryRequest.page:type_name -> atunse.core.v1.PageRequest
+	32, // 65: atunse.billing.v1.ListCreditHistoryResponse.entries:type_name -> atunse.billing.v1.LedgerEntry
+	48, // 66: atunse.billing.v1.ListCreditHistoryResponse.page:type_name -> atunse.core.v1.PageInfo
+	43, // 67: atunse.billing.v1.ListCreditHistoryResponse.org_id:type_name -> atunse.core.v1.OrgId
+	41, // 68: atunse.billing.v1.GetWalletSummaryResponse.available:type_name -> atunse.core.v1.Money
+	41, // 69: atunse.billing.v1.GetWalletSummaryResponse.held:type_name -> atunse.core.v1.Money
+	42, // 70: atunse.billing.v1.GetWalletSummaryResponse.next_expiry_at:type_name -> google.protobuf.Timestamp
+	43, // 71: atunse.billing.v1.GetWalletSummaryResponse.org_id:type_name -> atunse.core.v1.OrgId
+	43, // 72: atunse.billing.v1.GrantPromoCreditsRequest.org_id:type_name -> atunse.core.v1.OrgId
+	49, // 73: atunse.billing.v1.GrantPromoCreditsRequest.user_id:type_name -> atunse.core.v1.UserId
+	41, // 74: atunse.billing.v1.GrantPromoCreditsRequest.amount:type_name -> atunse.core.v1.Money
+	46, // 75: atunse.billing.v1.GrantPromoCreditsRequest.expires_in:type_name -> google.protobuf.Duration
+	42, // 76: atunse.billing.v1.GrantPromoCreditsResponse.expires_at:type_name -> google.protobuf.Timestamp
+	43, // 77: atunse.billing.v1.GrantPromoCreditsResponse.org_id:type_name -> atunse.core.v1.OrgId
+	2,  // 78: atunse.billing.v1.BillingService.Quote:input_type -> atunse.billing.v1.QuoteRequest
+	4,  // 79: atunse.billing.v1.BillingService.CreateHold:input_type -> atunse.billing.v1.CreateHoldRequest
+	8,  // 80: atunse.billing.v1.BillingService.CaptureHold:input_type -> atunse.billing.v1.CaptureHoldRequest
+	9,  // 81: atunse.billing.v1.BillingService.ReleaseHold:input_type -> atunse.billing.v1.ReleaseHoldRequest
+	10, // 82: atunse.billing.v1.BillingService.RefundPayment:input_type -> atunse.billing.v1.RefundPaymentRequest
+	12, // 83: atunse.billing.v1.BillingService.WalletBalance:input_type -> atunse.billing.v1.WalletBalanceRequest
+	15, // 84: atunse.billing.v1.BillingService.ListPacks:input_type -> atunse.billing.v1.ListPacksRequest
+	18, // 85: atunse.billing.v1.BillingService.CreatePackPurchase:input_type -> atunse.billing.v1.CreatePackPurchaseRequest
+	20, // 86: atunse.billing.v1.BillingService.GetPurchaseStatus:input_type -> atunse.billing.v1.GetPurchaseStatusRequest
+	22, // 87: atunse.billing.v1.BillingService.CreateGift:input_type -> atunse.billing.v1.CreateGiftRequest
+	26, // 88: atunse.billing.v1.BillingService.CreateCreditRequest:input_type -> atunse.billing.v1.CreateCreditRequestRequest
+	28, // 89: atunse.billing.v1.BillingService.ListCreditRequests:input_type -> atunse.billing.v1.ListCreditRequestsRequest
+	30, // 90: atunse.billing.v1.BillingService.RevokeCreditRequest:input_type -> atunse.billing.v1.RevokeCreditRequestRequest
+	33, // 91: atunse.billing.v1.BillingService.ListCreditHistory:input_type -> atunse.billing.v1.ListCreditHistoryRequest
+	35, // 92: atunse.billing.v1.BillingService.GetWalletSummary:input_type -> atunse.billing.v1.GetWalletSummaryRequest
+	37, // 93: atunse.billing.v1.BillingService.GrantPromoCredits:input_type -> atunse.billing.v1.GrantPromoCreditsRequest
+	3,  // 94: atunse.billing.v1.BillingService.Quote:output_type -> atunse.billing.v1.QuoteResponse
+	5,  // 95: atunse.billing.v1.BillingService.CreateHold:output_type -> atunse.billing.v1.CreateHoldResponse
+	6,  // 96: atunse.billing.v1.BillingService.CaptureHold:output_type -> atunse.billing.v1.CaptureHoldResponse
+	7,  // 97: atunse.billing.v1.BillingService.ReleaseHold:output_type -> atunse.billing.v1.ReleaseHoldResponse
+	11, // 98: atunse.billing.v1.BillingService.RefundPayment:output_type -> atunse.billing.v1.RefundPaymentResponse
+	13, // 99: atunse.billing.v1.BillingService.WalletBalance:output_type -> atunse.billing.v1.WalletBalanceResponse
+	16, // 100: atunse.billing.v1.BillingService.ListPacks:output_type -> atunse.billing.v1.ListPacksResponse
+	19, // 101: atunse.billing.v1.BillingService.CreatePackPurchase:output_type -> atunse.billing.v1.CreatePackPurchaseResponse
+	21, // 102: atunse.billing.v1.BillingService.GetPurchaseStatus:output_type -> atunse.billing.v1.GetPurchaseStatusResponse
+	24, // 103: atunse.billing.v1.BillingService.CreateGift:output_type -> atunse.billing.v1.CreateGiftResponse
+	27, // 104: atunse.billing.v1.BillingService.CreateCreditRequest:output_type -> atunse.billing.v1.CreateCreditRequestResponse
+	29, // 105: atunse.billing.v1.BillingService.ListCreditRequests:output_type -> atunse.billing.v1.ListCreditRequestsResponse
+	31, // 106: atunse.billing.v1.BillingService.RevokeCreditRequest:output_type -> atunse.billing.v1.RevokeCreditRequestResponse
+	34, // 107: atunse.billing.v1.BillingService.ListCreditHistory:output_type -> atunse.billing.v1.ListCreditHistoryResponse
+	36, // 108: atunse.billing.v1.BillingService.GetWalletSummary:output_type -> atunse.billing.v1.GetWalletSummaryResponse
+	38, // 109: atunse.billing.v1.BillingService.GrantPromoCredits:output_type -> atunse.billing.v1.GrantPromoCreditsResponse
+	94, // [94:110] is the sub-list for method output_type
+	78, // [78:94] is the sub-list for method input_type
+	78, // [78:78] is the sub-list for extension type_name
+	78, // [78:78] is the sub-list for extension extendee
+	0,  // [0:78] is the sub-list for field type_name
 }
 
 func init() { file_atunse_billing_v1_billing_proto_init() }
@@ -973,8 +2908,8 @@ func file_atunse_billing_v1_billing_proto_init() {
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_atunse_billing_v1_billing_proto_rawDesc), len(file_atunse_billing_v1_billing_proto_rawDesc)),
-			NumEnums:      1,
-			NumMessages:   12,
+			NumEnums:      2,
+			NumMessages:   37,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

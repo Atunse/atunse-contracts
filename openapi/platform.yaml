@@ -10,6 +10,7 @@ tags:
   - name: Account
   - name: Organizations
   - name: Invitations
+  - name: Waitlist
 paths:
   /v1/auth/signup:
     post:
@@ -37,6 +38,15 @@ paths:
                   type: string
                   minLength: 1
                   maxLength: 120
+                referralCode:
+                  type: string
+                  minLength: 1
+                  maxLength: 64
+                  description: >
+                    Optional referral code from an existing user's share link.
+                    Attribution is recorded at signup but only counts toward
+                    points after the invitee verifies their email and passes
+                    abuse checks; a bare click or share earns nothing.
               additionalProperties: false
       responses:
         "202":
@@ -409,6 +419,55 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Profile"
+        default:
+          $ref: "#/components/responses/Error"
+  /v1/me/notification-preferences:
+    get:
+      operationId: getMyNotificationPreferences
+      tags: [Account]
+      security:
+        - BearerAuth: []
+      description: Returns notification preferences owned by the authenticated user.
+      responses:
+        "200":
+          description: Current user's channel choices for each supported event type.
+          content:
+            application/json:
+              schema:
+                $ref: "./common.yaml#/components/schemas/NotificationPreferences"
+        default:
+          $ref: "#/components/responses/Error"
+    patch:
+      operationId: updateMyNotificationPreferences
+      tags: [Account]
+      security:
+        - BearerAuth: []
+      description: >
+        Replaces channel choices for the listed event types only. All supported
+        event types must appear at most once in the request; omitted types are
+        unchanged.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [preferences]
+              properties:
+                preferences:
+                  type: array
+                  minItems: 1
+                  maxItems: 6
+                  items:
+                    $ref: "./common.yaml#/components/schemas/NotificationPreference"
+              additionalProperties: false
+      responses:
+        "200":
+          description: Updated preferences for the authenticated user.
+          content:
+            application/json:
+              schema:
+                $ref: "./common.yaml#/components/schemas/NotificationPreferences"
         default:
           $ref: "#/components/responses/Error"
   /v1/me/exports:
@@ -998,6 +1057,138 @@ paths:
                 $ref: "#/components/schemas/ApiKeyCreated"
         default:
           $ref: "#/components/responses/Error"
+  /v1/waitlist/status:
+    get:
+      operationId: getWaitlistStatus
+      tags: [Waitlist]
+      security:
+        - BearerAuth: []
+      description: >
+        Returns the caller's admission state, rank, points, pending credits and
+        referral stats. Waitlisted users may call only waitlist endpoints; this
+        is the status the app polls for admission.
+      responses:
+        "200":
+          description: Current waitlist status for the authenticated user.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WaitlistStatus"
+        default:
+          $ref: "#/components/responses/Error"
+  /v1/waitlist/leaderboard:
+    get:
+      operationId: getWaitlistLeaderboard
+      tags: [Waitlist]
+      security:
+        - BearerAuth: []
+      description: >
+        Top users by points plus the caller's own row. Entries show a chosen
+        nickname or a server-masked name; emails are never returned. Responses
+        are cacheable for 30 to 60 seconds.
+      parameters:
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
+      responses:
+        "200":
+          description: Leaderboard entries and the caller's own row.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WaitlistLeaderboard"
+        default:
+          $ref: "#/components/responses/Error"
+  /v1/waitlist/tasks:
+    get:
+      operationId: listWaitlistTasks
+      tags: [Waitlist]
+      security:
+        - BearerAuth: []
+      description: Active waitlist tasks with the caller's progress on each.
+      responses:
+        "200":
+          description: Task definitions and per-user state.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WaitlistTaskList"
+        default:
+          $ref: "#/components/responses/Error"
+  /v1/waitlist/tasks/{taskId}/submit:
+    post:
+      operationId: submitWaitlistTask
+      tags: [Waitlist]
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: taskId
+          in: path
+          required: true
+          schema:
+            type: string
+            maxLength: 64
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/WaitlistTaskSubmission"
+      responses:
+        "200":
+          description: Submission accepted; task state reflects verification outcome.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WaitlistTask"
+        default:
+          $ref: "#/components/responses/Error"
+  /v1/me/waitlist-profile:
+    patch:
+      operationId: updateWaitlistProfile
+      tags: [Waitlist]
+      security:
+        - BearerAuth: []
+      description: >
+        Sets the leaderboard nickname (sanitized server-side, rendered as plain
+        text) and the opt-out flag for appearing by name.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              minProperties: 1
+              properties:
+                nickname:
+                  type: string
+                  minLength: 1
+                  maxLength: 40
+                  x-sensitive: true
+                leaderboardOptOut:
+                  type: boolean
+              additionalProperties: false
+      responses:
+        "200":
+          description: Updated waitlist profile fields.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [leaderboardOptOut, displayName]
+                properties:
+                  leaderboardOptOut:
+                    type: boolean
+                  displayName:
+                    type: string
+                additionalProperties: false
+        default:
+          $ref: "#/components/responses/Error"
 components:
   securitySchemes:
     BearerAuth:
@@ -1253,4 +1444,133 @@ components:
         secret:
           type: string
           x-sensitive: true
+      additionalProperties: false
+    WaitlistStatus:
+      type: object
+      required: [accessState, rank, totalWaitlisted, points, pointsToNextRank, pendingCredits, verifiedReferrals, pendingReferrals, leaderboardOptOut]
+      properties:
+        accessState:
+          type: string
+          enum: [waitlisted, active, suspended]
+        rank:
+          type: integer
+          format: int64
+          description: 1-based rank among waitlisted users; 0 when not waitlisted.
+        totalWaitlisted:
+          type: integer
+          format: int64
+        points:
+          type: integer
+          format: int64
+        pointsToNextRank:
+          type: integer
+          format: int64
+          description: Points needed to pass the user directly above; 0 at rank 1.
+        pendingCredits:
+          type: object
+          required: [amountMinor, currency]
+          description: Credits granted on admission, in the user's currency. Never tokens.
+          properties:
+            amountMinor:
+              type: integer
+              format: int64
+            currency:
+              type: string
+              minLength: 3
+              maxLength: 3
+          additionalProperties: false
+        referralCode:
+          type: string
+        verifiedReferrals:
+          type: integer
+          format: int64
+        pendingReferrals:
+          type: integer
+          format: int64
+        leaderboardOptOut:
+          type: boolean
+        admittedAt:
+          type: string
+          format: date-time
+      additionalProperties: false
+    LeaderboardEntry:
+      type: object
+      required: [rank, displayName, points, isSelf]
+      description: displayName is a chosen nickname or server-masked name; emails are never returned.
+      properties:
+        rank:
+          type: integer
+          format: int64
+        displayName:
+          type: string
+        points:
+          type: integer
+          format: int64
+        isSelf:
+          type: boolean
+      additionalProperties: false
+    WaitlistLeaderboard:
+      type: object
+      required: [entries, ownEntry, evaluatedAt]
+      properties:
+        entries:
+          type: array
+          items:
+            $ref: "#/components/schemas/LeaderboardEntry"
+        ownEntry:
+          $ref: "#/components/schemas/LeaderboardEntry"
+        evaluatedAt:
+          type: string
+          format: date-time
+      additionalProperties: false
+    WaitlistTaskVerification:
+      type: string
+      enum: [automatic, survey, staff, unverifiable]
+    WaitlistTaskState:
+      type: string
+      enum: [available, completed, pending_review, rejected]
+    WaitlistTask:
+      type: object
+      required: [taskId, title, points, verification, state]
+      properties:
+        taskId:
+          type: string
+        title:
+          type: string
+        description:
+          type: string
+          x-sensitive: true
+        points:
+          type: integer
+          format: int64
+        verification:
+          $ref: "#/components/schemas/WaitlistTaskVerification"
+        state:
+          $ref: "#/components/schemas/WaitlistTaskState"
+        completedAt:
+          type: string
+          format: date-time
+      additionalProperties: false
+    WaitlistTaskList:
+      type: object
+      required: [tasks, points]
+      properties:
+        tasks:
+          type: array
+          items:
+            $ref: "#/components/schemas/WaitlistTask"
+        points:
+          type: integer
+          format: int64
+      additionalProperties: false
+    WaitlistTaskSubmission:
+      type: object
+      required: [answers]
+      description: Answers for survey-type tasks only; untrusted plain text.
+      properties:
+        answers:
+          type: object
+          additionalProperties:
+            type: string
+            maxLength: 2000
       additionalProperties: false

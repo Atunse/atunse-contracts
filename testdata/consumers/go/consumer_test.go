@@ -3,8 +3,8 @@ package consumer
 import (
 	"testing"
 
-	corev1 "github.com/jamesadewara/atunse-contracts/gen/go/atunse/core/v1"
-	eventsv1 "github.com/jamesadewara/atunse-contracts/gen/go/atunse/events/v1"
+	corev1 "atunse-contracts/atunse/core/v1"
+	eventsv1 "atunse-contracts/atunse/events/v1"
 )
 
 func TestGeneratedContractTypesAreConsumable(t *testing.T) {

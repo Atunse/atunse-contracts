@@ -10,10 +10,10 @@ import (
 	"sync"
 
 	"connectrpc.com/connect/v2"
-	auditv1 "github.com/jamesadewara/atunse-contracts/gen/go/atunse/audit/v1"
-	auditv1connect "github.com/jamesadewara/atunse-contracts/gen/go/atunse/audit/v1/auditv1connect"
-	corev1 "github.com/jamesadewara/atunse-contracts/gen/go/atunse/core/v1"
-	eventsv1 "github.com/jamesadewara/atunse-contracts/gen/go/atunse/events/v1"
+	auditv1 "atunse-contracts/atunse/audit/v1"
+	auditv1connect "atunse-contracts/atunse/audit/v1/auditv1connect"
+	corev1 "atunse-contracts/atunse/core/v1"
+	eventsv1 "atunse-contracts/atunse/events/v1"
 	"google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/types/known/timestamppb"
 )
@@ -59,6 +59,11 @@ func (f *AuditFake) AppendEvent(ctx context.Context, request *auditv1.AppendEven
 	}
 
 	draft := request.GetEvent()
+	chain := f.tenants[orgID]
+	if chain == nil {
+		chain = &auditTenantChain{}
+		f.tenants[orgID] = chain
+	}
 	occurredAt := timestamppb.Now()
 	if draft.GetOccurredAt() != nil {
 		occurredAt = proto.Clone(draft.GetOccurredAt()).(*timestamppb.Timestamp)
@@ -80,11 +85,7 @@ func (f *AuditFake) AppendEvent(ctx context.Context, request *auditv1.AppendEven
 		Outcome:       draft.GetOutcome(),
 		Trace:         trace,
 		Details:       cloneMap(draft.GetDetails()),
-	}
-	chain := f.tenants[orgID]
-	if chain == nil {
-		chain = &auditTenantChain{}
-		f.tenants[orgID] = chain
+		Sequence:      int64(len(chain.events) + 1),
 	}
 	previous := ""
 	if len(chain.hashes) > 0 {
@@ -110,6 +111,15 @@ func (f *AuditFake) ListEvents(ctx context.Context, request *auditv1.ListEventsR
 	if err != nil {
 		return nil, err
 	}
+	if request.GetAfterSequence() < 0 {
+		return nil, newError(connect.CodeInvalidArgument, fmt.Errorf("after_sequence must not be negative"))
+	}
+	if (request.GetResourceId() == "") != (request.GetResourceType() == "") {
+		return nil, newError(connect.CodeInvalidArgument, fmt.Errorf("resource_type and resource_id must be set together"))
+	}
+	if request.GetAfterSequence() > 0 && request.GetResourceId() == "" {
+		return nil, newError(connect.CodeInvalidArgument, fmt.Errorf("after_sequence requires resource_type and resource_id"))
+	}
 	f.mu.Lock()
 	defer f.mu.Unlock()
 
@@ -127,6 +137,12 @@ func (f *AuditFake) ListEvents(ctx context.Context, request *auditv1.ListEventsR
 				continue
 			}
 			if request.GetResourceType() != "" && event.GetResourceType() != request.GetResourceType() {
+				continue
+			}
+			if request.GetResourceId() != "" && event.GetResourceId() != request.GetResourceId() {
+				continue
+			}
+			if request.GetResourceId() != "" && event.GetSequence() <= request.GetAfterSequence() {
 				continue
 			}
 			if request.GetFromTime() != nil && event.GetOccurredAt().AsTime().Before(request.GetFromTime().AsTime()) {
@@ -149,6 +165,9 @@ func (f *AuditFake) ListEvents(ctx context.Context, request *auditv1.ListEventsR
 			pageSize = page.GetPageSize()
 		}
 		if page.GetPageToken() != "" {
+			if request.GetResourceId() != "" {
+				return nil, newError(connect.CodeInvalidArgument, fmt.Errorf("page_token cannot be combined with resource cursor"))
+			}
 			offset, err = strconv.Atoi(page.GetPageToken())
 			if err != nil || offset < 0 || offset > len(filtered) {
 				return nil, newError(connect.CodeInvalidArgument, fmt.Errorf("invalid page_token"))
@@ -165,10 +184,18 @@ func (f *AuditFake) ListEvents(ctx context.Context, request *auditv1.ListEventsR
 		events = append(events, proto.Clone(event).(*eventsv1.AuditEvent))
 	}
 	pageInfo := &corev1.PageInfo{HasMore: end < len(filtered)}
-	if pageInfo.GetHasMore() {
+	if pageInfo.GetHasMore() && request.GetResourceId() == "" {
 		pageInfo.NextPageToken = strconv.Itoa(end)
 	}
-	return &auditv1.ListEventsResponse{Events: events, PageInfo: pageInfo}, nil
+	nextAfterSequence := request.GetAfterSequence()
+	if request.GetResourceId() != "" && len(events) > 0 {
+		nextAfterSequence = events[len(events)-1].GetSequence()
+	}
+	return &auditv1.ListEventsResponse{
+		Events:            events,
+		PageInfo:          pageInfo,
+		NextAfterSequence: nextAfterSequence,
+	}, nil
 }
 
 func (f *AuditFake) VerifyChain(ctx context.Context, request *auditv1.VerifyChainRequest) (*auditv1.VerifyChainResponse, error) {
@@ -212,7 +239,9 @@ func (f *AuditFake) VerifyChain(ctx context.Context, request *auditv1.VerifyChai
 }
 
 func hashAuditEvent(previous string, event *eventsv1.AuditEvent) (string, error) {
-	payload, err := (proto.MarshalOptions{Deterministic: true}).Marshal(event)
+	canonicalEvent := proto.Clone(event).(*eventsv1.AuditEvent)
+	canonicalEvent.Sequence = 0
+	payload, err := (proto.MarshalOptions{Deterministic: true}).Marshal(canonicalEvent)
 	if err != nil {
 		return "", err
 	}

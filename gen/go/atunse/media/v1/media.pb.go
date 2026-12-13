@@ -7,7 +7,7 @@
 package mediav1
 
 import (
-	v1 "github.com/jamesadewara/atunse-contracts/gen/go/atunse/core/v1"
+	v1 "atunse-contracts/atunse/core/v1"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	timestamppb "google.golang.org/protobuf/types/known/timestamppb"
@@ -153,12 +153,13 @@ func (x *IssueUploadRequest) GetIdempotencyKey() string {
 }
 
 type IssueUploadResponse struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	UploadId      *v1.UploadId           `protobuf:"bytes,1,opt,name=upload_id,json=uploadId,proto3" json:"upload_id,omitempty"`
-	UploadUrl     string                 `protobuf:"bytes,2,opt,name=upload_url,json=uploadUrl,proto3" json:"upload_url,omitempty"`
-	ExpiresAt     *timestamppb.Timestamp `protobuf:"bytes,3,opt,name=expires_at,json=expiresAt,proto3" json:"expires_at,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	state           protoimpl.MessageState `protogen:"open.v1"`
+	UploadId        *v1.UploadId           `protobuf:"bytes,1,opt,name=upload_id,json=uploadId,proto3" json:"upload_id,omitempty"`
+	UploadUrl       string                 `protobuf:"bytes,2,opt,name=upload_url,json=uploadUrl,proto3" json:"upload_url,omitempty"`
+	ExpiresAt       *timestamppb.Timestamp `protobuf:"bytes,3,opt,name=expires_at,json=expiresAt,proto3" json:"expires_at,omitempty"`
+	RequiredHeaders map[string]string      `protobuf:"bytes,4,rep,name=required_headers,json=requiredHeaders,proto3" json:"required_headers,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
 }
 
 func (x *IssueUploadResponse) Reset() {
@@ -208,6 +209,13 @@ func (x *IssueUploadResponse) GetUploadUrl() string {
 func (x *IssueUploadResponse) GetExpiresAt() *timestamppb.Timestamp {
 	if x != nil {
 		return x.ExpiresAt
+	}
+	return nil
+}
+
+func (x *IssueUploadResponse) GetRequiredHeaders() map[string]string {
+	if x != nil {
+		return x.RequiredHeaders
 	}
 	return nil
 }
@@ -593,13 +601,17 @@ const file_atunse_media_v1_media_proto_rawDesc = "" +
 	"\apurpose\x18\x01 \x01(\tR\apurpose\x122\n" +
 	"\x15declared_content_type\x18\x02 \x01(\tR\x13declaredContentType\x12.\n" +
 	"\x13declared_size_bytes\x18\x03 \x01(\x04R\x11declaredSizeBytes\x12-\n" +
-	"\x0fidempotency_key\x18\x04 \x01(\tB\x04\xc8\xf3\x18\x01R\x0eidempotencyKey\"\xac\x01\n" +
+	"\x0fidempotency_key\x18\x04 \x01(\tB\x04\xc8\xf3\x18\x01R\x0eidempotencyKey\"\xdc\x02\n" +
 	"\x13IssueUploadResponse\x125\n" +
 	"\tupload_id\x18\x01 \x01(\v2\x18.atunse.core.v1.UploadIdR\buploadId\x12#\n" +
 	"\n" +
 	"upload_url\x18\x02 \x01(\tB\x04\xc8\xf3\x18\x01R\tuploadUrl\x129\n" +
 	"\n" +
-	"expires_at\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampR\texpiresAt\"|\n" +
+	"expires_at\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampR\texpiresAt\x12j\n" +
+	"\x10required_headers\x18\x04 \x03(\v29.atunse.media.v1.IssueUploadResponse.RequiredHeadersEntryB\x04\xc8\xf3\x18\x01R\x0frequiredHeaders\x1aB\n" +
+	"\x14RequiredHeadersEntry\x12\x10\n" +
+	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"|\n" +
 	"\x14ConfirmUploadRequest\x125\n" +
 	"\tupload_id\x18\x01 \x01(\v2\x18.atunse.core.v1.UploadIdR\buploadId\x12-\n" +
 	"\x0fidempotency_key\x18\x02 \x01(\tB\x04\xc8\xf3\x18\x01R\x0eidempotencyKey\"\x9f\x02\n" +
@@ -638,7 +650,7 @@ const file_atunse_media_v1_media_proto_rawDesc = "" +
 	"\vIssueUpload\x12#.atunse.media.v1.IssueUploadRequest\x1a$.atunse.media.v1.IssueUploadResponse\x12^\n" +
 	"\rConfirmUpload\x12%.atunse.media.v1.ConfirmUploadRequest\x1a&.atunse.media.v1.ConfirmUploadResponse\x12a\n" +
 	"\x0eGetDownloadUrl\x12&.atunse.media.v1.GetDownloadUrlRequest\x1a'.atunse.media.v1.GetDownloadUrlResponse\x12X\n" +
-	"\vDeleteMedia\x12#.atunse.media.v1.DeleteMediaRequest\x1a$.atunse.media.v1.DeleteMediaResponseBIZGgithub.com/jamesadewara/atunse-contracts/gen/go/atunse/media/v1;mediav1b\x06proto3"
+	"\vDeleteMedia\x12#.atunse.media.v1.DeleteMediaRequest\x1a$.atunse.media.v1.DeleteMediaResponseB*Z(atunse-contracts/atunse/media/v1;mediav1b\x06proto3"
 
 var (
 	file_atunse_media_v1_media_proto_rawDescOnce sync.Once
@@ -653,7 +665,7 @@ func file_atunse_media_v1_media_proto_rawDescGZIP() []byte {
 }
 
 var file_atunse_media_v1_media_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
-var file_atunse_media_v1_media_proto_msgTypes = make([]protoimpl.MessageInfo, 9)
+var file_atunse_media_v1_media_proto_msgTypes = make([]protoimpl.MessageInfo, 10)
 var file_atunse_media_v1_media_proto_goTypes = []any{
 	(MediaState)(0),                // 0: atunse.media.v1.MediaState
 	(*IssueUploadRequest)(nil),     // 1: atunse.media.v1.IssueUploadRequest
@@ -665,37 +677,39 @@ var file_atunse_media_v1_media_proto_goTypes = []any{
 	(*GetDownloadUrlResponse)(nil), // 7: atunse.media.v1.GetDownloadUrlResponse
 	(*DeleteMediaRequest)(nil),     // 8: atunse.media.v1.DeleteMediaRequest
 	(*DeleteMediaResponse)(nil),    // 9: atunse.media.v1.DeleteMediaResponse
-	(*v1.UploadId)(nil),            // 10: atunse.core.v1.UploadId
-	(*timestamppb.Timestamp)(nil),  // 11: google.protobuf.Timestamp
-	(*v1.MediaId)(nil),             // 12: atunse.core.v1.MediaId
-	(*v1.OrgId)(nil),               // 13: atunse.core.v1.OrgId
+	nil,                            // 10: atunse.media.v1.IssueUploadResponse.RequiredHeadersEntry
+	(*v1.UploadId)(nil),            // 11: atunse.core.v1.UploadId
+	(*timestamppb.Timestamp)(nil),  // 12: google.protobuf.Timestamp
+	(*v1.MediaId)(nil),             // 13: atunse.core.v1.MediaId
+	(*v1.OrgId)(nil),               // 14: atunse.core.v1.OrgId
 }
 var file_atunse_media_v1_media_proto_depIdxs = []int32{
-	10, // 0: atunse.media.v1.IssueUploadResponse.upload_id:type_name -> atunse.core.v1.UploadId
-	11, // 1: atunse.media.v1.IssueUploadResponse.expires_at:type_name -> google.protobuf.Timestamp
-	10, // 2: atunse.media.v1.ConfirmUploadRequest.upload_id:type_name -> atunse.core.v1.UploadId
-	12, // 3: atunse.media.v1.MediaObject.media_id:type_name -> atunse.core.v1.MediaId
-	13, // 4: atunse.media.v1.MediaObject.org_id:type_name -> atunse.core.v1.OrgId
-	0,  // 5: atunse.media.v1.MediaObject.state:type_name -> atunse.media.v1.MediaState
-	11, // 6: atunse.media.v1.MediaObject.created_at:type_name -> google.protobuf.Timestamp
-	4,  // 7: atunse.media.v1.ConfirmUploadResponse.media:type_name -> atunse.media.v1.MediaObject
-	12, // 8: atunse.media.v1.GetDownloadUrlRequest.media_id:type_name -> atunse.core.v1.MediaId
-	11, // 9: atunse.media.v1.GetDownloadUrlResponse.expires_at:type_name -> google.protobuf.Timestamp
-	12, // 10: atunse.media.v1.DeleteMediaRequest.media_id:type_name -> atunse.core.v1.MediaId
-	0,  // 11: atunse.media.v1.DeleteMediaResponse.state:type_name -> atunse.media.v1.MediaState
-	1,  // 12: atunse.media.v1.MediaService.IssueUpload:input_type -> atunse.media.v1.IssueUploadRequest
-	3,  // 13: atunse.media.v1.MediaService.ConfirmUpload:input_type -> atunse.media.v1.ConfirmUploadRequest
-	6,  // 14: atunse.media.v1.MediaService.GetDownloadUrl:input_type -> atunse.media.v1.GetDownloadUrlRequest
-	8,  // 15: atunse.media.v1.MediaService.DeleteMedia:input_type -> atunse.media.v1.DeleteMediaRequest
-	2,  // 16: atunse.media.v1.MediaService.IssueUpload:output_type -> atunse.media.v1.IssueUploadResponse
-	5,  // 17: atunse.media.v1.MediaService.ConfirmUpload:output_type -> atunse.media.v1.ConfirmUploadResponse
-	7,  // 18: atunse.media.v1.MediaService.GetDownloadUrl:output_type -> atunse.media.v1.GetDownloadUrlResponse
-	9,  // 19: atunse.media.v1.MediaService.DeleteMedia:output_type -> atunse.media.v1.DeleteMediaResponse
-	16, // [16:20] is the sub-list for method output_type
-	12, // [12:16] is the sub-list for method input_type
-	12, // [12:12] is the sub-list for extension type_name
-	12, // [12:12] is the sub-list for extension extendee
-	0,  // [0:12] is the sub-list for field type_name
+	11, // 0: atunse.media.v1.IssueUploadResponse.upload_id:type_name -> atunse.core.v1.UploadId
+	12, // 1: atunse.media.v1.IssueUploadResponse.expires_at:type_name -> google.protobuf.Timestamp
+	10, // 2: atunse.media.v1.IssueUploadResponse.required_headers:type_name -> atunse.media.v1.IssueUploadResponse.RequiredHeadersEntry
+	11, // 3: atunse.media.v1.ConfirmUploadRequest.upload_id:type_name -> atunse.core.v1.UploadId
+	13, // 4: atunse.media.v1.MediaObject.media_id:type_name -> atunse.core.v1.MediaId
+	14, // 5: atunse.media.v1.MediaObject.org_id:type_name -> atunse.core.v1.OrgId
+	0,  // 6: atunse.media.v1.MediaObject.state:type_name -> atunse.media.v1.MediaState
+	12, // 7: atunse.media.v1.MediaObject.created_at:type_name -> google.protobuf.Timestamp
+	4,  // 8: atunse.media.v1.ConfirmUploadResponse.media:type_name -> atunse.media.v1.MediaObject
+	13, // 9: atunse.media.v1.GetDownloadUrlRequest.media_id:type_name -> atunse.core.v1.MediaId
+	12, // 10: atunse.media.v1.GetDownloadUrlResponse.expires_at:type_name -> google.protobuf.Timestamp
+	13, // 11: atunse.media.v1.DeleteMediaRequest.media_id:type_name -> atunse.core.v1.MediaId
+	0,  // 12: atunse.media.v1.DeleteMediaResponse.state:type_name -> atunse.media.v1.MediaState
+	1,  // 13: atunse.media.v1.MediaService.IssueUpload:input_type -> atunse.media.v1.IssueUploadRequest
+	3,  // 14: atunse.media.v1.MediaService.ConfirmUpload:input_type -> atunse.media.v1.ConfirmUploadRequest
+	6,  // 15: atunse.media.v1.MediaService.GetDownloadUrl:input_type -> atunse.media.v1.GetDownloadUrlRequest
+	8,  // 16: atunse.media.v1.MediaService.DeleteMedia:input_type -> atunse.media.v1.DeleteMediaRequest
+	2,  // 17: atunse.media.v1.MediaService.IssueUpload:output_type -> atunse.media.v1.IssueUploadResponse
+	5,  // 18: atunse.media.v1.MediaService.ConfirmUpload:output_type -> atunse.media.v1.ConfirmUploadResponse
+	7,  // 19: atunse.media.v1.MediaService.GetDownloadUrl:output_type -> atunse.media.v1.GetDownloadUrlResponse
+	9,  // 20: atunse.media.v1.MediaService.DeleteMedia:output_type -> atunse.media.v1.DeleteMediaResponse
+	17, // [17:21] is the sub-list for method output_type
+	13, // [13:17] is the sub-list for method input_type
+	13, // [13:13] is the sub-list for extension type_name
+	13, // [13:13] is the sub-list for extension extendee
+	0,  // [0:13] is the sub-list for field type_name
 }
 
 func init() { file_atunse_media_v1_media_proto_init() }
@@ -709,7 +723,7 @@ func file_atunse_media_v1_media_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_atunse_media_v1_media_proto_rawDesc), len(file_atunse_media_v1_media_proto_rawDesc)),
 			NumEnums:      1,
-			NumMessages:   9,
+			NumMessages:   10,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

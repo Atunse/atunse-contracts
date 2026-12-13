@@ -3,9 +3,10 @@
 ## Package versions and tags
 
 Keep the Python project and npm package versions aligned with the release version.
-The Go module is `github.com/jamesadewara/atunse-contracts/gen/go`; Go requires a
-subdirectory-prefixed tag such as `gen/go/v0.1.0`. The corresponding repository
-release tag for Python and npm is `v0.1.0`.
+The generated Go module path is `atunse-contracts`. It is currently consumed
+from the local workspace using `replace` directives; its bare module path is not
+published to a Go module proxy. The corresponding repository release tag for
+Python and npm is `v0.1.0`.
 
 Read-only lookups of `@jamesadewara/atunse-contracts` on npm and
 `atunse-contracts` on PyPI returned 404 on 2026-12-09, so neither package is

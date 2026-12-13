@@ -2,17 +2,19 @@ package fakes
 
 import (
 	"context"
+	"fmt"
 	"testing"
 	"time"
 
 	"connectrpc.com/connect/v2"
-	auditv1 "github.com/jamesadewara/atunse-contracts/gen/go/atunse/audit/v1"
-	billingv1 "github.com/jamesadewara/atunse-contracts/gen/go/atunse/billing/v1"
-	corev1 "github.com/jamesadewara/atunse-contracts/gen/go/atunse/core/v1"
-	eventsv1 "github.com/jamesadewara/atunse-contracts/gen/go/atunse/events/v1"
-	gatewayv1 "github.com/jamesadewara/atunse-contracts/gen/go/atunse/gateway/v1"
-	mediav1 "github.com/jamesadewara/atunse-contracts/gen/go/atunse/media/v1"
-	platformv1 "github.com/jamesadewara/atunse-contracts/gen/go/atunse/platform/v1"
+	auditv1 "atunse-contracts/atunse/audit/v1"
+	billingv1 "atunse-contracts/atunse/billing/v1"
+	corev1 "atunse-contracts/atunse/core/v1"
+	eventsv1 "atunse-contracts/atunse/events/v1"
+	gatewayv1 "atunse-contracts/atunse/gateway/v1"
+	mediav1 "atunse-contracts/atunse/media/v1"
+	platformv1 "atunse-contracts/atunse/platform/v1"
+	"google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/types/known/timestamppb"
 	"strings"
 )
@@ -29,7 +31,7 @@ func testContext(orgID string, scopes ...string) context.Context {
 		SubjectId:   "test-service",
 		OrgId:       &corev1.OrgId{Value: orgID},
 		Realm:       platformv1.IdentityRealm_IDENTITY_REALM_SERVICE,
-cd 		TokenScope:  platformv1.TokenScope_TOKEN_SCOPE_ORGANIZATION,
+		TokenScope:  platformv1.TokenScope_TOKEN_SCOPE_ORGANIZATION,
 		Permissions: scopes,
 		ExpiresAt:   timestamppb.New(time.Now().Add(time.Hour)),
 	})
@@ -94,6 +96,69 @@ func TestAuditFakeStampsTenantAndVerifiesChain(t *testing.T) {
 	}
 	if len(otherTenant.GetEvents()) != 0 {
 		t.Fatal("audit fake leaked events across tenants")
+	}
+}
+
+func TestAuditFakeListsResourceEventsAfterSequenceInOrder(t *testing.T) {
+	fake := NewAuditFake()
+	ctx := testContext(orgA, "audit.event:append", "audit.event:read")
+	caseID := "c809ec05-5b58-462b-94f1-38d13e59ee31"
+	otherCaseID := "9fd730a6-7824-4f98-9920-aeaee09f3bc8"
+	for index, resourceID := range []string{caseID, otherCaseID, caseID, caseID} {
+		_, err := fake.AppendEvent(ctx, &auditv1.AppendEventRequest{
+			Event: &auditv1.AuditEventDraft{
+				EventId:      &corev1.EventId{Value: fmt.Sprintf("event-%d", index+1)},
+				Action:       "case.activity",
+				ResourceType: "case",
+				ResourceId:   resourceID,
+				OccurredAt:   timestamppb.Now(),
+			},
+			IdempotencyKey: fmt.Sprintf("event-%d", index+1),
+		})
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	response, err := fake.ListEvents(ctx, &auditv1.ListEventsRequest{
+		Page:          &corev1.PageRequest{PageSize: 1},
+		ResourceType:  "case",
+		ResourceId:    caseID,
+		AfterSequence: 1,
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(response.GetEvents()) != 1 || response.GetEvents()[0].GetSequence() != 3 {
+		t.Fatalf("case-scoped cursor page = %+v, want sequence 3", response.GetEvents())
+	}
+	if response.GetNextAfterSequence() != 3 || !response.GetPageInfo().GetHasMore() {
+		t.Fatalf("cursor metadata = %+v, want next sequence 3 and more events", response)
+	}
+
+	response, err = fake.ListEvents(ctx, &auditv1.ListEventsRequest{
+		Page:          &corev1.PageRequest{PageSize: 10},
+		ResourceType:  "case",
+		ResourceId:    caseID,
+		AfterSequence: 3,
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(response.GetEvents()) != 1 || response.GetEvents()[0].GetSequence() != 4 ||
+		response.GetNextAfterSequence() != 4 {
+		t.Fatalf("next cursor page = %+v, want sequence 4", response)
+	}
+	empty, err := fake.ListEvents(ctx, &auditv1.ListEventsRequest{
+		ResourceType:  "case",
+		ResourceId:    caseID,
+		AfterSequence: 4,
+	})
+	if err != nil || len(empty.GetEvents()) != 0 || empty.GetNextAfterSequence() != 4 {
+		t.Fatalf("empty cursor page = (%+v, %v), want an unchanged cursor", empty, err)
+	}
+	if _, err := fake.ListEvents(ctx, &auditv1.ListEventsRequest{AfterSequence: 1}); connect.CodeOf(err) != connect.CodeInvalidArgument {
+		t.Fatalf("unscoped sequence cursor error = %v, want invalid argument", err)
 	}
 }
 
@@ -302,6 +367,9 @@ func TestMediaFakeQuarantinesAndScopesUploads(t *testing.T) {
 	if got := upload.GetUploadUrl(); !strings.HasPrefix(got, "https://upload.invalid/") {
 		t.Fatalf("upload URL = %q, want .invalid fake URL", got)
 	}
+	if got := upload.GetRequiredHeaders()["Content-Type"]; got != "image/png" {
+		t.Fatalf("required upload Content-Type = %q, want image/png", got)
+	}
 	confirmed, err := fake.ConfirmUpload(ctx, &mediav1.ConfirmUploadRequest{
 		UploadId:       upload.GetUploadId(),
 		IdempotencyKey: "confirm-1",
@@ -388,12 +456,12 @@ func TestPlatformFakeChecksPermissionFromRegisteredToken(t *testing.T) {
 	}
 	userScopedToken := "fixture-user-scoped-token"
 	userScopedClaims := &platformv1.TokenClaims{
-		Issuer:      "https://identity.invalid",
-		Audience:    "atunse-platform",
-		SubjectId:   "user-1",
-		Realm:       platformv1.IdentityRealm_IDENTITY_REALM_CUSTOMER,
-		TokenScope:  platformv1.TokenScope_TOKEN_SCOPE_USER,
-		ExpiresAt:   timestamppb.New(time.Now().Add(time.Hour)),
+		Issuer:     "https://identity.invalid",
+		Audience:   "atunse-platform",
+		SubjectId:  "user-1",
+		Realm:      platformv1.IdentityRealm_IDENTITY_REALM_CUSTOMER,
+		TokenScope: platformv1.TokenScope_TOKEN_SCOPE_USER,
+		ExpiresAt:  timestamppb.New(time.Now().Add(time.Hour)),
 	}
 	if err := fake.RegisterUserAccessToken(userScopedToken, userScopedClaims); err != nil {
 		t.Fatal(err)
@@ -504,6 +572,89 @@ func TestPlatformFakeChecksPermissionFromRegisteredToken(t *testing.T) {
 	grant, err := fake.GetGrant(ctx, &platformv1.GetGrantRequest{GrantId: grantID})
 	if err != nil || grant.GetOrgId().GetValue() != orgA {
 		t.Fatalf("GetGrant = (%v, %v), want tenant-scoped grant", grant, err)
+	}
+}
+
+func TestPlatformFakeIssuesNarrowServiceDelegation(t *testing.T) {
+	fake := NewPlatformFake()
+	accessToken := "fixture-user-access-token"
+	if err := fake.RegisterUserAccessToken(accessToken, &platformv1.TokenClaims{
+		Issuer:      "https://identity.invalid",
+		Audience:    "atunse-app",
+		SubjectId:   "user-1",
+		OrgId:       &corev1.OrgId{Value: orgA},
+		Realm:       platformv1.IdentityRealm_IDENTITY_REALM_CUSTOMER,
+		TokenScope:  platformv1.TokenScope_TOKEN_SCOPE_ORGANIZATION,
+		Permissions: []string{"case:events:read"},
+		ExpiresAt:   timestamppb.New(time.Now().Add(time.Hour)),
+	}); err != nil {
+		t.Fatal(err)
+	}
+	serviceContext := WithVerifiedClaims(context.Background(), &platformv1.TokenClaims{
+		Issuer:      "spiffe://atunse/control-plane-delegation",
+		Audience:    "atunse-platform",
+		SubjectId:   "urn:atunse:service:control-plane-delegation",
+		Realm:       platformv1.IdentityRealm_IDENTITY_REALM_SERVICE,
+		Permissions: []string{"platform.delegation:issue"},
+		ExpiresAt:   timestamppb.New(time.Now().Add(time.Hour)),
+	})
+	request := &platformv1.IssueServiceDelegationRequest{
+		UserAccessToken:        accessToken,
+		Audience:               "urn:atunse:service:audit-forwarder",
+		SourcePermissionKey:    "case:events:read",
+		DelegatedPermissionKey: "audit.event:read",
+		ResourceType:           "case",
+		ResourceId:             "c809ec05-5b58-462b-94f1-38d13e59ee31",
+	}
+	response, err := fake.IssueServiceDelegation(serviceContext, request)
+	if err != nil || response.GetDelegationToken() == "" ||
+		response.GetExpiresAt().AsTime().After(time.Now().Add(2*time.Minute)) {
+		t.Fatalf("IssueServiceDelegation = (%v, %v), want short-lived synthetic fixture token", response, err)
+	}
+
+	deniedRequests := []*platformv1.IssueServiceDelegationRequest{
+		{
+			UserAccessToken:        accessToken,
+			Audience:               "urn:atunse:service:billing",
+			SourcePermissionKey:    "case:events:read",
+			DelegatedPermissionKey: "billing.quote:read",
+			ResourceType:           "case",
+			ResourceId:             request.GetResourceId(),
+		},
+		{
+			UserAccessToken:        accessToken,
+			Audience:               request.GetAudience(),
+			SourcePermissionKey:    request.GetSourcePermissionKey(),
+			DelegatedPermissionKey: request.GetDelegatedPermissionKey(),
+			ResourceType:           "organization",
+			ResourceId:             orgA,
+		},
+	}
+	for _, deniedRequest := range deniedRequests {
+		if _, err := fake.IssueServiceDelegation(serviceContext, deniedRequest); connect.CodeOf(err) != connect.CodePermissionDenied {
+			t.Fatalf("IssueServiceDelegation invalid mapping error = %v, want permission denied", err)
+		}
+	}
+	serviceActorToken := "fixture-service-actor-token"
+	if err := fake.RegisterUserAccessToken(serviceActorToken, &platformv1.TokenClaims{
+		Issuer:      "https://identity.invalid",
+		Audience:    "atunse-app",
+		SubjectId:   "service-1",
+		OrgId:       &corev1.OrgId{Value: orgA},
+		Realm:       platformv1.IdentityRealm_IDENTITY_REALM_SERVICE,
+		TokenScope:  platformv1.TokenScope_TOKEN_SCOPE_ORGANIZATION,
+		Permissions: []string{"case:events:read"},
+		ExpiresAt:   timestamppb.New(time.Now().Add(time.Hour)),
+	}); err != nil {
+		t.Fatal(err)
+	}
+	serviceActorRequest := proto.Clone(request).(*platformv1.IssueServiceDelegationRequest)
+	serviceActorRequest.UserAccessToken = serviceActorToken
+	if _, err := fake.IssueServiceDelegation(serviceContext, serviceActorRequest); connect.CodeOf(err) != connect.CodeUnauthenticated {
+		t.Fatalf("service actor token error = %v, want unauthenticated", err)
+	}
+	if _, err := fake.IssueServiceDelegation(testContext(orgA, "platform.delegation:issue"), request); connect.CodeOf(err) != connect.CodeUnauthenticated {
+		t.Fatalf("organization-bound caller error = %v, want unauthenticated", err)
 	}
 }
 

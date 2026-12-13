@@ -8,9 +8,9 @@ import (
 	"time"
 
 	"connectrpc.com/connect/v2"
-	billingv1 "github.com/jamesadewara/atunse-contracts/gen/go/atunse/billing/v1"
-	billingv1connect "github.com/jamesadewara/atunse-contracts/gen/go/atunse/billing/v1/billingv1connect"
-	corev1 "github.com/jamesadewara/atunse-contracts/gen/go/atunse/core/v1"
+	billingv1 "atunse-contracts/atunse/billing/v1"
+	billingv1connect "atunse-contracts/atunse/billing/v1/billingv1connect"
+	corev1 "atunse-contracts/atunse/core/v1"
 	"google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/types/known/timestamppb"
 )
@@ -28,6 +28,23 @@ type fakeWallet struct {
 	held      *corev1.Money
 }
 
+type fakePurchase struct {
+	orgID    string
+	view     *billingv1.PaymentView
+	credited bool
+}
+
+type fakeGift struct {
+	orgID string
+	view  *billingv1.GiftView
+}
+
+type fakeCreditRequest struct {
+	orgID string
+	view  *billingv1.CreditRequest
+	code  string
+}
+
 type BillingFake struct {
 	mu              sync.Mutex
 	quoteAmount     *corev1.Money
@@ -41,6 +58,14 @@ type BillingFake struct {
 	captureKeys     map[string]*billingv1.CaptureHoldResponse
 	releaseKeys     map[string]*billingv1.ReleaseHoldResponse
 	refundKeys      map[string]*billingv1.RefundPaymentResponse
+	purchaseKeys    map[string]*billingv1.CreatePackPurchaseResponse
+	purchases       map[string]*fakePurchase
+	giftKeys        map[string]*billingv1.CreateGiftResponse
+	gifts           map[string]*fakeGift
+	creditReqKeys   map[string]*billingv1.CreateCreditRequestResponse
+	creditRequests  map[string]*fakeCreditRequest
+	promoGrants     map[string]*billingv1.GrantPromoCreditsResponse
+	promoBudgets    map[string]int64
 }
 
 func NewBillingFake(quoteAmount, startingBalance *corev1.Money) (*BillingFake, error) {
@@ -65,7 +90,24 @@ func NewBillingFake(quoteAmount, startingBalance *corev1.Money) (*BillingFake, e
 		captureKeys:     make(map[string]*billingv1.CaptureHoldResponse),
 		releaseKeys:     make(map[string]*billingv1.ReleaseHoldResponse),
 		refundKeys:      make(map[string]*billingv1.RefundPaymentResponse),
+		purchaseKeys:    make(map[string]*billingv1.CreatePackPurchaseResponse),
+		purchases:       make(map[string]*fakePurchase),
+		giftKeys:        make(map[string]*billingv1.CreateGiftResponse),
+		gifts:           make(map[string]*fakeGift),
+		creditReqKeys:   make(map[string]*billingv1.CreateCreditRequestResponse),
+		creditRequests:  make(map[string]*fakeCreditRequest),
+		promoGrants:     make(map[string]*billingv1.GrantPromoCreditsResponse),
+		promoBudgets:    make(map[string]int64),
 	}, nil
+}
+
+// SetPromoBudget configures the remaining promo-credit budget for a promo_id
+// in minor units. Promos without a configured budget are unlimited in the
+// fake; real Billing enforces a staff-set budget per campaign.
+func (f *BillingFake) SetPromoBudget(promoID string, remainingMinor int64) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	f.promoBudgets[promoID] = remainingMinor
 }
 
 func (f *BillingFake) Quote(ctx context.Context, request *billingv1.QuoteRequest) (*billingv1.QuoteResponse, error) {
@@ -281,6 +323,334 @@ func (f *BillingFake) WalletBalance(ctx context.Context, _ *billingv1.WalletBala
 		Held:      cloneMoney(wallet.held),
 		OrgId:     proto.Clone(claims.GetOrgId()).(*corev1.OrgId),
 	}, nil
+}
+
+// fakePacks is the static catalog the fake serves.
+func fakePacks() []*billingv1.Pack {
+	return []*billingv1.Pack{
+		{
+			PackId: "pack-starter", Name: "Starter",
+			Credit:    &corev1.Money{MinorUnits: 100000, CurrencyCode: "NGN"},
+			Bonus:     &corev1.Money{MinorUnits: 0, CurrencyCode: "NGN"},
+			Price:     &corev1.Money{MinorUnits: 100000, CurrencyCode: "NGN"},
+			SortOrder: 1,
+		},
+		{
+			PackId: "pack-standard", Name: "Standard",
+			Credit:    &corev1.Money{MinorUnits: 500000, CurrencyCode: "NGN"},
+			Bonus:     &corev1.Money{MinorUnits: 50000, CurrencyCode: "NGN"},
+			Price:     &corev1.Money{MinorUnits: 450000, CurrencyCode: "NGN"},
+			SortOrder: 2,
+		},
+	}
+}
+
+func fakePack(packID string) *billingv1.Pack {
+	for _, p := range fakePacks() {
+		if p.GetPackId() == packID {
+			return p
+		}
+	}
+	return nil
+}
+
+func (f *BillingFake) ListPacks(ctx context.Context, request *billingv1.ListPacksRequest) (*billingv1.ListPacksResponse, error) {
+	if _, err := requireScope(ctx, "billing.pack:read"); err != nil {
+		return nil, err
+	}
+	return &billingv1.ListPacksResponse{Packs: fakePacks()}, nil
+}
+
+// newPurchase builds a pending PaymentView for a checkout.
+func (f *BillingFake) newPurchase(orgID, seed string, amount *corev1.Money) *fakePurchase {
+	paymentID := deterministicUUID("payment", seed)
+	return &fakePurchase{
+		orgID: orgID,
+		view: &billingv1.PaymentView{
+			PaymentId:   &corev1.PaymentId{Value: paymentID},
+			Status:      billingv1.PaymentStatus_PAYMENT_STATUS_PENDING,
+			CheckoutUrl: "https://pay.example.test/checkout/" + paymentID,
+			Amount:      cloneMoney(amount),
+			Currency:    amount.GetCurrencyCode(),
+			CreatedAt:   timestamppb.Now(),
+		},
+	}
+}
+
+func (f *BillingFake) CreatePackPurchase(ctx context.Context, request *billingv1.CreatePackPurchaseRequest) (*billingv1.CreatePackPurchaseResponse, error) {
+	claims, err := requireScope(ctx, "billing.purchase:create")
+	if err != nil {
+		return nil, err
+	}
+	if request.GetPackId() == "" || request.GetIdempotencyKey() == "" {
+		return nil, newError(connect.CodeInvalidArgument, fmt.Errorf("pack_id and idempotency_key are required"))
+	}
+	pack := fakePack(request.GetPackId())
+	if pack == nil {
+		return nil, newError(connect.CodeNotFound, fmt.Errorf("pack not found"))
+	}
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	key := idempotencyKey(claims.GetOrgId().GetValue(), "pack-purchase", request.GetIdempotencyKey())
+	if previous, ok := f.purchaseKeys[key]; ok {
+		return proto.Clone(previous).(*billingv1.CreatePackPurchaseResponse), nil
+	}
+	purchase := f.newPurchase(claims.GetOrgId().GetValue(), key, pack.GetPrice())
+	f.purchases[idempotencyKey(claims.GetOrgId().GetValue(), "purchase", purchase.view.GetPaymentId().GetValue())] = purchase
+	response := &billingv1.CreatePackPurchaseResponse{
+		Payment: proto.Clone(purchase.view).(*billingv1.PaymentView),
+		OrgId:   proto.Clone(claims.GetOrgId()).(*corev1.OrgId),
+	}
+	f.purchaseKeys[key] = proto.Clone(response).(*billingv1.CreatePackPurchaseResponse)
+	return response, nil
+}
+
+func (f *BillingFake) GetPurchaseStatus(ctx context.Context, request *billingv1.GetPurchaseStatusRequest) (*billingv1.GetPurchaseStatusResponse, error) {
+	claims, err := requireScope(ctx, "billing.purchase:read")
+	if err != nil {
+		return nil, err
+	}
+	if request.GetPaymentId().GetValue() == "" {
+		return nil, newError(connect.CodeInvalidArgument, fmt.Errorf("payment_id is required"))
+	}
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	purchase, exists := f.purchases[idempotencyKey(claims.GetOrgId().GetValue(), "purchase", request.GetPaymentId().GetValue())]
+	if !exists {
+		return nil, newError(connect.CodeNotFound, fmt.Errorf("payment not found"))
+	}
+	return &billingv1.GetPurchaseStatusResponse{
+		Payment:  proto.Clone(purchase.view).(*billingv1.PaymentView),
+		Credited: purchase.credited,
+		OrgId:    proto.Clone(claims.GetOrgId()).(*corev1.OrgId),
+	}, nil
+}
+
+// CompletePurchase marks a purchase succeeded and its credits delivered —
+// the fake's stand-in for a confirmed gateway webhook.
+func (f *BillingFake) CompletePurchase(orgID, paymentID string) error {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	purchase, exists := f.purchases[idempotencyKey(orgID, "purchase", paymentID)]
+	if !exists {
+		return fmt.Errorf("payment %s not found for org %s", paymentID, orgID)
+	}
+	purchase.view.Status = billingv1.PaymentStatus_PAYMENT_STATUS_SUCCEEDED
+	purchase.credited = true
+	return nil
+}
+
+func (f *BillingFake) CreateGift(ctx context.Context, request *billingv1.CreateGiftRequest) (*billingv1.CreateGiftResponse, error) {
+	claims, err := requireScope(ctx, "billing.gift:create")
+	if err != nil {
+		return nil, err
+	}
+	if request.GetRecipientOrgId().GetValue() == "" || request.GetIdempotencyKey() == "" {
+		return nil, newError(connect.CodeInvalidArgument, fmt.Errorf("recipient_org_id and idempotency_key are required"))
+	}
+	if err := validateMoney(request.GetAmount()); err != nil || request.GetAmount().GetMinorUnits() <= 0 {
+		return nil, newError(connect.CodeInvalidArgument, fmt.Errorf("amount must be positive money"))
+	}
+	if request.GetRecipientOrgId().GetValue() == claims.GetOrgId().GetValue() {
+		return nil, newError(connect.CodeInvalidArgument, fmt.Errorf("cannot gift to your own organization"))
+	}
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	key := idempotencyKey(claims.GetOrgId().GetValue(), "gift", request.GetIdempotencyKey())
+	if previous, ok := f.giftKeys[key]; ok {
+		return proto.Clone(previous).(*billingv1.CreateGiftResponse), nil
+	}
+	giftID := deterministicUUID("gift", key)
+	gift := &billingv1.GiftView{
+		GiftId:         giftID,
+		PayerOrgId:     proto.Clone(claims.GetOrgId()).(*corev1.OrgId),
+		RecipientOrgId: request.GetRecipientOrgId(),
+		Status:         "pending_payment",
+		PayerLabel:     request.GetPayerLabel(),
+		Note:           request.GetNote(),
+		CreatedAt:      timestamppb.Now(),
+	}
+	f.gifts[idempotencyKey(claims.GetOrgId().GetValue(), "gift-view", giftID)] = &fakeGift{orgID: claims.GetOrgId().GetValue(), view: gift}
+	purchase := f.newPurchase(claims.GetOrgId().GetValue(), "gift:"+key, request.GetAmount())
+	f.purchases[idempotencyKey(claims.GetOrgId().GetValue(), "purchase", purchase.view.GetPaymentId().GetValue())] = purchase
+	response := &billingv1.CreateGiftResponse{
+		Gift:    proto.Clone(gift).(*billingv1.GiftView),
+		Payment: proto.Clone(purchase.view).(*billingv1.PaymentView),
+		OrgId:   proto.Clone(claims.GetOrgId()).(*corev1.OrgId),
+	}
+	f.giftKeys[key] = proto.Clone(response).(*billingv1.CreateGiftResponse)
+	return response, nil
+}
+
+func (f *BillingFake) CreateCreditRequest(ctx context.Context, request *billingv1.CreateCreditRequestRequest) (*billingv1.CreateCreditRequestResponse, error) {
+	claims, err := requireScope(ctx, "billing.creditrequest:create")
+	if err != nil {
+		return nil, err
+	}
+	if len(request.GetAmountOptions()) == 0 {
+		return nil, newError(connect.CodeInvalidArgument, fmt.Errorf("at least one amount option is required"))
+	}
+	currency := request.GetCurrency()
+	for _, amount := range request.GetAmountOptions() {
+		if err := validateMoney(amount); err != nil || amount.GetMinorUnits() <= 0 {
+			return nil, newError(connect.CodeInvalidArgument, fmt.Errorf("amount options must be positive money"))
+		}
+		if currency == "" {
+			currency = amount.GetCurrencyCode()
+		} else if amount.GetCurrencyCode() != currency {
+			return nil, newError(connect.CodeInvalidArgument, fmt.Errorf("amount options must share one currency"))
+		}
+	}
+	if currency == "" {
+		return nil, newError(connect.CodeInvalidArgument, fmt.Errorf("currency is required"))
+	}
+	expiresIn := request.GetExpiresIn().AsDuration()
+	if expiresIn <= 0 {
+		expiresIn = 7 * 24 * time.Hour
+	}
+	maxUses := request.GetMaxUses()
+	if maxUses <= 0 {
+		maxUses = 1
+	}
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	seed := claims.GetOrgId().GetValue() + ":" + currency
+	crID := deterministicUUID("credit-request", seed+":"+fmt.Sprint(len(f.creditRequests)))
+	code := deterministicUUID("pay-code", seed+":"+crID)
+	view := &billingv1.CreditRequest{
+		CreditRequestId: crID,
+		AmountOptions:   request.GetAmountOptions(),
+		Currency:        currency,
+		ExpiresAt:       timestamppb.New(time.Now().Add(expiresIn)),
+		MaxUses:         maxUses,
+		Uses:            0,
+		Status:          "active",
+		CreatedAt:       timestamppb.Now(),
+	}
+	f.creditRequests[idempotencyKey(claims.GetOrgId().GetValue(), "credit-request", crID)] = &fakeCreditRequest{
+		orgID: claims.GetOrgId().GetValue(), view: view, code: code,
+	}
+	response := &billingv1.CreateCreditRequestResponse{
+		CreditRequest: proto.Clone(view).(*billingv1.CreditRequest),
+		Code:          code,
+		OrgId:         proto.Clone(claims.GetOrgId()).(*corev1.OrgId),
+	}
+	return response, nil
+}
+
+func (f *BillingFake) ListCreditRequests(ctx context.Context, _ *billingv1.ListCreditRequestsRequest) (*billingv1.ListCreditRequestsResponse, error) {
+	claims, err := requireScope(ctx, "billing.creditrequest:read")
+	if err != nil {
+		return nil, err
+	}
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	response := &billingv1.ListCreditRequestsResponse{OrgId: proto.Clone(claims.GetOrgId()).(*corev1.OrgId)}
+	for _, cr := range f.creditRequests {
+		if cr.orgID == claims.GetOrgId().GetValue() {
+			response.CreditRequests = append(response.CreditRequests, proto.Clone(cr.view).(*billingv1.CreditRequest))
+		}
+	}
+	return response, nil
+}
+
+func (f *BillingFake) RevokeCreditRequest(ctx context.Context, request *billingv1.RevokeCreditRequestRequest) (*billingv1.RevokeCreditRequestResponse, error) {
+	claims, err := requireScope(ctx, "billing.creditrequest:revoke")
+	if err != nil {
+		return nil, err
+	}
+	if request.GetCreditRequestId() == "" {
+		return nil, newError(connect.CodeInvalidArgument, fmt.Errorf("credit_request_id is required"))
+	}
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	cr, exists := f.creditRequests[idempotencyKey(claims.GetOrgId().GetValue(), "credit-request", request.GetCreditRequestId())]
+	if !exists {
+		return nil, newError(connect.CodeNotFound, fmt.Errorf("credit request not found"))
+	}
+	cr.view.Status = "revoked"
+	return &billingv1.RevokeCreditRequestResponse{
+		CreditRequest: proto.Clone(cr.view).(*billingv1.CreditRequest),
+		OrgId:         proto.Clone(claims.GetOrgId()).(*corev1.OrgId),
+	}, nil
+}
+
+func (f *BillingFake) ListCreditHistory(ctx context.Context, request *billingv1.ListCreditHistoryRequest) (*billingv1.ListCreditHistoryResponse, error) {
+	claims, err := requireScope(ctx, "billing.ledger:read")
+	if err != nil {
+		return nil, err
+	}
+	// The fake keeps no ledger; it reports an empty page.
+	return &billingv1.ListCreditHistoryResponse{
+		Page:  &corev1.PageInfo{},
+		OrgId: proto.Clone(claims.GetOrgId()).(*corev1.OrgId),
+	}, nil
+}
+
+func (f *BillingFake) GetWalletSummary(ctx context.Context, _ *billingv1.GetWalletSummaryRequest) (*billingv1.GetWalletSummaryResponse, error) {
+	claims, err := requireScope(ctx, "billing.wallet:read")
+	if err != nil {
+		return nil, err
+	}
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	wallet := f.wallet(claims.GetOrgId().GetValue())
+	return &billingv1.GetWalletSummaryResponse{
+		Available: cloneMoney(wallet.available),
+		Held:      cloneMoney(wallet.held),
+		OrgId:     proto.Clone(claims.GetOrgId()).(*corev1.OrgId),
+	}, nil
+}
+
+// GrantPromoCredits credits an expiring, non-giftable promo lot. It is
+// idempotent on idempotency_key: a repeated call returns the original grant
+// with already_granted=true and never double-credits. Promo credits are added
+// to the wallet's available balance in the fake; the real service tracks them
+// as a separate expiring lot kind that gift flows must reject.
+func (f *BillingFake) GrantPromoCredits(ctx context.Context, request *billingv1.GrantPromoCreditsRequest) (*billingv1.GrantPromoCreditsResponse, error) {
+	if _, err := requireServiceScope(ctx, "billing.promo:grant"); err != nil {
+		return nil, err
+	}
+	if request.GetOrgId().GetValue() == "" || request.GetUserId().GetValue() == "" || request.GetPromoId() == "" ||
+		request.GetIdempotencyKey() == "" || request.GetReason() == "" {
+		return nil, newError(connect.CodeInvalidArgument, fmt.Errorf("org_id, user_id, promo_id, reason and idempotency_key are required"))
+	}
+	if err := validateMoney(request.GetAmount()); err != nil || request.GetAmount().GetMinorUnits() <= 0 {
+		return nil, newError(connect.CodeInvalidArgument, fmt.Errorf("amount must be positive money"))
+	}
+	if request.GetExpiresIn().AsDuration() <= 0 {
+		return nil, newError(connect.CodeInvalidArgument, fmt.Errorf("expires_in must be positive for promo credits"))
+	}
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	key := idempotencyKey(request.GetOrgId().GetValue(), "promo-grant", request.GetIdempotencyKey())
+	if previous, ok := f.promoGrants[key]; ok {
+		clone := proto.Clone(previous).(*billingv1.GrantPromoCreditsResponse)
+		clone.AlreadyGranted = true
+		return clone, nil
+	}
+	budget, limited := f.promoBudgets[request.GetPromoId()]
+	if limited && budget < request.GetAmount().GetMinorUnits() {
+		return nil, newError(connect.CodeResourceExhausted, fmt.Errorf("promo budget exhausted for %s", request.GetPromoId()))
+	}
+	wallet := f.wallet(request.GetOrgId().GetValue())
+	if wallet.available.GetCurrencyCode() != request.GetAmount().GetCurrencyCode() {
+		return nil, newError(connect.CodeFailedPrecondition, fmt.Errorf("promo currency does not match wallet currency"))
+	}
+	wallet.available.MinorUnits += request.GetAmount().GetMinorUnits()
+	if limited {
+		f.promoBudgets[request.GetPromoId()] = budget - request.GetAmount().GetMinorUnits()
+	}
+	expiresAt := timestamppb.New(time.Now().Add(request.GetExpiresIn().AsDuration()))
+	response := &billingv1.GrantPromoCreditsResponse{
+		GrantId:        deterministicUUID("promo-grant", key),
+		LedgerEntryId:  deterministicUUID("promo-ledger", key),
+		AlreadyGranted: false,
+		ExpiresAt:      expiresAt,
+		OrgId:          proto.Clone(request.GetOrgId()).(*corev1.OrgId),
+	}
+	f.promoGrants[key] = proto.Clone(response).(*billingv1.GrantPromoCreditsResponse)
+	return response, nil
 }
 
 func (f *BillingFake) wallet(orgID string) *fakeWallet {

@@ -7,9 +7,9 @@ import (
 	"time"
 
 	"connectrpc.com/connect/v2"
-	corev1 "github.com/jamesadewara/atunse-contracts/gen/go/atunse/core/v1"
-	mediav1 "github.com/jamesadewara/atunse-contracts/gen/go/atunse/media/v1"
-	mediav1connect "github.com/jamesadewara/atunse-contracts/gen/go/atunse/media/v1/mediav1connect"
+	corev1 "atunse-contracts/atunse/core/v1"
+	mediav1 "atunse-contracts/atunse/media/v1"
+	mediav1connect "atunse-contracts/atunse/media/v1/mediav1connect"
 	"google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/types/known/timestamppb"
 )
@@ -77,9 +77,10 @@ func (f *MediaFake) IssueUpload(ctx context.Context, request *mediav1.IssueUploa
 	}
 	f.media[idempotencyKey(claims.GetOrgId().GetValue(), "media", mediaID)] = record
 	response := &mediav1.IssueUploadResponse{
-		UploadId:  &corev1.UploadId{Value: uploadID},
-		UploadUrl: uploadURL,
-		ExpiresAt: expiresAt,
+		UploadId:        &corev1.UploadId{Value: uploadID},
+		UploadUrl:       uploadURL,
+		ExpiresAt:       expiresAt,
+		RequiredHeaders: map[string]string{"Content-Type": request.GetDeclaredContentType()},
 	}
 	f.issueKeys[key] = proto.Clone(response).(*mediav1.IssueUploadResponse)
 	return response, nil

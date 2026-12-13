@@ -13,6 +13,11 @@ paths:
   /v1/projects:
     get:
       operationId: listProjects
+      x-authorization:
+        permissionKey: project:read
+        resourceType: organization
+        resourceId: authenticatedOrganization
+        tokenContext: organization_access_token
       tags: [Projects]
       security:
         - BearerAuth: []
@@ -33,6 +38,11 @@ paths:
           $ref: "#/components/responses/Error"
     post:
       operationId: createProject
+      x-authorization:
+        permissionKey: project:create
+        resourceType: organization
+        resourceId: authenticatedOrganization
+        tokenContext: organization_access_token
       tags: [Projects]
       security:
         - BearerAuth: []
@@ -66,6 +76,11 @@ paths:
   /v1/cases:
     get:
       operationId: listCases
+      x-authorization:
+        permissionKey: case:read
+        resourceType: organization
+        resourceId: authenticatedOrganization
+        tokenContext: organization_access_token
       tags: [Cases]
       security:
         - BearerAuth: []
@@ -105,6 +120,11 @@ paths:
           $ref: "#/components/responses/Error"
     post:
       operationId: createCase
+      x-authorization:
+        permissionKey: case:create
+        resourceType: organization
+        resourceId: authenticatedOrganization
+        tokenContext: organization_access_token
       tags: [Cases]
       security:
         - BearerAuth: []
@@ -132,6 +152,11 @@ paths:
       - $ref: "#/components/parameters/CaseId"
     get:
       operationId: getCase
+      x-authorization:
+        permissionKey: case:read
+        resourceType: case
+        resourceId: path.caseId
+        tokenContext: organization_access_token
       tags: [Cases]
       security:
         - BearerAuth: []
@@ -149,6 +174,11 @@ paths:
       - $ref: "#/components/parameters/CaseId"
     post:
       operationId: sendCaseMessage
+      x-authorization:
+        permissionKey: case:message:send
+        resourceType: case
+        resourceId: path.caseId
+        tokenContext: organization_access_token
       tags: [Cases]
       security:
         - BearerAuth: []
@@ -188,6 +218,11 @@ paths:
       - $ref: "#/components/parameters/CaseId"
     post:
       operationId: createTaskQuote
+      x-authorization:
+        permissionKey: case:quote:create
+        resourceType: case
+        resourceId: path.caseId
+        tokenContext: organization_access_token
       tags: [Cases]
       security:
         - BearerAuth: []
@@ -218,6 +253,11 @@ paths:
       - $ref: "#/components/parameters/CaseId"
     post:
       operationId: startTask
+      x-authorization:
+        permissionKey: case:task:start
+        resourceType: case
+        resourceId: path.caseId
+        tokenContext: organization_access_token
       tags: [Cases]
       security:
         - BearerAuth: []
@@ -249,6 +289,11 @@ paths:
       - $ref: "#/components/parameters/CaseId"
     post:
       operationId: pauseCase
+      x-authorization:
+        permissionKey: case:pause
+        resourceType: case
+        resourceId: path.caseId
+        tokenContext: organization_access_token
       tags: [Cases]
       security:
         - BearerAuth: []
@@ -268,6 +313,11 @@ paths:
       - $ref: "#/components/parameters/CaseId"
     post:
       operationId: resumeCase
+      x-authorization:
+        permissionKey: case:resume
+        resourceType: case
+        resourceId: path.caseId
+        tokenContext: organization_access_token
       tags: [Cases]
       security:
         - BearerAuth: []
@@ -287,6 +337,11 @@ paths:
       - $ref: "#/components/parameters/CaseId"
     post:
       operationId: stopCase
+      x-authorization:
+        permissionKey: case:stop
+        resourceType: case
+        resourceId: path.caseId
+        tokenContext: organization_access_token
       tags: [Cases]
       security:
         - BearerAuth: []
@@ -306,6 +361,11 @@ paths:
       - $ref: "#/components/parameters/CaseId"
     post:
       operationId: revokeCaseAccess
+      x-authorization:
+        permissionKey: case:access:revoke
+        resourceType: case
+        resourceId: path.caseId
+        tokenContext: organization_access_token
       tags: [Cases]
       security:
         - BearerAuth: []
@@ -325,6 +385,11 @@ paths:
       - $ref: "#/components/parameters/CaseId"
     get:
       operationId: getCaseReport
+      x-authorization:
+        permissionKey: case:report:read
+        resourceType: case
+        resourceId: path.caseId
+        tokenContext: organization_access_token
       tags: [Cases]
       security:
         - BearerAuth: []
@@ -342,6 +407,11 @@ paths:
       - $ref: "#/components/parameters/CaseId"
     get:
       operationId: getCasePlan
+      x-authorization:
+        permissionKey: case:plan:read
+        resourceType: case
+        resourceId: path.caseId
+        tokenContext: organization_access_token
       tags: [Cases]
       security:
         - BearerAuth: []
@@ -359,6 +429,11 @@ paths:
       - $ref: "#/components/parameters/CaseId"
     post:
       operationId: decideCasePlan
+      x-authorization:
+        permissionKey: case:plan:decide
+        resourceType: case
+        resourceId: path.caseId
+        tokenContext: organization_access_token
       tags: [Cases]
       security:
         - BearerAuth: []
@@ -389,11 +464,51 @@ paths:
                 $ref: "#/components/schemas/Accepted"
         default:
           $ref: "#/components/responses/Error"
+  /v1/cases/{caseId}/agent/inference:
+    parameters:
+      - $ref: "#/components/parameters/CaseId"
+    post:
+      operationId: runCaseAgentInference
+      x-authorization:
+        permissionKey: case:agent:inference
+        resourceType: case
+        resourceId: path.caseId
+        tokenContext: case_agent_token
+      tags: [Agent]
+      description: |
+        Internal sandbox endpoint. Requires a short-lived, per-case bearer
+        token issued by the Control Plane. The tier selects a server-configured
+        model alias; clients cannot choose a provider or model. The Control
+        Plane enforces case, token, time, and spend limits before forwarding
+        to the private model proxy. This endpoint never accepts provider keys
+        or forwards arbitrary tools.
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CaseInferenceRequest"
+      responses:
+        "200":
+          description: Model output and normalized usage for this case-scoped call.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CaseInferenceResponse"
+        default:
+          $ref: "#/components/responses/Error"
   /v1/cases/{caseId}/events/stream-token:
     parameters:
       - $ref: "#/components/parameters/CaseId"
     post:
       operationId: issueCaseStreamToken
+      x-authorization:
+        permissionKey: case:events:read
+        resourceType: case
+        resourceId: path.caseId
+        tokenContext: organization_access_token
       tags: [Events]
       security:
         - BearerAuth: []
@@ -421,6 +536,11 @@ paths:
       - $ref: "#/components/parameters/CaseId"
     get:
       operationId: streamCaseEvents
+      x-authorization:
+        permissionKey: case:events:read
+        resourceType: case
+        resourceId: path.caseId
+        tokenContext: case_stream_token
       tags: [Events]
       description: |
         Redacted server-sent events only. Authenticate with the short-lived
@@ -646,4 +766,81 @@ components:
                 type: string
                 x-sensitive: true
             additionalProperties: false
+      additionalProperties: false
+    CaseInferenceMessage:
+      type: object
+      required: [role, content]
+      properties:
+        role:
+          type: string
+          enum: [system, user, assistant]
+        content:
+          type: string
+          minLength: 1
+          maxLength: 32000
+          x-sensitive: true
+      additionalProperties: false
+    CaseInferenceRequest:
+      type: object
+      required: [step, tier, messages, maxOutputTokens]
+      properties:
+        step:
+          type: string
+          enum: [intent, triage, interview, diagnose, summary, report]
+        tier:
+          type: string
+          enum: [small, medium, strong]
+        messages:
+          type: array
+          minItems: 1
+          maxItems: 32
+          items:
+            $ref: "#/components/schemas/CaseInferenceMessage"
+        maxOutputTokens:
+          type: integer
+          minimum: 1
+          maximum: 4000
+        responseFormat:
+          type: string
+          enum: [text, json_object]
+          default: text
+      additionalProperties: false
+    CaseInferenceResponse:
+      type: object
+      required: [modelCallId, model, content, usage]
+      properties:
+        modelCallId:
+          type: string
+          format: uuid
+        model:
+          type: string
+          description: Resolved model identifier for metering and evaluation.
+        content:
+          type: string
+          x-sensitive: true
+        finishReason:
+          type: string
+          enum: [stop, length, content_filter, other]
+        usage:
+          type: object
+          required: [inputTokens, outputTokens, cachedInputTokens, providerCostMicrosUsd]
+          properties:
+            inputTokens:
+              type: integer
+              format: int64
+              minimum: 0
+            outputTokens:
+              type: integer
+              format: int64
+              minimum: 0
+            cachedInputTokens:
+              type: integer
+              format: int64
+              minimum: 0
+            providerCostMicrosUsd:
+              type: integer
+              format: int64
+              minimum: 0
+              description: Provider cost reported by the trusted proxy, in estimated USD micros; not a customer quote.
+          additionalProperties: false
       additionalProperties: false

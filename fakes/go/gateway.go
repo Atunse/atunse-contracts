@@ -11,10 +11,10 @@ import (
 	"time"
 
 	"connectrpc.com/connect/v2"
-	casesv1 "github.com/jamesadewara/atunse-contracts/gen/go/atunse/cases/v1"
-	corev1 "github.com/jamesadewara/atunse-contracts/gen/go/atunse/core/v1"
-	gatewayv1 "github.com/jamesadewara/atunse-contracts/gen/go/atunse/gateway/v1"
-	gatewayv1connect "github.com/jamesadewara/atunse-contracts/gen/go/atunse/gateway/v1/gatewayv1connect"
+	casesv1 "atunse-contracts/atunse/cases/v1"
+	corev1 "atunse-contracts/atunse/core/v1"
+	gatewayv1 "atunse-contracts/atunse/gateway/v1"
+	gatewayv1connect "atunse-contracts/atunse/gateway/v1/gatewayv1connect"
 	"google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/types/known/timestamppb"
 )

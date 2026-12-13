@@ -1,4 +1,4 @@
-module github.com/jamesadewara/atunse-contracts/gen/go
+module atunse-contracts
 
 go 1.27.0
 

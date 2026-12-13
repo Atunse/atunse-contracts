@@ -218,6 +218,24 @@ export interface paths {
         patch: operations["updateCurrentUser"];
         trace?: never;
     };
+    "/v1/me/notification-preferences": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Returns notification preferences owned by the authenticated user. */
+        get: operations["getMyNotificationPreferences"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** @description Replaces channel choices for the listed event types only. All supported event types must appear at most once in the request; omitted types are unchanged. */
+        patch: operations["updateMyNotificationPreferences"];
+        trace?: never;
+    };
     "/v1/me/exports": {
         parameters: {
             query?: never;
@@ -698,6 +716,22 @@ export interface components {
                 traceId: string;
             };
         };
+        /** @enum {string} */
+        NotificationType: "approval_required" | "case_completed" | "access_expiring" | "payment_received" | "gift_received" | "low_balance";
+        /** @description Per-event channel opt-ins. New users default to email and in-app enabled and push disabled for each supported event type. */
+        NotificationChannelPreferences: {
+            email: boolean;
+            push: boolean;
+            inApp: boolean;
+        };
+        NotificationPreference: {
+            type: components["schemas"]["NotificationType"];
+            channels: components["schemas"]["NotificationChannelPreferences"];
+        };
+        /** @description Contains each supported notification type exactly once. */
+        NotificationPreferences: {
+            preferences: components["schemas"]["NotificationPreference"][];
+        };
     };
     responses: {
         /** @description Safe error with trace correlation. */
@@ -1130,6 +1164,54 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Profile"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    getMyNotificationPreferences: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Current user's channel choices for each supported event type. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotificationPreferences"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    updateMyNotificationPreferences: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    preferences: components["schemas"]["NotificationPreference"][];
+                };
+            };
+        };
+        responses: {
+            /** @description Updated preferences for the authenticated user. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotificationPreferences"];
                 };
             };
             default: components["responses"]["Error"];
