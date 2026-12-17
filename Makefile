@@ -1,7 +1,7 @@
 BUF ?= buf
 export BUF
 
-.PHONY: lint breaking generate test codegen-openapi contract-test
+.PHONY: lint breaking generate generate-ts test codegen-openapi contract-test
 
 lint:
 	python scripts/check-format.py
@@ -12,6 +12,8 @@ breaking:
 
 generate:
 	$(BUF) generate
+
+generate-ts:
 	cd gen/ts && pnpm install --frozen-lockfile && pnpm run codegen:openapi
 
 codegen-openapi:

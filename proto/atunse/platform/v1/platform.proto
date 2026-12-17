@@ -123,6 +123,22 @@ message GetMembershipResponse {
   Membership membership = 1;
 }
 
+message ListUserOrganizationsRequest {
+  atunse.core.v1.UserId user_id = 1;
+}
+
+message Organization {
+  atunse.core.v1.OrgId org_id = 1;
+  string name = 2;
+  string slug = 3;
+  bool active = 4;
+  google.protobuf.Timestamp created_at = 5;
+}
+
+message ListUserOrganizationsResponse {
+  repeated Organization organizations = 1;
+}
+
 // org_id is an untrusted organization selector. Platform must verify an active
 // membership for the specified user and return current roles/permissions.
 message ResolveOrganizationAccessRequest {
@@ -168,4 +184,5 @@ service AuthorizationService {
   rpc ResolveOrganizationAccess(ResolveOrganizationAccessRequest) returns (ResolveOrganizationAccessResponse);
   rpc GetGrant(GetGrantRequest) returns (GetGrantResponse);
   rpc GetAccessState(GetAccessStateRequest) returns (GetAccessStateResponse);
+  rpc ListUserOrganizations(ListUserOrganizationsRequest) returns (ListUserOrganizationsResponse);
 }

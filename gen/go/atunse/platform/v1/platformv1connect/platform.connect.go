@@ -42,6 +42,9 @@ const (
 	// AuthorizationServiceGetAccessStateProcedure is the procedure name of the AuthorizationService's
 	// GetAccessState RPC.
 	AuthorizationServiceGetAccessStateProcedure = "/atunse.platform.v1.AuthorizationService/GetAccessState"
+	// AuthorizationServiceListUserOrganizationsProcedure is the procedure name of the
+	// AuthorizationService's ListUserOrganizations RPC.
+	AuthorizationServiceListUserOrganizationsProcedure = "/atunse.platform.v1.AuthorizationService/ListUserOrganizations"
 )
 
 var (
@@ -87,6 +90,13 @@ var (
 			Procedure:  AuthorizationServiceGetAccessStateProcedure,
 		}
 	})
+	authorizationServiceListUserOrganizationsSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_atunse_platform_v1_platform_proto.Services().ByName("AuthorizationService").Methods().ByName("ListUserOrganizations"),
+			Procedure:  AuthorizationServiceListUserOrganizationsProcedure,
+		}
+	})
 )
 
 // AuthorizationServiceClient is a client for the atunse.platform.v1.AuthorizationService service.
@@ -97,6 +107,7 @@ type AuthorizationServiceClient interface {
 	ResolveOrganizationAccess(context.Context, *v1.ResolveOrganizationAccessRequest) (*v1.ResolveOrganizationAccessResponse, error)
 	GetGrant(context.Context, *v1.GetGrantRequest) (*v1.GetGrantResponse, error)
 	GetAccessState(context.Context, *v1.GetAccessStateRequest) (*v1.GetAccessStateResponse, error)
+	ListUserOrganizations(context.Context, *v1.ListUserOrganizationsRequest) (*v1.ListUserOrganizationsResponse, error)
 }
 
 // NewAuthorizationServiceClient constructs a client for the atunse.platform.v1.AuthorizationService
@@ -114,6 +125,7 @@ type AuthorizationServiceHandler interface {
 	ResolveOrganizationAccess(context.Context, *v1.ResolveOrganizationAccessRequest) (*v1.ResolveOrganizationAccessResponse, error)
 	GetGrant(context.Context, *v1.GetGrantRequest) (*v1.GetGrantResponse, error)
 	GetAccessState(context.Context, *v1.GetAccessStateRequest) (*v1.GetAccessStateResponse, error)
+	ListUserOrganizations(context.Context, *v1.ListUserOrganizationsRequest) (*v1.ListUserOrganizationsResponse, error)
 }
 
 // RegisterAuthorizationServiceHandler registers svc as the atunse.platform.v1.AuthorizationService
@@ -127,6 +139,7 @@ func RegisterAuthorizationServiceHandler(server *connect.Server, svc Authorizati
 		connect.Method{Spec: authorizationServiceResolveOrganizationAccessSpec(), Handler: adapter.resolveOrganizationAccess},
 		connect.Method{Spec: authorizationServiceGetGrantSpec(), Handler: adapter.getGrant},
 		connect.Method{Spec: authorizationServiceGetAccessStateSpec(), Handler: adapter.getAccessState},
+		connect.Method{Spec: authorizationServiceListUserOrganizationsSpec(), Handler: adapter.listUserOrganizations},
 	)
 }
 
@@ -155,6 +168,10 @@ func (UnimplementedAuthorizationServiceHandler) GetGrant(context.Context, *v1.Ge
 
 func (UnimplementedAuthorizationServiceHandler) GetAccessState(context.Context, *v1.GetAccessStateRequest) (*v1.GetAccessStateResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, "atunse.platform.v1.AuthorizationService.GetAccessState is not implemented")
+}
+
+func (UnimplementedAuthorizationServiceHandler) ListUserOrganizations(context.Context, *v1.ListUserOrganizationsRequest) (*v1.ListUserOrganizationsResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "atunse.platform.v1.AuthorizationService.ListUserOrganizations is not implemented")
 }
 
 type authorizationServiceClient struct {
@@ -204,6 +221,14 @@ func (c *authorizationServiceClient) GetGrant(ctx context.Context, req *v1.GetGr
 func (c *authorizationServiceClient) GetAccessState(ctx context.Context, req *v1.GetAccessStateRequest) (*v1.GetAccessStateResponse, error) {
 	var res v1.GetAccessStateResponse
 	if err := c.client.CallUnary(ctx, authorizationServiceGetAccessStateSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *authorizationServiceClient) ListUserOrganizations(ctx context.Context, req *v1.ListUserOrganizationsRequest) (*v1.ListUserOrganizationsResponse, error) {
+	var res v1.ListUserOrganizationsResponse
+	if err := c.client.CallUnary(ctx, authorizationServiceListUserOrganizationsSpec(), req, &res); err != nil {
 		return nil, err
 	}
 	return &res, nil
@@ -277,6 +302,18 @@ func (h authorizationServiceHandler) getAccessState(ctx context.Context, _ conne
 		return err
 	}
 	res, err := h.svc.GetAccessState(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h authorizationServiceHandler) listUserOrganizations(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ListUserOrganizationsRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.ListUserOrganizations(ctx, &req)
 	if err != nil {
 		return err
 	}

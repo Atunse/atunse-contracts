@@ -27,6 +27,14 @@ message EventId {
   string value = 1;
 }
 
+message RunId {
+  string value = 1;
+}
+
+message SessionId {
+  string value = 1;
+}
+
 message ReportId {
   string value = 1;
 }

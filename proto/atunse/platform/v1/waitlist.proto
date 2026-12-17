@@ -381,4 +381,3 @@ service WaitlistService {
   rpc SubmitWaitlistTask(SubmitWaitlistTaskRequest) returns (SubmitWaitlistTaskResponse);
   rpc UpdateWaitlistProfile(UpdateWaitlistProfileRequest) returns (UpdateWaitlistProfileResponse);
 }
-

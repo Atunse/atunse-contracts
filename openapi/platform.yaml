@@ -588,19 +588,34 @@ paths:
       security:
         - BearerAuth: []
       description: Accepts a user-scoped access token and returns only organizations where the authenticated user has membership.
+      parameters:
+        - name: cursor
+          in: query
+          schema:
+            type: string
+            maxLength: 512
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 25
       responses:
         "200":
-          description: Organizations the authenticated user belongs to.
+          description: A page of organizations the authenticated user belongs to.
           content:
             application/json:
               schema:
                 type: object
-                required: [organizations]
+                required: [organizations, pageInfo]
                 properties:
                   organizations:
                     type: array
                     items:
                       $ref: "#/components/schemas/Organization"
+                  pageInfo:
+                    $ref: "./common.yaml#/components/schemas/PageInfo"
         default:
           $ref: "#/components/responses/Error"
     post:
@@ -690,19 +705,34 @@ paths:
       tags: [Organizations]
       security:
         - BearerAuth: []
+      parameters:
+        - name: cursor
+          in: query
+          schema:
+            type: string
+            maxLength: 512
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 25
       responses:
         "200":
-          description: Members the caller is allowed to see.
+          description: A page of members the caller is allowed to see.
           content:
             application/json:
               schema:
                 type: object
-                required: [members]
+                required: [members, pageInfo]
                 properties:
                   members:
                     type: array
                     items:
                       $ref: "#/components/schemas/Membership"
+                  pageInfo:
+                    $ref: "./common.yaml#/components/schemas/PageInfo"
         default:
           $ref: "#/components/responses/Error"
   /v1/organizations/{orgId}/invitations:

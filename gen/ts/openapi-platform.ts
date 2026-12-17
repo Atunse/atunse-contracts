@@ -585,6 +585,90 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/waitlist/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Returns the caller's admission state, rank, points, pending credits and referral stats. Waitlisted users may call only waitlist endpoints; this is the status the app polls for admission. */
+        get: operations["getWaitlistStatus"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/waitlist/leaderboard": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Top users by points plus the caller's own row. Entries show a chosen nickname or a server-masked name; emails are never returned. Responses are cacheable for 30 to 60 seconds. */
+        get: operations["getWaitlistLeaderboard"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/waitlist/tasks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Active waitlist tasks with the caller's progress on each. */
+        get: operations["listWaitlistTasks"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/waitlist/tasks/{taskId}/submit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["submitWaitlistTask"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/me/waitlist-profile": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** @description Sets the leaderboard nickname (sanitized server-side, rendered as plain text) and the opt-out flag for appearing by name. */
+        patch: operations["updateWaitlistProfile"];
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -708,6 +792,79 @@ export interface components {
             apiKey: components["schemas"]["ApiKey"];
             secret: string;
         };
+        WaitlistStatus: {
+            /** @enum {string} */
+            accessState: "waitlisted" | "active" | "suspended";
+            /**
+             * Format: int64
+             * @description 1-based rank among waitlisted users; 0 when not waitlisted.
+             */
+            rank: number;
+            /** Format: int64 */
+            totalWaitlisted: number;
+            /** Format: int64 */
+            points: number;
+            /**
+             * Format: int64
+             * @description Points needed to pass the user directly above; 0 at rank 1.
+             */
+            pointsToNextRank: number;
+            /** @description Credits granted on admission, in the user's currency. Never tokens. */
+            pendingCredits: {
+                /** Format: int64 */
+                amountMinor: number;
+                currency: string;
+            };
+            referralCode?: string;
+            /** Format: int64 */
+            verifiedReferrals: number;
+            /** Format: int64 */
+            pendingReferrals: number;
+            leaderboardOptOut: boolean;
+            /** Format: date-time */
+            admittedAt?: string;
+        };
+        /** @description displayName is a chosen nickname or server-masked name; emails are never returned. */
+        LeaderboardEntry: {
+            /** Format: int64 */
+            rank: number;
+            displayName: string;
+            /** Format: int64 */
+            points: number;
+            isSelf: boolean;
+        };
+        WaitlistLeaderboard: {
+            entries: components["schemas"]["LeaderboardEntry"][];
+            ownEntry: components["schemas"]["LeaderboardEntry"];
+            /** Format: date-time */
+            evaluatedAt: string;
+        };
+        /** @enum {string} */
+        WaitlistTaskVerification: "automatic" | "survey" | "staff" | "unverifiable";
+        /** @enum {string} */
+        WaitlistTaskState: "available" | "completed" | "pending_review" | "rejected";
+        WaitlistTask: {
+            taskId: string;
+            title: string;
+            description?: string;
+            /** Format: int64 */
+            points: number;
+            verification: components["schemas"]["WaitlistTaskVerification"];
+            state: components["schemas"]["WaitlistTaskState"];
+            /** Format: date-time */
+            completedAt?: string;
+        };
+        WaitlistTaskList: {
+            tasks: components["schemas"]["WaitlistTask"][];
+            /** Format: int64 */
+            points: number;
+        };
+        /** @description Answers for survey-type tasks only; untrusted plain text. */
+        WaitlistTaskSubmission: {
+            answers: {
+                [key: string]: string;
+            };
+        };
         ErrorEnvelope: {
             error: {
                 code: string;
@@ -731,6 +888,10 @@ export interface components {
         /** @description Contains each supported notification type exactly once. */
         NotificationPreferences: {
             preferences: components["schemas"]["NotificationPreference"][];
+        };
+        PageInfo: {
+            nextCursor?: string;
+            hasMore: boolean;
         };
     };
     responses: {
@@ -770,6 +931,8 @@ export interface operations {
                     /** Format: password */
                     password: string;
                     displayName: string;
+                    /** @description Optional referral code from an existing user's share link. Attribution is recorded at signup but only counts toward points after the invitee verifies their email and passes abuse checks; a bare click or share earns nothing. */
+                    referralCode?: string;
                 };
             };
         };
@@ -1337,14 +1500,17 @@ export interface operations {
     };
     listOrganizations: {
         parameters: {
-            query?: never;
+            query?: {
+                cursor?: string;
+                limit?: number;
+            };
             header?: never;
             path?: never;
             cookie?: never;
         };
         requestBody?: never;
         responses: {
-            /** @description Organizations the authenticated user belongs to. */
+            /** @description A page of organizations the authenticated user belongs to. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -1352,6 +1518,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         organizations: components["schemas"]["Organization"][];
+                        pageInfo: components["schemas"]["PageInfo"];
                     };
                 };
             };
@@ -1445,7 +1612,10 @@ export interface operations {
     };
     listOrganizationMembers: {
         parameters: {
-            query?: never;
+            query?: {
+                cursor?: string;
+                limit?: number;
+            };
             header?: never;
             path: {
                 /** @description Resource selector only. It must match the org_id in the verified organization-scoped access token and is never proof of membership by itself. */
@@ -1455,7 +1625,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Members the caller is allowed to see. */
+            /** @description A page of members the caller is allowed to see. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -1463,6 +1633,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         members: components["schemas"]["Membership"][];
+                        pageInfo: components["schemas"]["PageInfo"];
                     };
                 };
             };
@@ -1856,6 +2027,129 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ApiKeyCreated"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    getWaitlistStatus: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Current waitlist status for the authenticated user. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WaitlistStatus"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    getWaitlistLeaderboard: {
+        parameters: {
+            query?: {
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Leaderboard entries and the caller's own row. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WaitlistLeaderboard"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    listWaitlistTasks: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Task definitions and per-user state. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WaitlistTaskList"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    submitWaitlistTask: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                taskId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WaitlistTaskSubmission"];
+            };
+        };
+        responses: {
+            /** @description Submission accepted; task state reflects verification outcome. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WaitlistTask"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    updateWaitlistProfile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    nickname?: string;
+                    leaderboardOptOut?: boolean;
+                };
+            };
+        };
+        responses: {
+            /** @description Updated waitlist profile fields. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        leaderboardOptOut: boolean;
+                        displayName: string;
+                    };
                 };
             };
             default: components["responses"]["Error"];
