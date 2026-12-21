@@ -7,8 +7,8 @@
 package agentv1
 
 import (
-	v11 "atunse-contracts/atunse/cases/v1"
-	v1 "atunse-contracts/atunse/core/v1"
+	v11 "github.com/Atunse/atunse-contracts/gen/go/atunse/cases/v1"
+	v1 "github.com/Atunse/atunse-contracts/gen/go/atunse/core/v1"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	timestamppb "google.golang.org/protobuf/types/known/timestamppb"
@@ -561,7 +561,7 @@ const file_atunse_agent_v1_runner_proto_rawDesc = "" +
 	"(AGENT_RUN_FAILURE_CODE_DEADLINE_EXCEEDED\x10\x02\x120\n" +
 	",AGENT_RUN_FAILURE_CODE_INFERENCE_UNAVAILABLE\x10\x03\x12*\n" +
 	"&AGENT_RUN_FAILURE_CODE_BUDGET_EXCEEDED\x10\x04\x12&\n" +
-	"\"AGENT_RUN_FAILURE_CODE_AGENT_ERROR\x10\x05B*Z(atunse-contracts/atunse/agent/v1;agentv1b\x06proto3"
+	"\"AGENT_RUN_FAILURE_CODE_AGENT_ERROR\x10\x05BCZAgithub.com/Atunse/atunse-contracts/gen/go/atunse/agent/v1;agentv1b\x06proto3"
 
 var (
 	file_atunse_agent_v1_runner_proto_rawDescOnce sync.Once

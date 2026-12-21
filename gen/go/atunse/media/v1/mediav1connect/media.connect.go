@@ -5,9 +5,9 @@
 package mediav1connect
 
 import (
-	v1 "atunse-contracts/atunse/media/v1"
 	connect "connectrpc.com/connect/v2"
 	context "context"
+	v1 "github.com/Atunse/atunse-contracts/gen/go/atunse/media/v1"
 	sync "sync"
 )
 

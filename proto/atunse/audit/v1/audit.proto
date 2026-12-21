@@ -6,7 +6,7 @@ import "atunse/core/v1/types.proto";
 import "atunse/events/v1/events.proto";
 import "google/protobuf/timestamp.proto";
 
-option go_package = "atunse-contracts/atunse/audit/v1;auditv1";
+option go_package = "github.com/Atunse/atunse-contracts/gen/go/atunse/audit/v1;auditv1";
 
 message AuditEventDraft {
   atunse.core.v1.EventId event_id = 1;

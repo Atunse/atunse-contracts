@@ -6,11 +6,11 @@ plugins:
   - remote: buf.build/protocolbuffers/go:v1.36.12
     out: gen/go
     opt:
-      - paths=source_relative
+      - module=github.com/Atunse/atunse-contracts/gen/go
   - remote: buf.build/connectrpc/go:v2.0.2
     out: gen/go
     opt:
-      - paths=source_relative
+      - module=github.com/Atunse/atunse-contracts/gen/go
   - remote: buf.build/protocolbuffers/python:v31.1
     out: gen/python
   - remote: buf.build/bufbuild/es:v2.2.3

@@ -7,7 +7,7 @@
 package notificationv1
 
 import (
-	v1 "atunse-contracts/atunse/core/v1"
+	v1 "github.com/Atunse/atunse-contracts/gen/go/atunse/core/v1"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	timestamppb "google.golang.org/protobuf/types/known/timestamppb"
@@ -374,7 +374,7 @@ const file_atunse_notification_v1_notification_proto_rawDesc = "" +
 	"!NOTIFICATION_TYPE_ACCESS_EXPIRING\x10\x03\x12&\n" +
 	"\"NOTIFICATION_TYPE_PAYMENT_RECEIVED\x10\x04\x12#\n" +
 	"\x1fNOTIFICATION_TYPE_GIFT_RECEIVED\x10\x05\x12!\n" +
-	"\x1dNOTIFICATION_TYPE_LOW_BALANCE\x10\x06B8Z6atunse-contracts/atunse/notification/v1;notificationv1b\x06proto3"
+	"\x1dNOTIFICATION_TYPE_LOW_BALANCE\x10\x06BQZOgithub.com/Atunse/atunse-contracts/gen/go/atunse/notification/v1;notificationv1b\x06proto3"
 
 var (
 	file_atunse_notification_v1_notification_proto_rawDescOnce sync.Once

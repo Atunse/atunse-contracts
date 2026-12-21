@@ -1456,7 +1456,7 @@ const file_atunse_core_v1_types_proto_rawDesc = "" +
 	"\x1dERROR_CODE_RESOURCE_EXHAUSTED\x10\a\x12\x1a\n" +
 	"\x16ERROR_CODE_UNAVAILABLE\x10\b\x12\x17\n" +
 	"\x13ERROR_CODE_INTERNAL\x10\t:=\n" +
-	"\tsensitive\x12\x1d.google.protobuf.FieldOptions\x18\xb9\x8e\x03 \x01(\bR\tsensitiveB(Z&atunse-contracts/atunse/core/v1;corev1b\x06proto3"
+	"\tsensitive\x12\x1d.google.protobuf.FieldOptions\x18\xb9\x8e\x03 \x01(\bR\tsensitiveBAZ?github.com/Atunse/atunse-contracts/gen/go/atunse/core/v1;corev1b\x06proto3"
 
 var (
 	file_atunse_core_v1_types_proto_rawDescOnce sync.Once

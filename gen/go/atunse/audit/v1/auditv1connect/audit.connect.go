@@ -5,9 +5,9 @@
 package auditv1connect
 
 import (
-	v1 "atunse-contracts/atunse/audit/v1"
 	connect "connectrpc.com/connect/v2"
 	context "context"
+	v1 "github.com/Atunse/atunse-contracts/gen/go/atunse/audit/v1"
 	sync "sync"
 )
 

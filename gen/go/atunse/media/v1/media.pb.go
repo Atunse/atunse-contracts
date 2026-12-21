@@ -7,7 +7,7 @@
 package mediav1
 
 import (
-	v1 "atunse-contracts/atunse/core/v1"
+	v1 "github.com/Atunse/atunse-contracts/gen/go/atunse/core/v1"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	timestamppb "google.golang.org/protobuf/types/known/timestamppb"
@@ -650,7 +650,7 @@ const file_atunse_media_v1_media_proto_rawDesc = "" +
 	"\vIssueUpload\x12#.atunse.media.v1.IssueUploadRequest\x1a$.atunse.media.v1.IssueUploadResponse\x12^\n" +
 	"\rConfirmUpload\x12%.atunse.media.v1.ConfirmUploadRequest\x1a&.atunse.media.v1.ConfirmUploadResponse\x12a\n" +
 	"\x0eGetDownloadUrl\x12&.atunse.media.v1.GetDownloadUrlRequest\x1a'.atunse.media.v1.GetDownloadUrlResponse\x12X\n" +
-	"\vDeleteMedia\x12#.atunse.media.v1.DeleteMediaRequest\x1a$.atunse.media.v1.DeleteMediaResponseB*Z(atunse-contracts/atunse/media/v1;mediav1b\x06proto3"
+	"\vDeleteMedia\x12#.atunse.media.v1.DeleteMediaRequest\x1a$.atunse.media.v1.DeleteMediaResponseBCZAgithub.com/Atunse/atunse-contracts/gen/go/atunse/media/v1;mediav1b\x06proto3"
 
 var (
 	file_atunse_media_v1_media_proto_rawDescOnce sync.Once

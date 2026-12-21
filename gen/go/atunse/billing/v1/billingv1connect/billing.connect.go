@@ -5,9 +5,9 @@
 package billingv1connect
 
 import (
-	v1 "atunse-contracts/atunse/billing/v1"
 	connect "connectrpc.com/connect/v2"
 	context "context"
+	v1 "github.com/Atunse/atunse-contracts/gen/go/atunse/billing/v1"
 	sync "sync"
 )
 

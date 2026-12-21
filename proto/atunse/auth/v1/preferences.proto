@@ -5,7 +5,7 @@ package atunse.auth.v1;
 import "atunse/core/v1/types.proto";
 import "atunse/notification/v1/notification.proto";
 
-option go_package = "atunse-contracts/atunse/auth/v1;authv1";
+option go_package = "github.com/Atunse/atunse-contracts/gen/go/atunse/auth/v1;authv1";
 
 message GetNotificationPreferencesRequest {
   atunse.core.v1.UserId user_id = 1 [(atunse.core.v1.sensitive) = true];

@@ -7,8 +7,8 @@
 package authv1
 
 import (
-	v1 "atunse-contracts/atunse/core/v1"
-	v11 "atunse-contracts/atunse/notification/v1"
+	v1 "github.com/Atunse/atunse-contracts/gen/go/atunse/core/v1"
+	v11 "github.com/Atunse/atunse-contracts/gen/go/atunse/notification/v1"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	reflect "reflect"
@@ -121,7 +121,7 @@ const file_atunse_auth_v1_preferences_proto_rawDesc = "" +
 	"\"GetNotificationPreferencesResponse\x12Q\n" +
 	"\vpreferences\x18\x01 \x01(\v2/.atunse.notification.v1.NotificationPreferencesR\vpreferences2\xa6\x01\n" +
 	"\x1eNotificationPreferencesService\x12\x83\x01\n" +
-	"\x1aGetNotificationPreferences\x121.atunse.auth.v1.GetNotificationPreferencesRequest\x1a2.atunse.auth.v1.GetNotificationPreferencesResponseB(Z&atunse-contracts/atunse/auth/v1;authv1b\x06proto3"
+	"\x1aGetNotificationPreferences\x121.atunse.auth.v1.GetNotificationPreferencesRequest\x1a2.atunse.auth.v1.GetNotificationPreferencesResponseBAZ?github.com/Atunse/atunse-contracts/gen/go/atunse/auth/v1;authv1b\x06proto3"
 
 var (
 	file_atunse_auth_v1_preferences_proto_rawDescOnce sync.Once

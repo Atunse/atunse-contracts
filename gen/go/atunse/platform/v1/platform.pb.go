@@ -7,7 +7,7 @@
 package platformv1
 
 import (
-	v1 "atunse-contracts/atunse/core/v1"
+	v1 "github.com/Atunse/atunse-contracts/gen/go/atunse/core/v1"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	timestamppb "google.golang.org/protobuf/types/known/timestamppb"
@@ -1526,7 +1526,7 @@ const file_atunse_platform_v1_platform_proto_rawDesc = "" +
 	"\x19ResolveOrganizationAccess\x124.atunse.platform.v1.ResolveOrganizationAccessRequest\x1a5.atunse.platform.v1.ResolveOrganizationAccessResponse\x12U\n" +
 	"\bGetGrant\x12#.atunse.platform.v1.GetGrantRequest\x1a$.atunse.platform.v1.GetGrantResponse\x12g\n" +
 	"\x0eGetAccessState\x12).atunse.platform.v1.GetAccessStateRequest\x1a*.atunse.platform.v1.GetAccessStateResponse\x12|\n" +
-	"\x15ListUserOrganizations\x120.atunse.platform.v1.ListUserOrganizationsRequest\x1a1.atunse.platform.v1.ListUserOrganizationsResponseB0Z.atunse-contracts/atunse/platform/v1;platformv1b\x06proto3"
+	"\x15ListUserOrganizations\x120.atunse.platform.v1.ListUserOrganizationsRequest\x1a1.atunse.platform.v1.ListUserOrganizationsResponseBIZGgithub.com/Atunse/atunse-contracts/gen/go/atunse/platform/v1;platformv1b\x06proto3"
 
 var (
 	file_atunse_platform_v1_platform_proto_rawDescOnce sync.Once

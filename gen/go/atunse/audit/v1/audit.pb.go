@@ -7,8 +7,8 @@
 package auditv1
 
 import (
-	v1 "atunse-contracts/atunse/core/v1"
-	v11 "atunse-contracts/atunse/events/v1"
+	v1 "github.com/Atunse/atunse-contracts/gen/go/atunse/core/v1"
+	v11 "github.com/Atunse/atunse-contracts/gen/go/atunse/events/v1"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	timestamppb "google.golang.org/protobuf/types/known/timestamppb"
@@ -648,7 +648,7 @@ const file_atunse_audit_v1_audit_proto_rawDesc = "" +
 	"\vAppendEvent\x12#.atunse.audit.v1.AppendEventRequest\x1a$.atunse.audit.v1.AppendEventResponse\x12U\n" +
 	"\n" +
 	"ListEvents\x12\".atunse.audit.v1.ListEventsRequest\x1a#.atunse.audit.v1.ListEventsResponse\x12X\n" +
-	"\vVerifyChain\x12#.atunse.audit.v1.VerifyChainRequest\x1a$.atunse.audit.v1.VerifyChainResponseB*Z(atunse-contracts/atunse/audit/v1;auditv1b\x06proto3"
+	"\vVerifyChain\x12#.atunse.audit.v1.VerifyChainRequest\x1a$.atunse.audit.v1.VerifyChainResponseBCZAgithub.com/Atunse/atunse-contracts/gen/go/atunse/audit/v1;auditv1b\x06proto3"
 
 var (
 	file_atunse_audit_v1_audit_proto_rawDescOnce sync.Once

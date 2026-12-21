@@ -6,7 +6,7 @@ import "atunse/cases/v1/types.proto";
 import "atunse/core/v1/types.proto";
 import "google/protobuf/timestamp.proto";
 
-option go_package = "atunse-contracts/atunse/agent/v1;agentv1";
+option go_package = "github.com/Atunse/atunse-contracts/gen/go/atunse/agent/v1;agentv1";
 
 // Runner messages are internal payloads used by Control Plane runner adapters.
 // They are not a customer-facing API or a standalone RPC service.

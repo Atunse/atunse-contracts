@@ -7,7 +7,7 @@
 package platformv1
 
 import (
-	v1 "atunse-contracts/atunse/core/v1"
+	v1 "github.com/Atunse/atunse-contracts/gen/go/atunse/core/v1"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	timestamppb "google.golang.org/protobuf/types/known/timestamppb"
@@ -3252,7 +3252,7 @@ const file_atunse_platform_v1_waitlist_proto_rawDesc = "" +
 	"\x0eGetLeaderboard\x12).atunse.platform.v1.GetLeaderboardRequest\x1a*.atunse.platform.v1.GetLeaderboardResponse\x12p\n" +
 	"\x11ListWaitlistTasks\x12,.atunse.platform.v1.ListWaitlistTasksRequest\x1a-.atunse.platform.v1.ListWaitlistTasksResponse\x12s\n" +
 	"\x12SubmitWaitlistTask\x12-.atunse.platform.v1.SubmitWaitlistTaskRequest\x1a..atunse.platform.v1.SubmitWaitlistTaskResponse\x12|\n" +
-	"\x15UpdateWaitlistProfile\x120.atunse.platform.v1.UpdateWaitlistProfileRequest\x1a1.atunse.platform.v1.UpdateWaitlistProfileResponseB0Z.atunse-contracts/atunse/platform/v1;platformv1b\x06proto3"
+	"\x15UpdateWaitlistProfile\x120.atunse.platform.v1.UpdateWaitlistProfileRequest\x1a1.atunse.platform.v1.UpdateWaitlistProfileResponseBIZGgithub.com/Atunse/atunse-contracts/gen/go/atunse/platform/v1;platformv1b\x06proto3"
 
 var (
 	file_atunse_platform_v1_waitlist_proto_rawDescOnce sync.Once

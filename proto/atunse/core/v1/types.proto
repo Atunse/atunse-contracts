@@ -5,7 +5,7 @@ package atunse.core.v1;
 import "google/protobuf/descriptor.proto";
 import "google/protobuf/timestamp.proto";
 
-option go_package = "atunse-contracts/atunse/core/v1;corev1";
+option go_package = "github.com/Atunse/atunse-contracts/gen/go/atunse/core/v1;corev1";
 
 extend google.protobuf.FieldOptions {
   bool sensitive = 51001;

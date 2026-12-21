@@ -26,14 +26,14 @@ from atunse.core.v1 import types_pb2 as atunse_dot_core_dot_v1_dot_types__pb2
 from atunse.notification.v1 import notification_pb2 as atunse_dot_notification_dot_v1_dot_notification__pb2
 
 
-DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n atunse/auth/v1/preferences.proto\x12\x0e\x61tunse.auth.v1\x1a\x1a\x61tunse/core/v1/types.proto\x1a)atunse/notification/v1/notification.proto\"Z\n!GetNotificationPreferencesRequest\x12\x35\n\x07user_id\x18\x01 \x01(\x0b\x32\x16.atunse.core.v1.UserIdB\x04\xc8\xf3\x18\x01R\x06userId\"w\n\"GetNotificationPreferencesResponse\x12Q\n\x0bpreferences\x18\x01 \x01(\x0b\x32/.atunse.notification.v1.NotificationPreferencesR\x0bpreferences2\xa6\x01\n\x1eNotificationPreferencesService\x12\x83\x01\n\x1aGetNotificationPreferences\x12\x31.atunse.auth.v1.GetNotificationPreferencesRequest\x1a\x32.atunse.auth.v1.GetNotificationPreferencesResponseB(Z&atunse-contracts/atunse/auth/v1;authv1b\x06proto3')
+DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n atunse/auth/v1/preferences.proto\x12\x0e\x61tunse.auth.v1\x1a\x1a\x61tunse/core/v1/types.proto\x1a)atunse/notification/v1/notification.proto\"Z\n!GetNotificationPreferencesRequest\x12\x35\n\x07user_id\x18\x01 \x01(\x0b\x32\x16.atunse.core.v1.UserIdB\x04\xc8\xf3\x18\x01R\x06userId\"w\n\"GetNotificationPreferencesResponse\x12Q\n\x0bpreferences\x18\x01 \x01(\x0b\x32/.atunse.notification.v1.NotificationPreferencesR\x0bpreferences2\xa6\x01\n\x1eNotificationPreferencesService\x12\x83\x01\n\x1aGetNotificationPreferences\x12\x31.atunse.auth.v1.GetNotificationPreferencesRequest\x1a\x32.atunse.auth.v1.GetNotificationPreferencesResponseBAZ?github.com/Atunse/atunse-contracts/gen/go/atunse/auth/v1;authv1b\x06proto3')
 
 _globals = globals()
 _builder.BuildMessageAndEnumDescriptors(DESCRIPTOR, _globals)
 _builder.BuildTopDescriptorsAndMessages(DESCRIPTOR, 'atunse.auth.v1.preferences_pb2', _globals)
 if not _descriptor._USE_C_DESCRIPTORS:
   _globals['DESCRIPTOR']._loaded_options = None
-  _globals['DESCRIPTOR']._serialized_options = b'Z&atunse-contracts/atunse/auth/v1;authv1'
+  _globals['DESCRIPTOR']._serialized_options = b'Z?github.com/Atunse/atunse-contracts/gen/go/atunse/auth/v1;authv1'
   _globals['_GETNOTIFICATIONPREFERENCESREQUEST'].fields_by_name['user_id']._loaded_options = None
   _globals['_GETNOTIFICATIONPREFERENCESREQUEST'].fields_by_name['user_id']._serialized_options = b'\310\363\030\001'
   _globals['_GETNOTIFICATIONPREFERENCESREQUEST']._serialized_start=123

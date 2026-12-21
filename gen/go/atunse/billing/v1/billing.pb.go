@@ -7,7 +7,7 @@
 package billingv1
 
 import (
-	v1 "atunse-contracts/atunse/core/v1"
+	v1 "github.com/Atunse/atunse-contracts/gen/go/atunse/core/v1"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	durationpb "google.golang.org/protobuf/types/known/durationpb"
@@ -2712,7 +2712,7 @@ const file_atunse_billing_v1_billing_proto_rawDesc = "" +
 	"\x13RevokeCreditRequest\x12-.atunse.billing.v1.RevokeCreditRequestRequest\x1a..atunse.billing.v1.RevokeCreditRequestResponse\x12n\n" +
 	"\x11ListCreditHistory\x12+.atunse.billing.v1.ListCreditHistoryRequest\x1a,.atunse.billing.v1.ListCreditHistoryResponse\x12k\n" +
 	"\x10GetWalletSummary\x12*.atunse.billing.v1.GetWalletSummaryRequest\x1a+.atunse.billing.v1.GetWalletSummaryResponse\x12n\n" +
-	"\x11GrantPromoCredits\x12+.atunse.billing.v1.GrantPromoCreditsRequest\x1a,.atunse.billing.v1.GrantPromoCreditsResponseB.Z,atunse-contracts/atunse/billing/v1;billingv1b\x06proto3"
+	"\x11GrantPromoCredits\x12+.atunse.billing.v1.GrantPromoCreditsRequest\x1a,.atunse.billing.v1.GrantPromoCreditsResponseBGZEgithub.com/Atunse/atunse-contracts/gen/go/atunse/billing/v1;billingv1b\x06proto3"
 
 var (
 	file_atunse_billing_v1_billing_proto_rawDescOnce sync.Once

@@ -7,7 +7,7 @@
 package casesv1
 
 import (
-	v1 "atunse-contracts/atunse/core/v1"
+	v1 "github.com/Atunse/atunse-contracts/gen/go/atunse/core/v1"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	timestamppb "google.golang.org/protobuf/types/known/timestamppb"
@@ -1303,7 +1303,7 @@ const file_atunse_cases_v1_types_proto_rawDesc = "" +
 	"\x17GRANT_STATE_UNSPECIFIED\x10\x00\x12\x16\n" +
 	"\x12GRANT_STATE_ACTIVE\x10\x01\x12\x17\n" +
 	"\x13GRANT_STATE_EXPIRED\x10\x02\x12\x17\n" +
-	"\x13GRANT_STATE_REVOKED\x10\x03B*Z(atunse-contracts/atunse/cases/v1;casesv1b\x06proto3"
+	"\x13GRANT_STATE_REVOKED\x10\x03BCZAgithub.com/Atunse/atunse-contracts/gen/go/atunse/cases/v1;casesv1b\x06proto3"
 
 var (
 	file_atunse_cases_v1_types_proto_rawDescOnce sync.Once

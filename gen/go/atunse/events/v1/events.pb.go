@@ -7,8 +7,8 @@
 package eventsv1
 
 import (
-	v1 "atunse-contracts/atunse/cases/v1"
-	v11 "atunse-contracts/atunse/core/v1"
+	v1 "github.com/Atunse/atunse-contracts/gen/go/atunse/cases/v1"
+	v11 "github.com/Atunse/atunse-contracts/gen/go/atunse/core/v1"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	timestamppb "google.golang.org/protobuf/types/known/timestamppb"
@@ -2735,7 +2735,7 @@ const file_atunse_events_v1_events_proto_rawDesc = "" +
 	"\rAuthActorType\x12\x1f\n" +
 	"\x1bAUTH_ACTOR_TYPE_UNSPECIFIED\x10\x00\x12\x18\n" +
 	"\x14AUTH_ACTOR_TYPE_USER\x10\x01\x12\x19\n" +
-	"\x15AUTH_ACTOR_TYPE_STAFF\x10\x02B,Z*atunse-contracts/atunse/events/v1;eventsv1b\x06proto3"
+	"\x15AUTH_ACTOR_TYPE_STAFF\x10\x02BEZCgithub.com/Atunse/atunse-contracts/gen/go/atunse/events/v1;eventsv1b\x06proto3"
 
 var (
 	file_atunse_events_v1_events_proto_rawDescOnce sync.Once
