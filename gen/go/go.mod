@@ -1,4 +1,4 @@
-module atunse-contracts
+module github.com/Atunse/atunse-contracts/gen/go
 
 go 1.27.0
 
