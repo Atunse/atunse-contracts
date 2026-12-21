@@ -1,0 +1,125 @@
+name: Publish contracts
+
+# Trigger: push a semver tag, e.g. v0.2.0
+# Required secrets (set in GitHub repo settings -> Secrets -> Actions):
+#   NPM_TOKEN    -- npm automation token with publish access to @jamesadewara scope
+#   PYPI_TOKEN   -- PyPI API token for atunse-contracts
+
+on:
+  push:
+    tags:
+      - 'v[0-9]+.[0-9]+.[0-9]+'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Dry run (skip actual publish)'
+        required: false
+        default: 'true'
+
+permissions:
+  contents: read
+  id-token: write   # needed for PyPI trusted publisher
+
+jobs:
+  build-and-publish:
+    runs-on: ubuntu-latest
+    environment: release
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      # ---- toolchain setup ----
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: gen/go/go.mod
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.33.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: pnpm
+          cache-dependency-path: gen/ts/pnpm-lock.yaml
+          registry-url: 'https://registry.npmjs.org'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: 0.13.13
+      - name: Install Buf
+        run: |
+          go install github.com/bufbuild/buf/cmd/buf@v1.76.0
+          echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
+
+      # ---- derive version from tag ----
+      - name: Derive version
+        id: version
+        run: |
+          if [[ "$GITHUB_REF" == refs/tags/* ]]; then
+            VERSION="${GITHUB_REF_NAME#v}"
+          else
+            VERSION="0.0.0-dev"
+          fi
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "Publishing version $VERSION"
+
+      # ---- validate everything passes ----
+      - name: Validate contracts
+        run: make lint breaking generate test
+
+      # ---- stamp version into package manifests ----
+      - name: Stamp version (TypeScript)
+        run: |
+          cd gen/ts
+          node -e "
+            const fs = require('fs');
+            const pkg = JSON.parse(fs.readFileSync('package.json', 'utf8'));
+            pkg.version = '${{ steps.version.outputs.version }}';
+            fs.writeFileSync('package.json', JSON.stringify(pkg, null, 2) + '\n');
+          "
+
+      - name: Stamp version (Python)
+        run: |
+          cd gen/python
+          sed -i 's/^version = .*/version = "${{ steps.version.outputs.version }}"/' pyproject.toml
+
+      # ---- build ----
+      - name: Build TypeScript package
+        run: cd gen/ts && pnpm install --frozen-lockfile && pnpm run build
+
+      - name: Build Python wheel
+        run: uv build --directory gen/python
+
+      # ---- publish npm ----
+      - name: Publish to npm
+        if: ${{ github.event.inputs.dry_run != 'true' }}
+        run: |
+          cd gen/ts
+          pnpm publish --no-git-checks --access public
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+
+      - name: Dry-run npm pack
+        if: ${{ github.event.inputs.dry_run == 'true' }}
+        run: cd gen/ts && pnpm pack --dry-run
+
+      # ---- publish PyPI ----
+      - name: Publish to PyPI
+        if: ${{ github.event.inputs.dry_run != 'true' }}
+        uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          packages-dir: gen/python/dist
+          password: ${{ secrets.PYPI_TOKEN }}
+
+      - name: Dry-run PyPI (show dist)
+        if: ${{ github.event.inputs.dry_run == 'true' }}
+        run: ls -lh gen/python/dist/
+
+      # ---- Go module: tag is enough (proxy.golang.org fetches by tag) ----
+      - name: Note Go module
+        run: |
+          echo "Go module: github.com/jamesadewara/atunse-contracts/gen/go@v${{ steps.version.outputs.version }}"
+          echo "Consumers add: require github.com/jamesadewara/atunse-contracts/gen/go v${{ steps.version.outputs.version }}"

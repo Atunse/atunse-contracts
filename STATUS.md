@@ -61,8 +61,15 @@ Last updated: 2026-12-15
   endpoint is provisioned.
 
 ## Blocked
-- Publishing: read-only npm and PyPI registry lookups for the exact package names returned 404 on 2026-12-09; this confirms they are not currently published, but not that the names are available or owned by the intended publisher. Trusted publisher/provenance configuration and release approval remain unverified.
-- Live staging checks: staging endpoints, per-service tokens, and a staging media UUID are not configured.
+- Publishing: publish workflow (`publish.yml`) and local pre-release check script
+  (`scripts/publish-local-check.ps1`) are now in place. Two GitHub Actions
+  secrets must be added before the first tag push will publish:
+  `NPM_TOKEN` (npm automation token with publish access to `@jamesadewara` scope)
+  and `PYPI_TOKEN` (PyPI API token). Both are set in GitHub repo Settings ->
+  Secrets -> Actions. Once added, push a tag (`git tag v0.1.0 && git push origin v0.1.0`)
+  to trigger the publish workflow.
+- Live staging checks: staging endpoints, per-service tokens, and a staging
+  media UUID are not configured.
 
 ## Decisions made (link ADRs)
 - [ADR 001: Auth-issued organization-scoped tokens](docs/adr/001-auth-organization-token-selection.md)

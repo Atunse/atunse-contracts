@@ -1,9 +1,10 @@
 {
-  "version": "1.0",
+  "version": "1.1",
+  "_comment": "v1.1 adds individual check tool entries matching the MCP server in atunse-gateway (see internal/mcp/tools.go). The gateway.public_check entry is kept for backward compatibility but the agent should use the specific tool names.",
   "tools": [
     {
       "name": "gateway.public_check",
-      "description": "Run a public read-only network check (DNS, TLS, HTTP, MX, SPF, DKIM, DMARC) against a hostname. No credentials required. Used for free triage.",
+      "description": "Run a public read-only network check (DNS, TLS, HTTP, MX, SPF, DKIM, DMARC) against a hostname. No credentials required. Used for free triage. Prefer the specific tool names (dns.a_lookup, mail.spf_lookup, etc.) over this generic entry.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -19,6 +20,91 @@
           }
         },
         "required": ["hostname", "kind"],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "dns.a_lookup",
+      "description": "Look up A and AAAA records for a domain.",
+      "inputSchema": {
+        "type": "object",
+        "required": ["hostname"],
+        "properties": {
+          "hostname": {"type": "string", "description": "Domain to look up.", "maxLength": 253}
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "dns.mx_lookup",
+      "description": "Look up MX records for a domain.",
+      "inputSchema": {
+        "type": "object",
+        "required": ["hostname"],
+        "properties": {
+          "hostname": {"type": "string", "description": "Domain to look up.", "maxLength": 253}
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "mail.spf_lookup",
+      "description": "Check the SPF record for a domain.",
+      "inputSchema": {
+        "type": "object",
+        "required": ["hostname"],
+        "properties": {
+          "hostname": {"type": "string", "description": "Domain to check.", "maxLength": 253}
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "mail.dmarc_lookup",
+      "description": "Check the DMARC policy for a domain.",
+      "inputSchema": {
+        "type": "object",
+        "required": ["hostname"],
+        "properties": {
+          "hostname": {"type": "string", "description": "Domain to check.", "maxLength": 253}
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "mail.dkim_lookup",
+      "description": "Check the DKIM public key for a domain and selector.",
+      "inputSchema": {
+        "type": "object",
+        "required": ["hostname", "selector"],
+        "properties": {
+          "hostname": {"type": "string", "description": "Domain to check.", "maxLength": 253},
+          "selector": {"type": "string", "description": "DKIM selector (e.g. google, default).", "maxLength": 128}
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "tls.certificate_check",
+      "description": "Check TLS certificate validity, expiry and hostname coverage.",
+      "inputSchema": {
+        "type": "object",
+        "required": ["hostname"],
+        "properties": {
+          "hostname": {"type": "string", "description": "Hostname to check.", "maxLength": 253}
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "http.reachability",
+      "description": "Check HTTP/HTTPS reachability and redirect chain for a hostname.",
+      "inputSchema": {
+        "type": "object",
+        "required": ["hostname"],
+        "properties": {
+          "hostname": {"type": "string", "description": "Hostname to check.", "maxLength": 253}
+        },
         "additionalProperties": false
       }
     },
