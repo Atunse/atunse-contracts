@@ -5,7 +5,7 @@ package atunse.platform.v1;
 import "atunse/core/v1/types.proto";
 import "google/protobuf/timestamp.proto";
 
-option go_package = "github.com/jamesadewara/atunse-contracts/gen/go/atunse/platform/v1;platformv1";
+option go_package = "atunse-contracts/atunse/platform/v1;platformv1";
 
 enum IdentityRealm {
   IDENTITY_REALM_UNSPECIFIED = 0;
@@ -25,6 +25,17 @@ enum TokenScope {
   TOKEN_SCOPE_ORGANIZATION = 2;
 }
 
+// AccessState is the platform-wide admission state carried in customer tokens.
+// Waitlisted users may call only waitlist endpoints; services must re-check on
+// token refresh or through GetAccessState so admission takes effect quickly.
+// Admitted users never return to WAITLISTED; suspension is a separate state.
+enum AccessState {
+  ACCESS_STATE_UNSPECIFIED = 0;
+  ACCESS_STATE_WAITLISTED = 1;
+  ACCESS_STATE_ACTIVE = 2;
+  ACCESS_STATE_SUSPENDED = 3;
+}
+
 message TokenClaims {
   string issuer = 1;
   string audience = 2;
@@ -39,6 +50,8 @@ message TokenClaims {
   atunse.core.v1.CaseId case_id = 11;
   // Required for customer/staff access tokens; see TokenScope invariants.
   TokenScope token_scope = 12;
+  // Admission state for customer-realm tokens; UNSPECIFIED for staff/service.
+  AccessState access_state = 13;
 }
 
 message CheckPermissionRequest {
@@ -52,6 +65,43 @@ message CheckPermissionResponse {
   bool allowed = 1;
   string policy_version = 2;
   google.protobuf.Timestamp evaluated_at = 3;
+}
+
+// IssueServiceDelegationRequest asks Platform to exchange an organization-
+// scoped user permission for one narrowly scoped, service-to-service grant.
+// Platform derives the organization and actor from user_access_token; callers
+// must not supply org_id or caller_service_id.
+message IssueServiceDelegationRequest {
+  string user_access_token = 1 [(atunse.core.v1.sensitive) = true];
+  string audience = 2;
+  string source_permission_key = 3;
+  string delegated_permission_key = 4;
+  string resource_type = 5;
+  string resource_id = 6 [(atunse.core.v1.sensitive) = true];
+}
+
+message IssueServiceDelegationResponse {
+  string delegation_token = 1 [(atunse.core.v1.sensitive) = true];
+  google.protobuf.Timestamp expires_at = 2;
+}
+
+// ServiceDelegationClaims is the payload of a Platform-signed RS256 JWT.
+// Protobuf JSON names match JWT claims; issued_at_unix_seconds and
+// expires_at_unix_seconds are NumericDate seconds. The token lifetime is at
+// most 120 seconds. Downstream services must also bind sub to the verified
+// caller mTLS identity and enforce the exact audience, permission and resource.
+message ServiceDelegationClaims {
+  string issuer = 1 [json_name = "iss"];
+  string audience = 2 [json_name = "aud"];
+  string caller_service_id = 3 [json_name = "sub"];
+  string actor_user_id = 4 [json_name = "actor_sub"];
+  string org_id = 5;
+  string permission = 6 [json_name = "scope"];
+  string resource_type = 7;
+  string resource_id = 8;
+  string token_id = 9 [json_name = "jti"];
+  int64 issued_at_unix_seconds = 10 [json_name = "iat"];
+  int64 expires_at_unix_seconds = 11 [json_name = "exp"];
 }
 
 message GetMembershipRequest {
@@ -71,6 +121,22 @@ message Membership {
 
 message GetMembershipResponse {
   Membership membership = 1;
+}
+
+message ListUserOrganizationsRequest {
+  atunse.core.v1.UserId user_id = 1;
+}
+
+message Organization {
+  atunse.core.v1.OrgId org_id = 1;
+  string name = 2;
+  string slug = 3;
+  bool active = 4;
+  google.protobuf.Timestamp created_at = 5;
+}
+
+message ListUserOrganizationsResponse {
+  repeated Organization organizations = 1;
 }
 
 // org_id is an untrusted organization selector. Platform must verify an active
@@ -98,9 +164,25 @@ message GetGrantResponse {
   bool revoked = 7;
 }
 
+// GetAccessStateRequest asks Platform for the current admission state of a
+// user. Services that enforce access (control-plane, billing, media) call this
+// when a token's access_state claim is stale or missing, so admission and
+// suspension take effect without waiting for token expiry.
+message GetAccessStateRequest {
+  atunse.core.v1.UserId user_id = 1;
+}
+
+message GetAccessStateResponse {
+  AccessState access_state = 1;
+  google.protobuf.Timestamp evaluated_at = 2;
+}
+
 service AuthorizationService {
   rpc CheckPermission(CheckPermissionRequest) returns (CheckPermissionResponse);
+  rpc IssueServiceDelegation(IssueServiceDelegationRequest) returns (IssueServiceDelegationResponse);
   rpc GetMembership(GetMembershipRequest) returns (GetMembershipResponse);
   rpc ResolveOrganizationAccess(ResolveOrganizationAccessRequest) returns (ResolveOrganizationAccessResponse);
   rpc GetGrant(GetGrantRequest) returns (GetGrantResponse);
+  rpc GetAccessState(GetAccessStateRequest) returns (GetAccessStateResponse);
+  rpc ListUserOrganizations(ListUserOrganizationsRequest) returns (ListUserOrganizationsResponse);
 }

@@ -36,6 +36,10 @@
       "types": "./dist/openapi-media.d.ts",
       "import": "./dist/openapi-media.js"
     },
+    "./openapi/notification": {
+      "types": "./dist/openapi-notification.d.ts",
+      "import": "./dist/openapi-notification.js"
+    },
     "./proto/*": {
       "types": "./dist/atunse/*.d.ts",
       "import": "./dist/atunse/*.js"
@@ -46,7 +50,7 @@
   },
   "sideEffects": false,
   "scripts": {
-    "codegen:openapi": "openapi-typescript ../../openapi/control-plane.yaml -o openapi-control-plane.ts && openapi-typescript ../../openapi/platform.yaml -o openapi-platform.ts && openapi-typescript ../../openapi/media.yaml -o openapi-media.ts",
+    "codegen:openapi": "openapi-typescript ../../openapi/control-plane.yaml -o openapi-control-plane.ts && openapi-typescript ../../openapi/platform.yaml -o openapi-platform.ts && openapi-typescript ../../openapi/media.yaml -o openapi-media.ts && openapi-typescript ../../openapi/notification.yaml -o openapi-notification.ts",
     "typecheck": "tsc --noEmit",
     "build": "tsc --project tsconfig.build.json",
     "test:staging": "pnpm run build && node ../../scripts/run-staging-contract-tests.mjs",

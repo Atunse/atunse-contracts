@@ -7,7 +7,7 @@ import (
 	"time"
 
 	"connectrpc.com/connect/v2"
-	platformv1 "github.com/jamesadewara/atunse-contracts/gen/go/atunse/platform/v1"
+	platformv1 "atunse-contracts/atunse/platform/v1"
 )
 
 type claimsKey struct{}

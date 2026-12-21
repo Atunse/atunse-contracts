@@ -43,3 +43,47 @@ components:
           type: string
           pattern: "^[A-Z]{3}$"
       additionalProperties: false
+    NotificationType:
+      type: string
+      enum:
+        - approval_required
+        - case_completed
+        - access_expiring
+        - payment_received
+        - gift_received
+        - low_balance
+    NotificationChannelPreferences:
+      type: object
+      description: >
+        Per-event channel opt-ins. New users default to email and in-app enabled
+        and push disabled for each supported event type.
+      required: [email, push, inApp]
+      properties:
+        email:
+          type: boolean
+        push:
+          type: boolean
+        inApp:
+          type: boolean
+      additionalProperties: false
+    NotificationPreference:
+      type: object
+      required: [type, channels]
+      properties:
+        type:
+          $ref: "#/components/schemas/NotificationType"
+        channels:
+          $ref: "#/components/schemas/NotificationChannelPreferences"
+      additionalProperties: false
+    NotificationPreferences:
+      type: object
+      required: [preferences]
+      description: Contains each supported notification type exactly once.
+      properties:
+        preferences:
+          type: array
+          minItems: 6
+          maxItems: 6
+          items:
+            $ref: "#/components/schemas/NotificationPreference"
+      additionalProperties: false

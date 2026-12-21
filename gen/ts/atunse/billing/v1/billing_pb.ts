@@ -4,17 +4,17 @@
 
 import type { GenEnum, GenFile, GenMessage, GenService } from "@bufbuild/protobuf/codegenv1";
 import { enumDesc, fileDesc, messageDesc, serviceDesc } from "@bufbuild/protobuf/codegenv1";
-import type { CaseId, HoldId, Money, OrgId, PaymentId, QuoteId } from "../../core/v1/types_pb";
+import type { CaseId, HoldId, Money, OrgId, PageInfo, PageRequest, PaymentId, QuoteId, UserId } from "../../core/v1/types_pb";
 import { file_atunse_core_v1_types } from "../../core/v1/types_pb";
-import type { Timestamp } from "@bufbuild/protobuf/wkt";
-import { file_google_protobuf_timestamp } from "@bufbuild/protobuf/wkt";
+import type { Duration, Timestamp } from "@bufbuild/protobuf/wkt";
+import { file_google_protobuf_duration, file_google_protobuf_timestamp } from "@bufbuild/protobuf/wkt";
 import type { Message } from "@bufbuild/protobuf";
 
 /**
  * Describes the file atunse/billing/v1/billing.proto.
  */
 export const file_atunse_billing_v1_billing: GenFile = /*@__PURE__*/
-  fileDesc("Ch9hdHVuc2UvYmlsbGluZy92MS9iaWxsaW5nLnByb3RvEhFhdHVuc2UuYmlsbGluZy52MSJOCgxRdW90ZVJlcXVlc3QSJwoHY2FzZV9pZBgBIAEoCzIWLmF0dW5zZS5jb3JlLnYxLkNhc2VJZBIVCg1wcm9ibGVtX2NsYXNzGAIgASgJIrgBCg1RdW90ZVJlc3BvbnNlEikKCHF1b3RlX2lkGAEgASgLMhcuYXR1bnNlLmNvcmUudjEuUXVvdGVJZBIlCgZhbW91bnQYAiABKAsyFS5hdHVuc2UuY29yZS52MS5Nb25leRIuCgpleHBpcmVzX2F0GAMgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIlCgZvcmdfaWQYBCABKAsyFS5hdHVuc2UuY29yZS52MS5PcmdJZCJdChFDcmVhdGVIb2xkUmVxdWVzdBIpCghxdW90ZV9pZBgBIAEoCzIXLmF0dW5zZS5jb3JlLnYxLlF1b3RlSWQSHQoPaWRlbXBvdGVuY3lfa2V5GAIgASgJQgTI8xgBIugBChJDcmVhdGVIb2xkUmVzcG9uc2USJwoHaG9sZF9pZBgBIAEoCzIWLmF0dW5zZS5jb3JlLnYxLkhvbGRJZBIlCgZhbW91bnQYAiABKAsyFS5hdHVuc2UuY29yZS52MS5Nb25leRIrCgVzdGF0ZRgDIAEoDjIcLmF0dW5zZS5iaWxsaW5nLnYxLkhvbGRTdGF0ZRIuCgpleHBpcmVzX2F0GAQgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIlCgZvcmdfaWQYBSABKAsyFS5hdHVuc2UuY29yZS52MS5PcmdJZCK5AQoTQ2FwdHVyZUhvbGRSZXNwb25zZRInCgdob2xkX2lkGAEgASgLMhYuYXR1bnNlLmNvcmUudjEuSG9sZElkEiUKBmFtb3VudBgCIAEoCzIVLmF0dW5zZS5jb3JlLnYxLk1vbmV5EisKBXN0YXRlGAMgASgOMhwuYXR1bnNlLmJpbGxpbmcudjEuSG9sZFN0YXRlEiUKBm9yZ19pZBgEIAEoCzIVLmF0dW5zZS5jb3JlLnYxLk9yZ0lkIrkBChNSZWxlYXNlSG9sZFJlc3BvbnNlEicKB2hvbGRfaWQYASABKAsyFi5hdHVuc2UuY29yZS52MS5Ib2xkSWQSJQoGYW1vdW50GAIgASgLMhUuYXR1bnNlLmNvcmUudjEuTW9uZXkSKwoFc3RhdGUYAyABKA4yHC5hdHVuc2UuYmlsbGluZy52MS5Ib2xkU3RhdGUSJQoGb3JnX2lkGAQgASgLMhUuYXR1bnNlLmNvcmUudjEuT3JnSWQiigEKEkNhcHR1cmVIb2xkUmVxdWVzdBInCgdob2xkX2lkGAEgASgLMhYuYXR1bnNlLmNvcmUudjEuSG9sZElkEiwKDWFjdHVhbF9hbW91bnQYAiABKAsyFS5hdHVuc2UuY29yZS52MS5Nb25leRIdCg9pZGVtcG90ZW5jeV9rZXkYAyABKAlCBMjzGAEicgoSUmVsZWFzZUhvbGRSZXF1ZXN0EicKB2hvbGRfaWQYASABKAsyFi5hdHVuc2UuY29yZS52MS5Ib2xkSWQSFAoGcmVhc29uGAIgASgJQgTI8xgBEh0KD2lkZW1wb3RlbmN5X2tleRgDIAEoCUIEyPMYASKhAQoUUmVmdW5kUGF5bWVudFJlcXVlc3QSLQoKcGF5bWVudF9pZBgBIAEoCzIZLmF0dW5zZS5jb3JlLnYxLlBheW1lbnRJZBIlCgZhbW91bnQYAiABKAsyFS5hdHVuc2UuY29yZS52MS5Nb25leRIUCgZyZWFzb24YAyABKAlCBMjzGAESHQoPaWRlbXBvdGVuY3lfa2V5GAQgASgJQgTI8xgBIngKFVJlZnVuZFBheW1lbnRSZXNwb25zZRIRCglyZWZ1bmRfaWQYASABKAkSJQoGYW1vdW50GAIgASgLMhUuYXR1bnNlLmNvcmUudjEuTW9uZXkSJQoGb3JnX2lkGAMgASgLMhUuYXR1bnNlLmNvcmUudjEuT3JnSWQiFgoUV2FsbGV0QmFsYW5jZVJlcXVlc3QijQEKFVdhbGxldEJhbGFuY2VSZXNwb25zZRIoCglhdmFpbGFibGUYASABKAsyFS5hdHVuc2UuY29yZS52MS5Nb25leRIjCgRoZWxkGAIgASgLMhUuYXR1bnNlLmNvcmUudjEuTW9uZXkSJQoGb3JnX2lkGAMgASgLMhUuYXR1bnNlLmNvcmUudjEuT3JnSWQqiAEKCUhvbGRTdGF0ZRIaChZIT0xEX1NUQVRFX1VOU1BFQ0lGSUVEEAASFQoRSE9MRF9TVEFURV9BQ1RJVkUQARIXChNIT0xEX1NUQVRFX0NBUFRVUkVEEAISFwoTSE9MRF9TVEFURV9SRUxFQVNFRBADEhYKEkhPTERfU1RBVEVfRVhQSVJFRBAEMrsECg5CaWxsaW5nU2VydmljZRJKCgVRdW90ZRIfLmF0dW5zZS5iaWxsaW5nLnYxLlF1b3RlUmVxdWVzdBogLmF0dW5zZS5iaWxsaW5nLnYxLlF1b3RlUmVzcG9uc2USWQoKQ3JlYXRlSG9sZBIkLmF0dW5zZS5iaWxsaW5nLnYxLkNyZWF0ZUhvbGRSZXF1ZXN0GiUuYXR1bnNlLmJpbGxpbmcudjEuQ3JlYXRlSG9sZFJlc3BvbnNlElwKC0NhcHR1cmVIb2xkEiUuYXR1bnNlLmJpbGxpbmcudjEuQ2FwdHVyZUhvbGRSZXF1ZXN0GiYuYXR1bnNlLmJpbGxpbmcudjEuQ2FwdHVyZUhvbGRSZXNwb25zZRJcCgtSZWxlYXNlSG9sZBIlLmF0dW5zZS5iaWxsaW5nLnYxLlJlbGVhc2VIb2xkUmVxdWVzdBomLmF0dW5zZS5iaWxsaW5nLnYxLlJlbGVhc2VIb2xkUmVzcG9uc2USYgoNUmVmdW5kUGF5bWVudBInLmF0dW5zZS5iaWxsaW5nLnYxLlJlZnVuZFBheW1lbnRSZXF1ZXN0GiguYXR1bnNlLmJpbGxpbmcudjEuUmVmdW5kUGF5bWVudFJlc3BvbnNlEmIKDVdhbGxldEJhbGFuY2USJy5hdHVuc2UuYmlsbGluZy52MS5XYWxsZXRCYWxhbmNlUmVxdWVzdBooLmF0dW5zZS5iaWxsaW5nLnYxLldhbGxldEJhbGFuY2VSZXNwb25zZUJNWktnaXRodWIuY29tL2phbWVzYWRld2FyYS9hdHVuc2UtY29udHJhY3RzL2dlbi9nby9hdHVuc2UvYmlsbGluZy92MTtiaWxsaW5ndjFiBnByb3RvMw", [file_atunse_core_v1_types, file_google_protobuf_timestamp]);
+  fileDesc("Ch9hdHVuc2UvYmlsbGluZy92MS9iaWxsaW5nLnByb3RvEhFhdHVuc2UuYmlsbGluZy52MSJOCgxRdW90ZVJlcXVlc3QSJwoHY2FzZV9pZBgBIAEoCzIWLmF0dW5zZS5jb3JlLnYxLkNhc2VJZBIVCg1wcm9ibGVtX2NsYXNzGAIgASgJIrgBCg1RdW90ZVJlc3BvbnNlEikKCHF1b3RlX2lkGAEgASgLMhcuYXR1bnNlLmNvcmUudjEuUXVvdGVJZBIlCgZhbW91bnQYAiABKAsyFS5hdHVuc2UuY29yZS52MS5Nb25leRIuCgpleHBpcmVzX2F0GAMgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIlCgZvcmdfaWQYBCABKAsyFS5hdHVuc2UuY29yZS52MS5PcmdJZCJdChFDcmVhdGVIb2xkUmVxdWVzdBIpCghxdW90ZV9pZBgBIAEoCzIXLmF0dW5zZS5jb3JlLnYxLlF1b3RlSWQSHQoPaWRlbXBvdGVuY3lfa2V5GAIgASgJQgTI8xgBIugBChJDcmVhdGVIb2xkUmVzcG9uc2USJwoHaG9sZF9pZBgBIAEoCzIWLmF0dW5zZS5jb3JlLnYxLkhvbGRJZBIlCgZhbW91bnQYAiABKAsyFS5hdHVuc2UuY29yZS52MS5Nb25leRIrCgVzdGF0ZRgDIAEoDjIcLmF0dW5zZS5iaWxsaW5nLnYxLkhvbGRTdGF0ZRIuCgpleHBpcmVzX2F0GAQgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIlCgZvcmdfaWQYBSABKAsyFS5hdHVuc2UuY29yZS52MS5PcmdJZCK5AQoTQ2FwdHVyZUhvbGRSZXNwb25zZRInCgdob2xkX2lkGAEgASgLMhYuYXR1bnNlLmNvcmUudjEuSG9sZElkEiUKBmFtb3VudBgCIAEoCzIVLmF0dW5zZS5jb3JlLnYxLk1vbmV5EisKBXN0YXRlGAMgASgOMhwuYXR1bnNlLmJpbGxpbmcudjEuSG9sZFN0YXRlEiUKBm9yZ19pZBgEIAEoCzIVLmF0dW5zZS5jb3JlLnYxLk9yZ0lkIrkBChNSZWxlYXNlSG9sZFJlc3BvbnNlEicKB2hvbGRfaWQYASABKAsyFi5hdHVuc2UuY29yZS52MS5Ib2xkSWQSJQoGYW1vdW50GAIgASgLMhUuYXR1bnNlLmNvcmUudjEuTW9uZXkSKwoFc3RhdGUYAyABKA4yHC5hdHVuc2UuYmlsbGluZy52MS5Ib2xkU3RhdGUSJQoGb3JnX2lkGAQgASgLMhUuYXR1bnNlLmNvcmUudjEuT3JnSWQiigEKEkNhcHR1cmVIb2xkUmVxdWVzdBInCgdob2xkX2lkGAEgASgLMhYuYXR1bnNlLmNvcmUudjEuSG9sZElkEiwKDWFjdHVhbF9hbW91bnQYAiABKAsyFS5hdHVuc2UuY29yZS52MS5Nb25leRIdCg9pZGVtcG90ZW5jeV9rZXkYAyABKAlCBMjzGAEicgoSUmVsZWFzZUhvbGRSZXF1ZXN0EicKB2hvbGRfaWQYASABKAsyFi5hdHVuc2UuY29yZS52MS5Ib2xkSWQSFAoGcmVhc29uGAIgASgJQgTI8xgBEh0KD2lkZW1wb3RlbmN5X2tleRgDIAEoCUIEyPMYASKhAQoUUmVmdW5kUGF5bWVudFJlcXVlc3QSLQoKcGF5bWVudF9pZBgBIAEoCzIZLmF0dW5zZS5jb3JlLnYxLlBheW1lbnRJZBIlCgZhbW91bnQYAiABKAsyFS5hdHVuc2UuY29yZS52MS5Nb25leRIUCgZyZWFzb24YAyABKAlCBMjzGAESHQoPaWRlbXBvdGVuY3lfa2V5GAQgASgJQgTI8xgBIngKFVJlZnVuZFBheW1lbnRSZXNwb25zZRIRCglyZWZ1bmRfaWQYASABKAkSJQoGYW1vdW50GAIgASgLMhUuYXR1bnNlLmNvcmUudjEuTW9uZXkSJQoGb3JnX2lkGAMgASgLMhUuYXR1bnNlLmNvcmUudjEuT3JnSWQiFgoUV2FsbGV0QmFsYW5jZVJlcXVlc3QijQEKFVdhbGxldEJhbGFuY2VSZXNwb25zZRIoCglhdmFpbGFibGUYASABKAsyFS5hdHVuc2UuY29yZS52MS5Nb25leRIjCgRoZWxkGAIgASgLMhUuYXR1bnNlLmNvcmUudjEuTW9uZXkSJQoGb3JnX2lkGAMgASgLMhUuYXR1bnNlLmNvcmUudjEuT3JnSWQiwwEKBFBhY2sSDwoHcGFja19pZBgBIAEoCRIMCgRuYW1lGAIgASgJEiUKBmNyZWRpdBgDIAEoCzIVLmF0dW5zZS5jb3JlLnYxLk1vbmV5EiQKBWJvbnVzGAQgASgLMhUuYXR1bnNlLmNvcmUudjEuTW9uZXkSJAoFcHJpY2UYBSABKAsyFS5hdHVuc2UuY29yZS52MS5Nb25leRIVCg12YWxpZGl0eV9kYXlzGAYgASgFEhIKCnNvcnRfb3JkZXIYByABKAUiLAoQTGlzdFBhY2tzUmVxdWVzdBIYChBpbmNsdWRlX2luYWN0aXZlGAEgASgIIjsKEUxpc3RQYWNrc1Jlc3BvbnNlEiYKBXBhY2tzGAEgAygLMhcuYXR1bnNlLmJpbGxpbmcudjEuUGFjayLzAQoLUGF5bWVudFZpZXcSLQoKcGF5bWVudF9pZBgBIAEoCzIZLmF0dW5zZS5jb3JlLnYxLlBheW1lbnRJZBIwCgZzdGF0dXMYAiABKA4yIC5hdHVuc2UuYmlsbGluZy52MS5QYXltZW50U3RhdHVzEhoKDGNoZWNrb3V0X3VybBgDIAEoCUIEyPMYARIlCgZhbW91bnQYBCABKAsyFS5hdHVuc2UuY29yZS52MS5Nb25leRIQCghjdXJyZW5jeRgFIAEoCRIuCgpjcmVhdGVkX2F0GAYgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcCJLChlDcmVhdGVQYWNrUHVyY2hhc2VSZXF1ZXN0Eg8KB3BhY2tfaWQYASABKAkSHQoPaWRlbXBvdGVuY3lfa2V5GAIgASgJQgTI8xgBInQKGkNyZWF0ZVBhY2tQdXJjaGFzZVJlc3BvbnNlEi8KB3BheW1lbnQYASABKAsyHi5hdHVuc2UuYmlsbGluZy52MS5QYXltZW50VmlldxIlCgZvcmdfaWQYAiABKAsyFS5hdHVuc2UuY29yZS52MS5PcmdJZCJJChhHZXRQdXJjaGFzZVN0YXR1c1JlcXVlc3QSLQoKcGF5bWVudF9pZBgBIAEoCzIZLmF0dW5zZS5jb3JlLnYxLlBheW1lbnRJZCKFAQoZR2V0UHVyY2hhc2VTdGF0dXNSZXNwb25zZRIvCgdwYXltZW50GAEgASgLMh4uYXR1bnNlLmJpbGxpbmcudjEuUGF5bWVudFZpZXcSEAoIY3JlZGl0ZWQYAiABKAgSJQoGb3JnX2lkGAMgASgLMhUuYXR1bnNlLmNvcmUudjEuT3JnSWQi0AEKEUNyZWF0ZUdpZnRSZXF1ZXN0Ei8KEHJlY2lwaWVudF9vcmdfaWQYASABKAsyFS5hdHVuc2UuY29yZS52MS5PcmdJZBIlCgZhbW91bnQYAiABKAsyFS5hdHVuc2UuY29yZS52MS5Nb25leRIZCgtwYXllcl9sYWJlbBgDIAEoCUIEyPMYARISCgRub3RlGAQgASgJQgTI8xgBEhUKDXNlbmRlcl9oaWRkZW4YBSABKAgSHQoPaWRlbXBvdGVuY3lfa2V5GAYgASgJQgTI8xgBIugBCghHaWZ0VmlldxIPCgdnaWZ0X2lkGAEgASgJEisKDHBheWVyX29yZ19pZBgCIAEoCzIVLmF0dW5zZS5jb3JlLnYxLk9yZ0lkEi8KEHJlY2lwaWVudF9vcmdfaWQYAyABKAsyFS5hdHVuc2UuY29yZS52MS5PcmdJZBIOCgZzdGF0dXMYBCABKAkSGQoLcGF5ZXJfbGFiZWwYBSABKAlCBMjzGAESEgoEbm90ZRgGIAEoCUIEyPMYARIuCgpjcmVhdGVkX2F0GAcgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcCKXAQoSQ3JlYXRlR2lmdFJlc3BvbnNlEikKBGdpZnQYASABKAsyGy5hdHVuc2UuYmlsbGluZy52MS5HaWZ0VmlldxIvCgdwYXltZW50GAIgASgLMh4uYXR1bnNlLmJpbGxpbmcudjEuUGF5bWVudFZpZXcSJQoGb3JnX2lkGAMgASgLMhUuYXR1bnNlLmNvcmUudjEuT3JnSWQi+wEKDUNyZWRpdFJlcXVlc3QSGQoRY3JlZGl0X3JlcXVlc3RfaWQYASABKAkSLQoOYW1vdW50X29wdGlvbnMYAiADKAsyFS5hdHVuc2UuY29yZS52MS5Nb25leRIQCghjdXJyZW5jeRgDIAEoCRIuCgpleHBpcmVzX2F0GAQgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIQCghtYXhfdXNlcxgFIAEoBRIMCgR1c2VzGAYgASgFEg4KBnN0YXR1cxgHIAEoCRIuCgpjcmVhdGVkX2F0GAggASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcCKeAQoaQ3JlYXRlQ3JlZGl0UmVxdWVzdFJlcXVlc3QSLQoOYW1vdW50X29wdGlvbnMYASADKAsyFS5hdHVuc2UuY29yZS52MS5Nb25leRIQCghjdXJyZW5jeRgCIAEoCRItCgpleHBpcmVzX2luGAMgASgLMhkuZ29vZ2xlLnByb3RvYnVmLkR1cmF0aW9uEhAKCG1heF91c2VzGAQgASgFIpIBChtDcmVhdGVDcmVkaXRSZXF1ZXN0UmVzcG9uc2USOAoOY3JlZGl0X3JlcXVlc3QYASABKAsyIC5hdHVuc2UuYmlsbGluZy52MS5DcmVkaXRSZXF1ZXN0EhIKBGNvZGUYAiABKAlCBMjzGAESJQoGb3JnX2lkGAMgASgLMhUuYXR1bnNlLmNvcmUudjEuT3JnSWQiGwoZTGlzdENyZWRpdFJlcXVlc3RzUmVxdWVzdCJ+ChpMaXN0Q3JlZGl0UmVxdWVzdHNSZXNwb25zZRI5Cg9jcmVkaXRfcmVxdWVzdHMYASADKAsyIC5hdHVuc2UuYmlsbGluZy52MS5DcmVkaXRSZXF1ZXN0EiUKBm9yZ19pZBgCIAEoCzIVLmF0dW5zZS5jb3JlLnYxLk9yZ0lkIjcKGlJldm9rZUNyZWRpdFJlcXVlc3RSZXF1ZXN0EhkKEWNyZWRpdF9yZXF1ZXN0X2lkGAEgASgJIn4KG1Jldm9rZUNyZWRpdFJlcXVlc3RSZXNwb25zZRI4Cg5jcmVkaXRfcmVxdWVzdBgBIAEoCzIgLmF0dW5zZS5iaWxsaW5nLnYxLkNyZWRpdFJlcXVlc3QSJQoGb3JnX2lkGAIgASgLMhUuYXR1bnNlLmNvcmUudjEuT3JnSWQi5gEKC0xlZGdlckVudHJ5EhAKCGVudHJ5X2lkGAEgASgJEgwKBGtpbmQYAiABKAkSDgoGc291cmNlGAMgASgJEiUKBmFtb3VudBgEIAEoCzIVLmF0dW5zZS5jb3JlLnYxLk1vbmV5EhAKCHJlZl90eXBlGAUgASgJEg4KBnJlZl9pZBgGIAEoCRIuCgpjcmVhdGVkX2F0GAcgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIuCgpleHBpcmVzX2F0GAggASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcCJXChhMaXN0Q3JlZGl0SGlzdG9yeVJlcXVlc3QSEAoIY3VycmVuY3kYASABKAkSKQoEcGFnZRgCIAEoCzIbLmF0dW5zZS5jb3JlLnYxLlBhZ2VSZXF1ZXN0IpsBChlMaXN0Q3JlZGl0SGlzdG9yeVJlc3BvbnNlEi8KB2VudHJpZXMYASADKAsyHi5hdHVuc2UuYmlsbGluZy52MS5MZWRnZXJFbnRyeRImCgRwYWdlGAIgASgLMhguYXR1bnNlLmNvcmUudjEuUGFnZUluZm8SJQoGb3JnX2lkGAMgASgLMhUuYXR1bnNlLmNvcmUudjEuT3JnSWQiKwoXR2V0V2FsbGV0U3VtbWFyeVJlcXVlc3QSEAoIY3VycmVuY3kYASABKAkixAEKGEdldFdhbGxldFN1bW1hcnlSZXNwb25zZRIoCglhdmFpbGFibGUYASABKAsyFS5hdHVuc2UuY29yZS52MS5Nb25leRIjCgRoZWxkGAIgASgLMhUuYXR1bnNlLmNvcmUudjEuTW9uZXkSMgoObmV4dF9leHBpcnlfYXQYAyABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEiUKBm9yZ19pZBgEIAEoCzIVLmF0dW5zZS5jb3JlLnYxLk9yZ0lkIocCChhHcmFudFByb21vQ3JlZGl0c1JlcXVlc3QSJQoGb3JnX2lkGAEgASgLMhUuYXR1bnNlLmNvcmUudjEuT3JnSWQSJwoHdXNlcl9pZBgCIAEoCzIWLmF0dW5zZS5jb3JlLnYxLlVzZXJJZBIQCghwcm9tb19pZBgDIAEoCRIlCgZhbW91bnQYBCABKAsyFS5hdHVuc2UuY29yZS52MS5Nb25leRItCgpleHBpcmVzX2luGAUgASgLMhkuZ29vZ2xlLnByb3RvYnVmLkR1cmF0aW9uEhQKBnJlYXNvbhgGIAEoCUIEyPMYARIdCg9pZGVtcG90ZW5jeV9rZXkYByABKAlCBMjzGAEitgEKGUdyYW50UHJvbW9DcmVkaXRzUmVzcG9uc2USEAoIZ3JhbnRfaWQYASABKAkSFwoPbGVkZ2VyX2VudHJ5X2lkGAIgASgJEhcKD2FscmVhZHlfZ3JhbnRlZBgDIAEoCBIuCgpleHBpcmVzX2F0GAQgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIlCgZvcmdfaWQYBSABKAsyFS5hdHVuc2UuY29yZS52MS5PcmdJZCqIAQoJSG9sZFN0YXRlEhoKFkhPTERfU1RBVEVfVU5TUEVDSUZJRUQQABIVChFIT0xEX1NUQVRFX0FDVElWRRABEhcKE0hPTERfU1RBVEVfQ0FQVFVSRUQQAhIXChNIT0xEX1NUQVRFX1JFTEVBU0VEEAMSFgoSSE9MRF9TVEFURV9FWFBJUkVEEAQqvQEKDVBheW1lbnRTdGF0dXMSHgoaUEFZTUVOVF9TVEFUVVNfVU5TUEVDSUZJRUQQABIaChZQQVlNRU5UX1NUQVRVU19QRU5ESU5HEAESHAoYUEFZTUVOVF9TVEFUVVNfU1VDQ0VFREVEEAISGQoVUEFZTUVOVF9TVEFUVVNfRkFJTEVEEAMSGgoWUEFZTUVOVF9TVEFUVVNfRVhQSVJFRBAEEhsKF1BBWU1FTlRfU1RBVFVTX1JFRlVOREVEEAUy/QwKDkJpbGxpbmdTZXJ2aWNlEkoKBVF1b3RlEh8uYXR1bnNlLmJpbGxpbmcudjEuUXVvdGVSZXF1ZXN0GiAuYXR1bnNlLmJpbGxpbmcudjEuUXVvdGVSZXNwb25zZRJZCgpDcmVhdGVIb2xkEiQuYXR1bnNlLmJpbGxpbmcudjEuQ3JlYXRlSG9sZFJlcXVlc3QaJS5hdHVuc2UuYmlsbGluZy52MS5DcmVhdGVIb2xkUmVzcG9uc2USXAoLQ2FwdHVyZUhvbGQSJS5hdHVuc2UuYmlsbGluZy52MS5DYXB0dXJlSG9sZFJlcXVlc3QaJi5hdHVuc2UuYmlsbGluZy52MS5DYXB0dXJlSG9sZFJlc3BvbnNlElwKC1JlbGVhc2VIb2xkEiUuYXR1bnNlLmJpbGxpbmcudjEuUmVsZWFzZUhvbGRSZXF1ZXN0GiYuYXR1bnNlLmJpbGxpbmcudjEuUmVsZWFzZUhvbGRSZXNwb25zZRJiCg1SZWZ1bmRQYXltZW50EicuYXR1bnNlLmJpbGxpbmcudjEuUmVmdW5kUGF5bWVudFJlcXVlc3QaKC5hdHVuc2UuYmlsbGluZy52MS5SZWZ1bmRQYXltZW50UmVzcG9uc2USYgoNV2FsbGV0QmFsYW5jZRInLmF0dW5zZS5iaWxsaW5nLnYxLldhbGxldEJhbGFuY2VSZXF1ZXN0GiguYXR1bnNlLmJpbGxpbmcudjEuV2FsbGV0QmFsYW5jZVJlc3BvbnNlElYKCUxpc3RQYWNrcxIjLmF0dW5zZS5iaWxsaW5nLnYxLkxpc3RQYWNrc1JlcXVlc3QaJC5hdHVuc2UuYmlsbGluZy52MS5MaXN0UGFja3NSZXNwb25zZRJxChJDcmVhdGVQYWNrUHVyY2hhc2USLC5hdHVuc2UuYmlsbGluZy52MS5DcmVhdGVQYWNrUHVyY2hhc2VSZXF1ZXN0Gi0uYXR1bnNlLmJpbGxpbmcudjEuQ3JlYXRlUGFja1B1cmNoYXNlUmVzcG9uc2USbgoRR2V0UHVyY2hhc2VTdGF0dXMSKy5hdHVuc2UuYmlsbGluZy52MS5HZXRQdXJjaGFzZVN0YXR1c1JlcXVlc3QaLC5hdHVuc2UuYmlsbGluZy52MS5HZXRQdXJjaGFzZVN0YXR1c1Jlc3BvbnNlElkKCkNyZWF0ZUdpZnQSJC5hdHVuc2UuYmlsbGluZy52MS5DcmVhdGVHaWZ0UmVxdWVzdBolLmF0dW5zZS5iaWxsaW5nLnYxLkNyZWF0ZUdpZnRSZXNwb25zZRJ0ChNDcmVhdGVDcmVkaXRSZXF1ZXN0Ei0uYXR1bnNlLmJpbGxpbmcudjEuQ3JlYXRlQ3JlZGl0UmVxdWVzdFJlcXVlc3QaLi5hdHVuc2UuYmlsbGluZy52MS5DcmVhdGVDcmVkaXRSZXF1ZXN0UmVzcG9uc2UScQoSTGlzdENyZWRpdFJlcXVlc3RzEiwuYXR1bnNlLmJpbGxpbmcudjEuTGlzdENyZWRpdFJlcXVlc3RzUmVxdWVzdBotLmF0dW5zZS5iaWxsaW5nLnYxLkxpc3RDcmVkaXRSZXF1ZXN0c1Jlc3BvbnNlEnQKE1Jldm9rZUNyZWRpdFJlcXVlc3QSLS5hdHVuc2UuYmlsbGluZy52MS5SZXZva2VDcmVkaXRSZXF1ZXN0UmVxdWVzdBouLmF0dW5zZS5iaWxsaW5nLnYxLlJldm9rZUNyZWRpdFJlcXVlc3RSZXNwb25zZRJuChFMaXN0Q3JlZGl0SGlzdG9yeRIrLmF0dW5zZS5iaWxsaW5nLnYxLkxpc3RDcmVkaXRIaXN0b3J5UmVxdWVzdBosLmF0dW5zZS5iaWxsaW5nLnYxLkxpc3RDcmVkaXRIaXN0b3J5UmVzcG9uc2USawoQR2V0V2FsbGV0U3VtbWFyeRIqLmF0dW5zZS5iaWxsaW5nLnYxLkdldFdhbGxldFN1bW1hcnlSZXF1ZXN0GisuYXR1bnNlLmJpbGxpbmcudjEuR2V0V2FsbGV0U3VtbWFyeVJlc3BvbnNlEm4KEUdyYW50UHJvbW9DcmVkaXRzEisuYXR1bnNlLmJpbGxpbmcudjEuR3JhbnRQcm9tb0NyZWRpdHNSZXF1ZXN0GiwuYXR1bnNlLmJpbGxpbmcudjEuR3JhbnRQcm9tb0NyZWRpdHNSZXNwb25zZUIuWixhdHVuc2UtY29udHJhY3RzL2F0dW5zZS9iaWxsaW5nL3YxO2JpbGxpbmd2MWIGcHJvdG8z", [file_atunse_core_v1_types, file_google_protobuf_duration, file_google_protobuf_timestamp]);
 
 /**
  * @generated from message atunse.billing.v1.QuoteRequest
@@ -347,6 +347,780 @@ export const WalletBalanceResponseSchema: GenMessage<WalletBalanceResponse> = /*
   messageDesc(file_atunse_billing_v1_billing, 11);
 
 /**
+ * Pack is a credit pack from the global catalog (BILLING.md section 9).
+ *
+ * @generated from message atunse.billing.v1.Pack
+ */
+export type Pack = Message<"atunse.billing.v1.Pack"> & {
+  /**
+   * @generated from field: string pack_id = 1;
+   */
+  packId: string;
+
+  /**
+   * @generated from field: string name = 2;
+   */
+  name: string;
+
+  /**
+   * @generated from field: atunse.core.v1.Money credit = 3;
+   */
+  credit?: Money;
+
+  /**
+   * @generated from field: atunse.core.v1.Money bonus = 4;
+   */
+  bonus?: Money;
+
+  /**
+   * @generated from field: atunse.core.v1.Money price = 5;
+   */
+  price?: Money;
+
+  /**
+   * @generated from field: int32 validity_days = 6;
+   */
+  validityDays: number;
+
+  /**
+   * @generated from field: int32 sort_order = 7;
+   */
+  sortOrder: number;
+};
+
+/**
+ * Describes the message atunse.billing.v1.Pack.
+ * Use `create(PackSchema)` to create a new message.
+ */
+export const PackSchema: GenMessage<Pack> = /*@__PURE__*/
+  messageDesc(file_atunse_billing_v1_billing, 12);
+
+/**
+ * @generated from message atunse.billing.v1.ListPacksRequest
+ */
+export type ListPacksRequest = Message<"atunse.billing.v1.ListPacksRequest"> & {
+  /**
+   * When true, inactive packs are included (admin surfaces only).
+   *
+   * @generated from field: bool include_inactive = 1;
+   */
+  includeInactive: boolean;
+};
+
+/**
+ * Describes the message atunse.billing.v1.ListPacksRequest.
+ * Use `create(ListPacksRequestSchema)` to create a new message.
+ */
+export const ListPacksRequestSchema: GenMessage<ListPacksRequest> = /*@__PURE__*/
+  messageDesc(file_atunse_billing_v1_billing, 13);
+
+/**
+ * @generated from message atunse.billing.v1.ListPacksResponse
+ */
+export type ListPacksResponse = Message<"atunse.billing.v1.ListPacksResponse"> & {
+  /**
+   * @generated from field: repeated atunse.billing.v1.Pack packs = 1;
+   */
+  packs: Pack[];
+};
+
+/**
+ * Describes the message atunse.billing.v1.ListPacksResponse.
+ * Use `create(ListPacksResponseSchema)` to create a new message.
+ */
+export const ListPacksResponseSchema: GenMessage<ListPacksResponse> = /*@__PURE__*/
+  messageDesc(file_atunse_billing_v1_billing, 14);
+
+/**
+ * @generated from message atunse.billing.v1.PaymentView
+ */
+export type PaymentView = Message<"atunse.billing.v1.PaymentView"> & {
+  /**
+   * @generated from field: atunse.core.v1.PaymentId payment_id = 1;
+   */
+  paymentId?: PaymentId;
+
+  /**
+   * @generated from field: atunse.billing.v1.PaymentStatus status = 2;
+   */
+  status: PaymentStatus;
+
+  /**
+   * @generated from field: string checkout_url = 3;
+   */
+  checkoutUrl: string;
+
+  /**
+   * @generated from field: atunse.core.v1.Money amount = 4;
+   */
+  amount?: Money;
+
+  /**
+   * @generated from field: string currency = 5;
+   */
+  currency: string;
+
+  /**
+   * @generated from field: google.protobuf.Timestamp created_at = 6;
+   */
+  createdAt?: Timestamp;
+};
+
+/**
+ * Describes the message atunse.billing.v1.PaymentView.
+ * Use `create(PaymentViewSchema)` to create a new message.
+ */
+export const PaymentViewSchema: GenMessage<PaymentView> = /*@__PURE__*/
+  messageDesc(file_atunse_billing_v1_billing, 15);
+
+/**
+ * @generated from message atunse.billing.v1.CreatePackPurchaseRequest
+ */
+export type CreatePackPurchaseRequest = Message<"atunse.billing.v1.CreatePackPurchaseRequest"> & {
+  /**
+   * @generated from field: string pack_id = 1;
+   */
+  packId: string;
+
+  /**
+   * @generated from field: string idempotency_key = 2;
+   */
+  idempotencyKey: string;
+};
+
+/**
+ * Describes the message atunse.billing.v1.CreatePackPurchaseRequest.
+ * Use `create(CreatePackPurchaseRequestSchema)` to create a new message.
+ */
+export const CreatePackPurchaseRequestSchema: GenMessage<CreatePackPurchaseRequest> = /*@__PURE__*/
+  messageDesc(file_atunse_billing_v1_billing, 16);
+
+/**
+ * @generated from message atunse.billing.v1.CreatePackPurchaseResponse
+ */
+export type CreatePackPurchaseResponse = Message<"atunse.billing.v1.CreatePackPurchaseResponse"> & {
+  /**
+   * @generated from field: atunse.billing.v1.PaymentView payment = 1;
+   */
+  payment?: PaymentView;
+
+  /**
+   * @generated from field: atunse.core.v1.OrgId org_id = 2;
+   */
+  orgId?: OrgId;
+};
+
+/**
+ * Describes the message atunse.billing.v1.CreatePackPurchaseResponse.
+ * Use `create(CreatePackPurchaseResponseSchema)` to create a new message.
+ */
+export const CreatePackPurchaseResponseSchema: GenMessage<CreatePackPurchaseResponse> = /*@__PURE__*/
+  messageDesc(file_atunse_billing_v1_billing, 17);
+
+/**
+ * @generated from message atunse.billing.v1.GetPurchaseStatusRequest
+ */
+export type GetPurchaseStatusRequest = Message<"atunse.billing.v1.GetPurchaseStatusRequest"> & {
+  /**
+   * @generated from field: atunse.core.v1.PaymentId payment_id = 1;
+   */
+  paymentId?: PaymentId;
+};
+
+/**
+ * Describes the message atunse.billing.v1.GetPurchaseStatusRequest.
+ * Use `create(GetPurchaseStatusRequestSchema)` to create a new message.
+ */
+export const GetPurchaseStatusRequestSchema: GenMessage<GetPurchaseStatusRequest> = /*@__PURE__*/
+  messageDesc(file_atunse_billing_v1_billing, 18);
+
+/**
+ * @generated from message atunse.billing.v1.GetPurchaseStatusResponse
+ */
+export type GetPurchaseStatusResponse = Message<"atunse.billing.v1.GetPurchaseStatusResponse"> & {
+  /**
+   * @generated from field: atunse.billing.v1.PaymentView payment = 1;
+   */
+  payment?: PaymentView;
+
+  /**
+   * @generated from field: bool credited = 2;
+   */
+  credited: boolean;
+
+  /**
+   * @generated from field: atunse.core.v1.OrgId org_id = 3;
+   */
+  orgId?: OrgId;
+};
+
+/**
+ * Describes the message atunse.billing.v1.GetPurchaseStatusResponse.
+ * Use `create(GetPurchaseStatusResponseSchema)` to create a new message.
+ */
+export const GetPurchaseStatusResponseSchema: GenMessage<GetPurchaseStatusResponse> = /*@__PURE__*/
+  messageDesc(file_atunse_billing_v1_billing, 19);
+
+/**
+ * @generated from message atunse.billing.v1.CreateGiftRequest
+ */
+export type CreateGiftRequest = Message<"atunse.billing.v1.CreateGiftRequest"> & {
+  /**
+   * @generated from field: atunse.core.v1.OrgId recipient_org_id = 1;
+   */
+  recipientOrgId?: OrgId;
+
+  /**
+   * @generated from field: atunse.core.v1.Money amount = 2;
+   */
+  amount?: Money;
+
+  /**
+   * @generated from field: string payer_label = 3;
+   */
+  payerLabel: string;
+
+  /**
+   * @generated from field: string note = 4;
+   */
+  note: string;
+
+  /**
+   * @generated from field: bool sender_hidden = 5;
+   */
+  senderHidden: boolean;
+
+  /**
+   * @generated from field: string idempotency_key = 6;
+   */
+  idempotencyKey: string;
+};
+
+/**
+ * Describes the message atunse.billing.v1.CreateGiftRequest.
+ * Use `create(CreateGiftRequestSchema)` to create a new message.
+ */
+export const CreateGiftRequestSchema: GenMessage<CreateGiftRequest> = /*@__PURE__*/
+  messageDesc(file_atunse_billing_v1_billing, 20);
+
+/**
+ * @generated from message atunse.billing.v1.GiftView
+ */
+export type GiftView = Message<"atunse.billing.v1.GiftView"> & {
+  /**
+   * @generated from field: string gift_id = 1;
+   */
+  giftId: string;
+
+  /**
+   * @generated from field: atunse.core.v1.OrgId payer_org_id = 2;
+   */
+  payerOrgId?: OrgId;
+
+  /**
+   * @generated from field: atunse.core.v1.OrgId recipient_org_id = 3;
+   */
+  recipientOrgId?: OrgId;
+
+  /**
+   * @generated from field: string status = 4;
+   */
+  status: string;
+
+  /**
+   * @generated from field: string payer_label = 5;
+   */
+  payerLabel: string;
+
+  /**
+   * @generated from field: string note = 6;
+   */
+  note: string;
+
+  /**
+   * @generated from field: google.protobuf.Timestamp created_at = 7;
+   */
+  createdAt?: Timestamp;
+};
+
+/**
+ * Describes the message atunse.billing.v1.GiftView.
+ * Use `create(GiftViewSchema)` to create a new message.
+ */
+export const GiftViewSchema: GenMessage<GiftView> = /*@__PURE__*/
+  messageDesc(file_atunse_billing_v1_billing, 21);
+
+/**
+ * @generated from message atunse.billing.v1.CreateGiftResponse
+ */
+export type CreateGiftResponse = Message<"atunse.billing.v1.CreateGiftResponse"> & {
+  /**
+   * @generated from field: atunse.billing.v1.GiftView gift = 1;
+   */
+  gift?: GiftView;
+
+  /**
+   * @generated from field: atunse.billing.v1.PaymentView payment = 2;
+   */
+  payment?: PaymentView;
+
+  /**
+   * @generated from field: atunse.core.v1.OrgId org_id = 3;
+   */
+  orgId?: OrgId;
+};
+
+/**
+ * Describes the message atunse.billing.v1.CreateGiftResponse.
+ * Use `create(CreateGiftResponseSchema)` to create a new message.
+ */
+export const CreateGiftResponseSchema: GenMessage<CreateGiftResponse> = /*@__PURE__*/
+  messageDesc(file_atunse_billing_v1_billing, 22);
+
+/**
+ * CreditRequest is a pay link: anyone can pay into the owner's wallet
+ * without an account (BILLING.md section 10.2).
+ *
+ * @generated from message atunse.billing.v1.CreditRequest
+ */
+export type CreditRequest = Message<"atunse.billing.v1.CreditRequest"> & {
+  /**
+   * @generated from field: string credit_request_id = 1;
+   */
+  creditRequestId: string;
+
+  /**
+   * @generated from field: repeated atunse.core.v1.Money amount_options = 2;
+   */
+  amountOptions: Money[];
+
+  /**
+   * @generated from field: string currency = 3;
+   */
+  currency: string;
+
+  /**
+   * @generated from field: google.protobuf.Timestamp expires_at = 4;
+   */
+  expiresAt?: Timestamp;
+
+  /**
+   * @generated from field: int32 max_uses = 5;
+   */
+  maxUses: number;
+
+  /**
+   * @generated from field: int32 uses = 6;
+   */
+  uses: number;
+
+  /**
+   * @generated from field: string status = 7;
+   */
+  status: string;
+
+  /**
+   * @generated from field: google.protobuf.Timestamp created_at = 8;
+   */
+  createdAt?: Timestamp;
+};
+
+/**
+ * Describes the message atunse.billing.v1.CreditRequest.
+ * Use `create(CreditRequestSchema)` to create a new message.
+ */
+export const CreditRequestSchema: GenMessage<CreditRequest> = /*@__PURE__*/
+  messageDesc(file_atunse_billing_v1_billing, 23);
+
+/**
+ * @generated from message atunse.billing.v1.CreateCreditRequestRequest
+ */
+export type CreateCreditRequestRequest = Message<"atunse.billing.v1.CreateCreditRequestRequest"> & {
+  /**
+   * @generated from field: repeated atunse.core.v1.Money amount_options = 1;
+   */
+  amountOptions: Money[];
+
+  /**
+   * @generated from field: string currency = 2;
+   */
+  currency: string;
+
+  /**
+   * @generated from field: google.protobuf.Duration expires_in = 3;
+   */
+  expiresIn?: Duration;
+
+  /**
+   * @generated from field: int32 max_uses = 4;
+   */
+  maxUses: number;
+};
+
+/**
+ * Describes the message atunse.billing.v1.CreateCreditRequestRequest.
+ * Use `create(CreateCreditRequestRequestSchema)` to create a new message.
+ */
+export const CreateCreditRequestRequestSchema: GenMessage<CreateCreditRequestRequest> = /*@__PURE__*/
+  messageDesc(file_atunse_billing_v1_billing, 24);
+
+/**
+ * @generated from message atunse.billing.v1.CreateCreditRequestResponse
+ */
+export type CreateCreditRequestResponse = Message<"atunse.billing.v1.CreateCreditRequestResponse"> & {
+  /**
+   * @generated from field: atunse.billing.v1.CreditRequest credit_request = 1;
+   */
+  creditRequest?: CreditRequest;
+
+  /**
+   * code is the public pay-link code; sensitive — shown once, stored hashed.
+   *
+   * @generated from field: string code = 2;
+   */
+  code: string;
+
+  /**
+   * @generated from field: atunse.core.v1.OrgId org_id = 3;
+   */
+  orgId?: OrgId;
+};
+
+/**
+ * Describes the message atunse.billing.v1.CreateCreditRequestResponse.
+ * Use `create(CreateCreditRequestResponseSchema)` to create a new message.
+ */
+export const CreateCreditRequestResponseSchema: GenMessage<CreateCreditRequestResponse> = /*@__PURE__*/
+  messageDesc(file_atunse_billing_v1_billing, 25);
+
+/**
+ * @generated from message atunse.billing.v1.ListCreditRequestsRequest
+ */
+export type ListCreditRequestsRequest = Message<"atunse.billing.v1.ListCreditRequestsRequest"> & {
+};
+
+/**
+ * Describes the message atunse.billing.v1.ListCreditRequestsRequest.
+ * Use `create(ListCreditRequestsRequestSchema)` to create a new message.
+ */
+export const ListCreditRequestsRequestSchema: GenMessage<ListCreditRequestsRequest> = /*@__PURE__*/
+  messageDesc(file_atunse_billing_v1_billing, 26);
+
+/**
+ * @generated from message atunse.billing.v1.ListCreditRequestsResponse
+ */
+export type ListCreditRequestsResponse = Message<"atunse.billing.v1.ListCreditRequestsResponse"> & {
+  /**
+   * @generated from field: repeated atunse.billing.v1.CreditRequest credit_requests = 1;
+   */
+  creditRequests: CreditRequest[];
+
+  /**
+   * @generated from field: atunse.core.v1.OrgId org_id = 2;
+   */
+  orgId?: OrgId;
+};
+
+/**
+ * Describes the message atunse.billing.v1.ListCreditRequestsResponse.
+ * Use `create(ListCreditRequestsResponseSchema)` to create a new message.
+ */
+export const ListCreditRequestsResponseSchema: GenMessage<ListCreditRequestsResponse> = /*@__PURE__*/
+  messageDesc(file_atunse_billing_v1_billing, 27);
+
+/**
+ * @generated from message atunse.billing.v1.RevokeCreditRequestRequest
+ */
+export type RevokeCreditRequestRequest = Message<"atunse.billing.v1.RevokeCreditRequestRequest"> & {
+  /**
+   * @generated from field: string credit_request_id = 1;
+   */
+  creditRequestId: string;
+};
+
+/**
+ * Describes the message atunse.billing.v1.RevokeCreditRequestRequest.
+ * Use `create(RevokeCreditRequestRequestSchema)` to create a new message.
+ */
+export const RevokeCreditRequestRequestSchema: GenMessage<RevokeCreditRequestRequest> = /*@__PURE__*/
+  messageDesc(file_atunse_billing_v1_billing, 28);
+
+/**
+ * @generated from message atunse.billing.v1.RevokeCreditRequestResponse
+ */
+export type RevokeCreditRequestResponse = Message<"atunse.billing.v1.RevokeCreditRequestResponse"> & {
+  /**
+   * @generated from field: atunse.billing.v1.CreditRequest credit_request = 1;
+   */
+  creditRequest?: CreditRequest;
+
+  /**
+   * @generated from field: atunse.core.v1.OrgId org_id = 2;
+   */
+  orgId?: OrgId;
+};
+
+/**
+ * Describes the message atunse.billing.v1.RevokeCreditRequestResponse.
+ * Use `create(RevokeCreditRequestResponseSchema)` to create a new message.
+ */
+export const RevokeCreditRequestResponseSchema: GenMessage<RevokeCreditRequestResponse> = /*@__PURE__*/
+  messageDesc(file_atunse_billing_v1_billing, 29);
+
+/**
+ * LedgerEntry is one append-only wallet movement (BILLING.md section 7).
+ *
+ * @generated from message atunse.billing.v1.LedgerEntry
+ */
+export type LedgerEntry = Message<"atunse.billing.v1.LedgerEntry"> & {
+  /**
+   * @generated from field: string entry_id = 1;
+   */
+  entryId: string;
+
+  /**
+   * @generated from field: string kind = 2;
+   */
+  kind: string;
+
+  /**
+   * @generated from field: string source = 3;
+   */
+  source: string;
+
+  /**
+   * @generated from field: atunse.core.v1.Money amount = 4;
+   */
+  amount?: Money;
+
+  /**
+   * @generated from field: string ref_type = 5;
+   */
+  refType: string;
+
+  /**
+   * @generated from field: string ref_id = 6;
+   */
+  refId: string;
+
+  /**
+   * @generated from field: google.protobuf.Timestamp created_at = 7;
+   */
+  createdAt?: Timestamp;
+
+  /**
+   * @generated from field: google.protobuf.Timestamp expires_at = 8;
+   */
+  expiresAt?: Timestamp;
+};
+
+/**
+ * Describes the message atunse.billing.v1.LedgerEntry.
+ * Use `create(LedgerEntrySchema)` to create a new message.
+ */
+export const LedgerEntrySchema: GenMessage<LedgerEntry> = /*@__PURE__*/
+  messageDesc(file_atunse_billing_v1_billing, 30);
+
+/**
+ * @generated from message atunse.billing.v1.ListCreditHistoryRequest
+ */
+export type ListCreditHistoryRequest = Message<"atunse.billing.v1.ListCreditHistoryRequest"> & {
+  /**
+   * @generated from field: string currency = 1;
+   */
+  currency: string;
+
+  /**
+   * @generated from field: atunse.core.v1.PageRequest page = 2;
+   */
+  page?: PageRequest;
+};
+
+/**
+ * Describes the message atunse.billing.v1.ListCreditHistoryRequest.
+ * Use `create(ListCreditHistoryRequestSchema)` to create a new message.
+ */
+export const ListCreditHistoryRequestSchema: GenMessage<ListCreditHistoryRequest> = /*@__PURE__*/
+  messageDesc(file_atunse_billing_v1_billing, 31);
+
+/**
+ * @generated from message atunse.billing.v1.ListCreditHistoryResponse
+ */
+export type ListCreditHistoryResponse = Message<"atunse.billing.v1.ListCreditHistoryResponse"> & {
+  /**
+   * @generated from field: repeated atunse.billing.v1.LedgerEntry entries = 1;
+   */
+  entries: LedgerEntry[];
+
+  /**
+   * @generated from field: atunse.core.v1.PageInfo page = 2;
+   */
+  page?: PageInfo;
+
+  /**
+   * @generated from field: atunse.core.v1.OrgId org_id = 3;
+   */
+  orgId?: OrgId;
+};
+
+/**
+ * Describes the message atunse.billing.v1.ListCreditHistoryResponse.
+ * Use `create(ListCreditHistoryResponseSchema)` to create a new message.
+ */
+export const ListCreditHistoryResponseSchema: GenMessage<ListCreditHistoryResponse> = /*@__PURE__*/
+  messageDesc(file_atunse_billing_v1_billing, 32);
+
+/**
+ * @generated from message atunse.billing.v1.GetWalletSummaryRequest
+ */
+export type GetWalletSummaryRequest = Message<"atunse.billing.v1.GetWalletSummaryRequest"> & {
+  /**
+   * @generated from field: string currency = 1;
+   */
+  currency: string;
+};
+
+/**
+ * Describes the message atunse.billing.v1.GetWalletSummaryRequest.
+ * Use `create(GetWalletSummaryRequestSchema)` to create a new message.
+ */
+export const GetWalletSummaryRequestSchema: GenMessage<GetWalletSummaryRequest> = /*@__PURE__*/
+  messageDesc(file_atunse_billing_v1_billing, 33);
+
+/**
+ * @generated from message atunse.billing.v1.GetWalletSummaryResponse
+ */
+export type GetWalletSummaryResponse = Message<"atunse.billing.v1.GetWalletSummaryResponse"> & {
+  /**
+   * @generated from field: atunse.core.v1.Money available = 1;
+   */
+  available?: Money;
+
+  /**
+   * @generated from field: atunse.core.v1.Money held = 2;
+   */
+  held?: Money;
+
+  /**
+   * next_expiry_at is the soonest expiry among outstanding credit lots.
+   *
+   * @generated from field: google.protobuf.Timestamp next_expiry_at = 3;
+   */
+  nextExpiryAt?: Timestamp;
+
+  /**
+   * @generated from field: atunse.core.v1.OrgId org_id = 4;
+   */
+  orgId?: OrgId;
+};
+
+/**
+ * Describes the message atunse.billing.v1.GetWalletSummaryResponse.
+ * Use `create(GetWalletSummaryResponseSchema)` to create a new message.
+ */
+export const GetWalletSummaryResponseSchema: GenMessage<GetWalletSummaryResponse> = /*@__PURE__*/
+  messageDesc(file_atunse_billing_v1_billing, 34);
+
+/**
+ * GrantPromoCreditsRequest is the staff/platform-initiated promo grant used by
+ * the waitlist: credits earned while waitlisted are recorded as pending and
+ * granted here on admission. Promo credits always expire, are never giftable,
+ * and draw from a staff-controlled promo budget enforced by Billing.
+ * Idempotent on idempotency_key — the waitlist uses
+ * "waitlist-grant:{user_id}" so retries and concurrent admissions grant once.
+ *
+ * @generated from message atunse.billing.v1.GrantPromoCreditsRequest
+ */
+export type GrantPromoCreditsRequest = Message<"atunse.billing.v1.GrantPromoCreditsRequest"> & {
+  /**
+   * Organization wallet to credit; Platform picks the user's home org.
+   *
+   * @generated from field: atunse.core.v1.OrgId org_id = 1;
+   */
+  orgId?: OrgId;
+
+  /**
+   * User the grant is for; recorded for audit and budget attribution.
+   *
+   * @generated from field: atunse.core.v1.UserId user_id = 2;
+   */
+  userId?: UserId;
+
+  /**
+   * Promo campaign/budget key configured by staff (for example "waitlist-v1").
+   *
+   * @generated from field: string promo_id = 3;
+   */
+  promoId: string;
+
+  /**
+   * @generated from field: atunse.core.v1.Money amount = 4;
+   */
+  amount?: Money;
+
+  /**
+   * Credits expire after this duration; required for promo grants.
+   *
+   * @generated from field: google.protobuf.Duration expires_in = 5;
+   */
+  expiresIn?: Duration;
+
+  /**
+   * @generated from field: string reason = 6;
+   */
+  reason: string;
+
+  /**
+   * @generated from field: string idempotency_key = 7;
+   */
+  idempotencyKey: string;
+};
+
+/**
+ * Describes the message atunse.billing.v1.GrantPromoCreditsRequest.
+ * Use `create(GrantPromoCreditsRequestSchema)` to create a new message.
+ */
+export const GrantPromoCreditsRequestSchema: GenMessage<GrantPromoCreditsRequest> = /*@__PURE__*/
+  messageDesc(file_atunse_billing_v1_billing, 35);
+
+/**
+ * @generated from message atunse.billing.v1.GrantPromoCreditsResponse
+ */
+export type GrantPromoCreditsResponse = Message<"atunse.billing.v1.GrantPromoCreditsResponse"> & {
+  /**
+   * @generated from field: string grant_id = 1;
+   */
+  grantId: string;
+
+  /**
+   * @generated from field: string ledger_entry_id = 2;
+   */
+  ledgerEntryId: string;
+
+  /**
+   * @generated from field: bool already_granted = 3;
+   */
+  alreadyGranted: boolean;
+
+  /**
+   * @generated from field: google.protobuf.Timestamp expires_at = 4;
+   */
+  expiresAt?: Timestamp;
+
+  /**
+   * @generated from field: atunse.core.v1.OrgId org_id = 5;
+   */
+  orgId?: OrgId;
+};
+
+/**
+ * Describes the message atunse.billing.v1.GrantPromoCreditsResponse.
+ * Use `create(GrantPromoCreditsResponseSchema)` to create a new message.
+ */
+export const GrantPromoCreditsResponseSchema: GenMessage<GrantPromoCreditsResponse> = /*@__PURE__*/
+  messageDesc(file_atunse_billing_v1_billing, 36);
+
+/**
  * @generated from enum atunse.billing.v1.HoldState
  */
 export enum HoldState {
@@ -381,6 +1155,49 @@ export enum HoldState {
  */
 export const HoldStateSchema: GenEnum<HoldState> = /*@__PURE__*/
   enumDesc(file_atunse_billing_v1_billing, 0);
+
+/**
+ * PaymentStatus is the checkout state of a pack purchase or top-up.
+ *
+ * @generated from enum atunse.billing.v1.PaymentStatus
+ */
+export enum PaymentStatus {
+  /**
+   * @generated from enum value: PAYMENT_STATUS_UNSPECIFIED = 0;
+   */
+  UNSPECIFIED = 0,
+
+  /**
+   * @generated from enum value: PAYMENT_STATUS_PENDING = 1;
+   */
+  PENDING = 1,
+
+  /**
+   * @generated from enum value: PAYMENT_STATUS_SUCCEEDED = 2;
+   */
+  SUCCEEDED = 2,
+
+  /**
+   * @generated from enum value: PAYMENT_STATUS_FAILED = 3;
+   */
+  FAILED = 3,
+
+  /**
+   * @generated from enum value: PAYMENT_STATUS_EXPIRED = 4;
+   */
+  EXPIRED = 4,
+
+  /**
+   * @generated from enum value: PAYMENT_STATUS_REFUNDED = 5;
+   */
+  REFUNDED = 5,
+}
+
+/**
+ * Describes the enum atunse.billing.v1.PaymentStatus.
+ */
+export const PaymentStatusSchema: GenEnum<PaymentStatus> = /*@__PURE__*/
+  enumDesc(file_atunse_billing_v1_billing, 1);
 
 /**
  * @generated from service atunse.billing.v1.BillingService
@@ -433,6 +1250,86 @@ export const BillingService: GenService<{
     methodKind: "unary";
     input: typeof WalletBalanceRequestSchema;
     output: typeof WalletBalanceResponseSchema;
+  },
+  /**
+   * @generated from rpc atunse.billing.v1.BillingService.ListPacks
+   */
+  listPacks: {
+    methodKind: "unary";
+    input: typeof ListPacksRequestSchema;
+    output: typeof ListPacksResponseSchema;
+  },
+  /**
+   * @generated from rpc atunse.billing.v1.BillingService.CreatePackPurchase
+   */
+  createPackPurchase: {
+    methodKind: "unary";
+    input: typeof CreatePackPurchaseRequestSchema;
+    output: typeof CreatePackPurchaseResponseSchema;
+  },
+  /**
+   * @generated from rpc atunse.billing.v1.BillingService.GetPurchaseStatus
+   */
+  getPurchaseStatus: {
+    methodKind: "unary";
+    input: typeof GetPurchaseStatusRequestSchema;
+    output: typeof GetPurchaseStatusResponseSchema;
+  },
+  /**
+   * @generated from rpc atunse.billing.v1.BillingService.CreateGift
+   */
+  createGift: {
+    methodKind: "unary";
+    input: typeof CreateGiftRequestSchema;
+    output: typeof CreateGiftResponseSchema;
+  },
+  /**
+   * @generated from rpc atunse.billing.v1.BillingService.CreateCreditRequest
+   */
+  createCreditRequest: {
+    methodKind: "unary";
+    input: typeof CreateCreditRequestRequestSchema;
+    output: typeof CreateCreditRequestResponseSchema;
+  },
+  /**
+   * @generated from rpc atunse.billing.v1.BillingService.ListCreditRequests
+   */
+  listCreditRequests: {
+    methodKind: "unary";
+    input: typeof ListCreditRequestsRequestSchema;
+    output: typeof ListCreditRequestsResponseSchema;
+  },
+  /**
+   * @generated from rpc atunse.billing.v1.BillingService.RevokeCreditRequest
+   */
+  revokeCreditRequest: {
+    methodKind: "unary";
+    input: typeof RevokeCreditRequestRequestSchema;
+    output: typeof RevokeCreditRequestResponseSchema;
+  },
+  /**
+   * @generated from rpc atunse.billing.v1.BillingService.ListCreditHistory
+   */
+  listCreditHistory: {
+    methodKind: "unary";
+    input: typeof ListCreditHistoryRequestSchema;
+    output: typeof ListCreditHistoryResponseSchema;
+  },
+  /**
+   * @generated from rpc atunse.billing.v1.BillingService.GetWalletSummary
+   */
+  getWalletSummary: {
+    methodKind: "unary";
+    input: typeof GetWalletSummaryRequestSchema;
+    output: typeof GetWalletSummaryResponseSchema;
+  },
+  /**
+   * @generated from rpc atunse.billing.v1.BillingService.GrantPromoCredits
+   */
+  grantPromoCredits: {
+    methodKind: "unary";
+    input: typeof GrantPromoCreditsRequestSchema;
+    output: typeof GrantPromoCreditsResponseSchema;
   },
 }> = /*@__PURE__*/
   serviceDesc(file_atunse_billing_v1_billing, 0);

@@ -1,0 +1,383 @@
+syntax = "proto3";
+
+package atunse.platform.v1;
+
+import "atunse/core/v1/types.proto";
+import "atunse/platform/v1/platform.proto";
+import "google/protobuf/timestamp.proto";
+
+option go_package = "atunse-contracts/atunse/platform/v1;platformv1";
+
+// Waitlist mode is a staff-controlled global switch. WAITLIST is the default:
+// new signups become WAITLISTED. OPEN admits new signups immediately.
+enum WaitlistMode {
+  WAITLIST_MODE_UNSPECIFIED = 0;
+  WAITLIST_MODE_WAITLIST = 1;
+  WAITLIST_MODE_OPEN = 2;
+}
+
+enum WaitlistTaskState {
+  WAITLIST_TASK_STATE_UNSPECIFIED = 0;
+  WAITLIST_TASK_STATE_AVAILABLE = 1;
+  WAITLIST_TASK_STATE_COMPLETED = 2;
+  WAITLIST_TASK_STATE_PENDING_REVIEW = 3;
+  WAITLIST_TASK_STATE_REJECTED = 4;
+}
+
+// How a task's completion is verified. UNVERIFIABLE tasks earn no points
+// unless staff approve them manually; they are listed for completeness.
+enum WaitlistTaskVerification {
+  WAITLIST_TASK_VERIFICATION_UNSPECIFIED = 0;
+  WAITLIST_TASK_VERIFICATION_AUTOMATIC = 1;
+  WAITLIST_TASK_VERIFICATION_SURVEY = 2;
+  WAITLIST_TASK_VERIFICATION_STAFF = 3;
+  WAITLIST_TASK_VERIFICATION_UNVERIFIABLE = 4;
+}
+
+// WaitlistStatus is the whole waitlisted user's world: rank, points, pending
+// credits, referral stats and progress. No other app surface works while
+// access_state is WAITLISTED.
+message WaitlistStatus {
+  AccessState access_state = 1;
+  // 1-based rank among waitlisted users; 0 when not waitlisted.
+  int64 rank = 2;
+  int64 total_waitlisted = 3;
+  int64 points = 4;
+  // Points needed to pass the user directly above; 0 at rank 1 or when active.
+  int64 points_to_next_rank = 5;
+  // Credits granted on admission, shown in the user's currency. Nothing is
+  // credited while waitlisted; billing records them as expiring promo credit.
+  atunse.core.v1.Money pending_credits = 6;
+  string referral_code = 7;
+  int64 verified_referrals = 8;
+  int64 pending_referrals = 9;
+  bool leaderboard_opt_out = 10;
+  google.protobuf.Timestamp admitted_at = 11;
+}
+
+// LeaderboardEntry is safe by construction: display_name is a chosen nickname
+// or a server-masked name, never an email. Users who opt out appear masked.
+message LeaderboardEntry {
+  int64 rank = 1;
+  string display_name = 2;
+  int64 points = 3;
+  bool is_self = 4;
+}
+
+message GetLeaderboardRequest {
+  // Defaults to 20; the response always includes the caller's own row.
+  int32 limit = 1;
+}
+
+message GetLeaderboardResponse {
+  repeated LeaderboardEntry entries = 1;
+  LeaderboardEntry own_entry = 2;
+  google.protobuf.Timestamp evaluated_at = 3;
+}
+
+message WaitlistTask {
+  string task_id = 1;
+  string title = 2;
+  string description = 3 [(atunse.core.v1.sensitive) = true];
+  int64 points = 4;
+  WaitlistTaskVerification verification = 5;
+  WaitlistTaskState state = 6;
+  google.protobuf.Timestamp completed_at = 7;
+}
+
+message ListWaitlistTasksResponse {
+  repeated WaitlistTask tasks = 1;
+  int64 points = 2;
+}
+
+// SubmitWaitlistTaskRequest carries answers for survey-type tasks only.
+// Answers are untrusted user content: plain text, bounded, never executed.
+message SubmitWaitlistTaskRequest {
+  string task_id = 1;
+  map<string, string> answers = 2 [(atunse.core.v1.sensitive) = true];
+}
+
+message SubmitWaitlistTaskResponse {
+  WaitlistTask task = 1;
+  int64 points = 2;
+}
+
+// UpdateWaitlistProfileRequest sets the leaderboard nickname and opt-out.
+// Nicknames are untrusted display text: sanitized server-side, rendered as
+// plain text, length-capped.
+message UpdateWaitlistProfileRequest {
+  optional string nickname = 1 [(atunse.core.v1.sensitive) = true];
+  optional bool leaderboard_opt_out = 2;
+}
+
+message UpdateWaitlistProfileResponse {
+  bool leaderboard_opt_out = 1;
+  string display_name = 2;
+}
+
+// WaitlistEntryView is the staff table row. email is included for support
+// workflows and must be treated as sensitive; leaderboard responses never
+// contain it.
+message WaitlistEntryView {
+  atunse.core.v1.UserId user_id = 1;
+  string email = 2 [(atunse.core.v1.sensitive) = true];
+  AccessState access_state = 3;
+  int64 rank = 4;
+  int64 points = 5;
+  int64 verified_referrals = 6;
+  int64 pending_referrals = 7;
+  bool flagged = 8;
+  bool suspended = 9;
+  string display_name = 10;
+  google.protobuf.Timestamp signed_up_at = 11;
+  google.protobuf.Timestamp admitted_at = 12;
+}
+
+message GetWaitlistStatsResponse {
+  WaitlistMode mode = 1;
+  // 0 means no capacity cap.
+  int64 active_capacity = 2;
+  int64 active_count = 3;
+  int64 waitlisted_count = 4;
+  int64 flagged_count = 5;
+}
+
+message ListWaitlistEntriesRequest {
+  // Optional filters; empty means all waitlisted users by rank.
+  AccessState access_state = 1;
+  bool flagged_only = 2;
+  string search = 3 [(atunse.core.v1.sensitive) = true];
+  atunse.core.v1.PageRequest page = 4;
+}
+
+message ListWaitlistEntriesResponse {
+  repeated WaitlistEntryView entries = 1;
+  atunse.core.v1.PageInfo page = 2;
+}
+
+message GetWaitlistEntryRequest {
+  atunse.core.v1.UserId user_id = 1;
+}
+
+message GetWaitlistEntryResponse {
+  WaitlistEntryView entry = 1;
+  // Points ledger summary, newest first, capped server-side.
+  repeated WaitlistPointsEvent points_events = 2;
+}
+
+message WaitlistPointsEvent {
+  string source = 1;
+  int64 delta_points = 2;
+  int64 balance_after = 3;
+  string reason = 4 [(atunse.core.v1.sensitive) = true];
+  google.protobuf.Timestamp created_at = 5;
+}
+
+// AdmitBatchSelection chooses between the next N users by rank and an
+// explicit set of users. Exactly one of next_count or user_ids must be set;
+// implementations must reject requests where both or neither are present.
+message AdmitBatchSelection {
+  int64 next_count = 1;
+  repeated atunse.core.v1.UserId user_ids = 2;
+}
+
+message PreviewAdmitBatchRequest {
+  AdmitBatchSelection selection = 1;
+}
+
+message PreviewAdmitBatchResponse {
+  repeated WaitlistEntryView entries = 1;
+  // Credits that would be granted on admission, summed in the display currency.
+  atunse.core.v1.Money pending_credits_total = 2;
+}
+
+message AdmitUserRequest {
+  atunse.core.v1.UserId user_id = 1;
+  string reason = 2 [(atunse.core.v1.sensitive) = true];
+  // Optional client idempotency key; admission itself is atomic and
+  // idempotent by user state transition.
+  string idempotency_key = 3 [(atunse.core.v1.sensitive) = true];
+}
+
+message AdmitBatchRequest {
+  AdmitBatchSelection selection = 1;
+  string reason = 2 [(atunse.core.v1.sensitive) = true];
+  string idempotency_key = 3 [(atunse.core.v1.sensitive) = true];
+}
+
+// AdmitAllRequest admits every pending user. Requires a reason and, when the
+// deployment enables it, a second approver's staff token.
+message AdmitAllRequest {
+  string reason = 1 [(atunse.core.v1.sensitive) = true];
+  string idempotency_key = 2 [(atunse.core.v1.sensitive) = true];
+  // Second-approver user id when the second-approval flag is enabled.
+  string second_approver_user_id = 3;
+}
+
+message GetWaitlistStatusRequest {}
+
+message GetWaitlistStatusResponse {
+  WaitlistStatus status = 1;
+}
+
+message ListWaitlistTasksRequest {}
+
+// WaitlistAdminService is the staff surface. Every RPC requires a staff-realm
+// token carrying the matching waitlist.* permission; Platform enforces both
+// the permission and records an audit event per action.
+service WaitlistAdminService {
+  rpc GetWaitlistStats(GetWaitlistStatsRequest) returns (GetWaitlistStatsResponse);
+  rpc ListWaitlistEntries(ListWaitlistEntriesRequest) returns (ListWaitlistEntriesResponse);
+  rpc GetWaitlistEntry(GetWaitlistEntryRequest) returns (GetWaitlistEntryResponse);
+  rpc PreviewAdmitBatch(PreviewAdmitBatchRequest) returns (PreviewAdmitBatchResponse);
+  rpc AdmitUser(AdmitUserRequest) returns (AdmitUserResponse);
+  rpc AdmitBatch(AdmitBatchRequest) returns (AdmitBatchResponse);
+  rpc AdmitAll(AdmitAllRequest) returns (AdmitAllResponse);
+  rpc SetWaitlistMode(SetWaitlistModeRequest) returns (SetWaitlistModeResponse);
+  rpc SetWaitlistCapacity(SetWaitlistCapacityRequest) returns (SetWaitlistCapacityResponse);
+  rpc AdjustWaitlistPoints(AdjustWaitlistPointsRequest) returns (AdjustWaitlistPointsResponse);
+  rpc SetWaitlistFlag(SetWaitlistFlagRequest) returns (SetWaitlistFlagResponse);
+  rpc SetWaitlistUserState(SetWaitlistUserStateRequest) returns (SetWaitlistUserStateResponse);
+  rpc ExportWaitlist(ExportWaitlistRequest) returns (ExportWaitlistResponse);
+  rpc ListWaitlistTaskConfigs(ListWaitlistTaskConfigsRequest) returns (ListWaitlistTaskConfigsResponse);
+  rpc UpsertWaitlistTaskConfig(UpsertWaitlistTaskConfigRequest) returns (UpsertWaitlistTaskConfigResponse);
+  rpc ReviewWaitlistTask(ReviewWaitlistTaskRequest) returns (ReviewWaitlistTaskResponse);
+}
+
+message AdmitUserResponse {
+  repeated atunse.core.v1.UserId admitted_user_ids = 1;
+  repeated atunse.core.v1.UserId skipped_user_ids = 2;
+}
+
+message AdmitBatchResponse {
+  repeated atunse.core.v1.UserId admitted_user_ids = 1;
+  repeated atunse.core.v1.UserId skipped_user_ids = 2;
+}
+
+message AdmitAllResponse {
+  repeated atunse.core.v1.UserId admitted_user_ids = 1;
+  repeated atunse.core.v1.UserId skipped_user_ids = 2;
+}
+
+message SetWaitlistModeResponse {
+  GetWaitlistStatsResponse stats = 1;
+}
+
+message SetWaitlistCapacityResponse {
+  GetWaitlistStatsResponse stats = 1;
+}
+
+message SetWaitlistFlagResponse {
+  WaitlistEntryView entry = 1;
+}
+
+message SetWaitlistUserStateResponse {
+  WaitlistEntryView entry = 1;
+}
+
+message GetWaitlistStatsRequest {}
+message ListWaitlistTaskConfigsRequest {}
+
+message SetWaitlistModeRequest {
+  WaitlistMode mode = 1;
+  string reason = 2 [(atunse.core.v1.sensitive) = true];
+  // Second-approver user id when the second-approval flag is enabled; required
+  // for OPEN, ignored for WAITLIST.
+  string second_approver_user_id = 3;
+}
+
+message SetWaitlistCapacityRequest {
+  // Maximum active users; 0 disables the cap.
+  int64 capacity = 1;
+  string reason = 2 [(atunse.core.v1.sensitive) = true];
+}
+
+message AdjustWaitlistPointsRequest {
+  atunse.core.v1.UserId user_id = 1;
+  // May be negative to revoke referral or task points.
+  int64 delta_points = 2;
+  // Required: every manual points change is audited with a reason.
+  string reason = 3 [(atunse.core.v1.sensitive) = true];
+}
+
+message AdjustWaitlistPointsResponse {
+  int64 points = 1;
+  int64 rank = 2;
+}
+
+message SetWaitlistFlagRequest {
+  atunse.core.v1.UserId user_id = 1;
+  bool flagged = 2;
+  string reason = 3 [(atunse.core.v1.sensitive) = true];
+}
+
+// SetWaitlistUserStateRequest suspends or restores a user. WAITLISTED is not
+// a valid target: admitted users never return to the waitlist.
+message SetWaitlistUserStateRequest {
+  atunse.core.v1.UserId user_id = 1;
+  bool suspended = 2;
+  string reason = 3 [(atunse.core.v1.sensitive) = true];
+}
+
+message ExportWaitlistRequest {
+  ListWaitlistEntriesRequest filter = 1;
+}
+
+message ExportWaitlistResponse {
+  // CSV content including header row. Contains PII: sensitive, staff-only,
+  // every export is audited.
+  string csv = 1 [(atunse.core.v1.sensitive) = true];
+  int64 row_count = 2;
+}
+
+// WaitlistTaskConfig is the admin-editable definition of a task: point values,
+// caps and verification live here, not in code.
+message WaitlistTaskConfig {
+  string task_id = 1;
+  string title = 2;
+  string description = 3 [(atunse.core.v1.sensitive) = true];
+  int64 points = 4;
+  WaitlistTaskVerification verification = 5;
+  int64 daily_cap = 6;
+  int64 total_cap = 7;
+  bool active = 8;
+}
+
+message ListWaitlistTaskConfigsResponse {
+  repeated WaitlistTaskConfig tasks = 1;
+}
+
+message UpsertWaitlistTaskConfigRequest {
+  WaitlistTaskConfig task = 1;
+}
+
+message UpsertWaitlistTaskConfigResponse {
+  WaitlistTaskConfig task = 1;
+}
+
+// ReviewWaitlistTaskRequest is the staff decision on a pending task
+// submission (survey or staff-verified tasks). Approval awards the task's
+// configured points through the normal caps; rejection returns the task to
+// AVAILABLE with a reason the user can see.
+message ReviewWaitlistTaskRequest {
+  atunse.core.v1.UserId user_id = 1;
+  string task_id = 2;
+  bool approve = 3;
+  string reason = 4 [(atunse.core.v1.sensitive) = true];
+}
+
+message ReviewWaitlistTaskResponse {
+  WaitlistTask task = 1;
+  int64 points = 2;
+}
+
+// WaitlistService is the customer-facing surface. Waitlisted users may call
+// only this service (plus auth/session endpoints); every other platform,
+// billing, media and control-plane operation rejects non-ACTIVE access.
+service WaitlistService {
+  rpc GetWaitlistStatus(GetWaitlistStatusRequest) returns (GetWaitlistStatusResponse);
+  rpc GetLeaderboard(GetLeaderboardRequest) returns (GetLeaderboardResponse);
+  rpc ListWaitlistTasks(ListWaitlistTasksRequest) returns (ListWaitlistTasksResponse);
+  rpc SubmitWaitlistTask(SubmitWaitlistTaskRequest) returns (SubmitWaitlistTaskResponse);
+  rpc UpdateWaitlistProfile(UpdateWaitlistProfileRequest) returns (UpdateWaitlistProfileResponse);
+}

@@ -1,0 +1,274 @@
+{
+  "version": "1.1",
+  "_comment": "v1.1 adds individual check tool entries matching the MCP server in atunse-gateway (see internal/mcp/tools.go). The gateway.public_check entry is kept for backward compatibility but the agent should use the specific tool names.",
+  "tools": [
+    {
+      "name": "gateway.public_check",
+      "description": "Run a public read-only network check (DNS, TLS, HTTP, MX, SPF, DKIM, DMARC) against a hostname. No credentials required. Used for free triage. Prefer the specific tool names (dns.a_lookup, mail.spf_lookup, etc.) over this generic entry.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "hostname": {
+            "type": "string",
+            "description": "The hostname or domain to check (e.g. example.com). Must be a public hostname.",
+            "maxLength": 253
+          },
+          "kind": {
+            "type": "string",
+            "enum": ["DNS", "TLS", "HTTP", "MX", "SPF", "DKIM", "DMARC"],
+            "description": "The type of check to run."
+          }
+        },
+        "required": ["hostname", "kind"],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "dns.a_lookup",
+      "description": "Look up A and AAAA records for a domain.",
+      "inputSchema": {
+        "type": "object",
+        "required": ["hostname"],
+        "properties": {
+          "hostname": {"type": "string", "description": "Domain to look up.", "maxLength": 253}
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "dns.mx_lookup",
+      "description": "Look up MX records for a domain.",
+      "inputSchema": {
+        "type": "object",
+        "required": ["hostname"],
+        "properties": {
+          "hostname": {"type": "string", "description": "Domain to look up.", "maxLength": 253}
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "mail.spf_lookup",
+      "description": "Check the SPF record for a domain.",
+      "inputSchema": {
+        "type": "object",
+        "required": ["hostname"],
+        "properties": {
+          "hostname": {"type": "string", "description": "Domain to check.", "maxLength": 253}
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "mail.dmarc_lookup",
+      "description": "Check the DMARC policy for a domain.",
+      "inputSchema": {
+        "type": "object",
+        "required": ["hostname"],
+        "properties": {
+          "hostname": {"type": "string", "description": "Domain to check.", "maxLength": 253}
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "mail.dkim_lookup",
+      "description": "Check the DKIM public key for a domain and selector.",
+      "inputSchema": {
+        "type": "object",
+        "required": ["hostname", "selector"],
+        "properties": {
+          "hostname": {"type": "string", "description": "Domain to check.", "maxLength": 253},
+          "selector": {"type": "string", "description": "DKIM selector (e.g. google, default).", "maxLength": 128}
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "tls.certificate_check",
+      "description": "Check TLS certificate validity, expiry and hostname coverage.",
+      "inputSchema": {
+        "type": "object",
+        "required": ["hostname"],
+        "properties": {
+          "hostname": {"type": "string", "description": "Hostname to check.", "maxLength": 253}
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "http.reachability",
+      "description": "Check HTTP/HTTPS reachability and redirect chain for a hostname.",
+      "inputSchema": {
+        "type": "object",
+        "required": ["hostname"],
+        "properties": {
+          "hostname": {"type": "string", "description": "Hostname to check.", "maxLength": 253}
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "gateway.read_provider",
+      "description": "Read a resource from a connected provider (e.g. a DNS zone, SSL certificate, hosting config). Requires a valid grant_id scoped to the org and the resource.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "grant_id": {
+            "type": "string",
+            "description": "The grant ID authorising access to this provider resource.",
+            "minLength": 1
+          },
+          "resource_type": {
+            "type": "string",
+            "description": "The type of resource to read (e.g. dns_zone, tls_certificate).",
+            "minLength": 1
+          },
+          "resource_ref": {
+            "type": "string",
+            "description": "The provider-specific reference for the resource.",
+            "minLength": 1
+          },
+          "query": {
+            "type": "object",
+            "description": "Optional key-value filter parameters.",
+            "additionalProperties": { "type": "string" }
+          }
+        },
+        "required": ["grant_id", "resource_type", "resource_ref"],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "gateway.create_plan",
+      "description": "Create a structured fix plan for a case. The plan is a list of exact before/after changes. The agent proposes; the user approves before anything is written.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "case_id": {
+            "type": "string",
+            "description": "The case ID this plan belongs to.",
+            "minLength": 1
+          },
+          "goal": {
+            "type": "string",
+            "description": "What the plan is trying to achieve.",
+            "minLength": 1,
+            "maxLength": 1000
+          },
+          "evidence_ids": {
+            "type": "array",
+            "description": "IDs of the evidence items this plan is based on.",
+            "items": { "type": "string" }
+          }
+        },
+        "required": ["case_id", "goal"],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "gateway.snapshot_plan",
+      "description": "Take a snapshot of the current state before any writes. Must be called before apply_plan. The snapshot enables automatic rollback if verification fails.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "plan_id": {
+            "type": "string",
+            "description": "The plan ID to snapshot.",
+            "minLength": 1
+          },
+          "plan_hash": {
+            "type": "string",
+            "description": "The deterministic hash of the approved plan. The snapshot is bound to this hash.",
+            "minLength": 1
+          },
+          "idempotency_key": {
+            "type": "string",
+            "description": "A unique key to prevent duplicate snapshots.",
+            "minLength": 1
+          }
+        },
+        "required": ["plan_id", "plan_hash", "idempotency_key"],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "gateway.apply_plan",
+      "description": "Apply an approved, snapshotted plan. Requires a valid approval_id tied to the exact plan_hash. The gateway rejects any attempt to apply a plan the user did not approve or that does not match the snapshot.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "plan_id": {
+            "type": "string",
+            "description": "The plan ID to apply.",
+            "minLength": 1
+          },
+          "plan_hash": {
+            "type": "string",
+            "description": "The hash of the plan. Must match the approval and the snapshot.",
+            "minLength": 1
+          },
+          "approval_id": {
+            "type": "string",
+            "description": "The approval ID issued when the user confirmed this exact plan.",
+            "minLength": 1
+          },
+          "snapshot_id": {
+            "type": "string",
+            "description": "The snapshot ID taken before this apply.",
+            "minLength": 1
+          },
+          "idempotency_key": {
+            "type": "string",
+            "description": "A unique key to prevent duplicate applies.",
+            "minLength": 1
+          }
+        },
+        "required": ["plan_id", "plan_hash", "approval_id", "snapshot_id", "idempotency_key"],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "gateway.verify_plan",
+      "description": "Verify that an applied plan achieved its goal. Called after apply_plan. If verification fails, the gateway triggers automatic rollback from the snapshot.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "plan_id": {
+            "type": "string",
+            "description": "The plan ID to verify.",
+            "minLength": 1
+          },
+          "plan_hash": {
+            "type": "string",
+            "description": "The plan hash. Must match the applied plan.",
+            "minLength": 1
+          }
+        },
+        "required": ["plan_id", "plan_hash"],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "gateway.restore_snapshot",
+      "description": "Restore from a snapshot taken before an apply. Called automatically on verification failure. Can also be called manually by the user to undo a change.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "snapshot_id": {
+            "type": "string",
+            "description": "The snapshot ID to restore from.",
+            "minLength": 1
+          },
+          "idempotency_key": {
+            "type": "string",
+            "description": "A unique key to prevent duplicate restores.",
+            "minLength": 1
+          }
+        },
+        "required": ["snapshot_id", "idempotency_key"],
+        "additionalProperties": false
+      }
+    }
+  ]
+}

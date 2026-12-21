@@ -3,9 +3,10 @@ syntax = "proto3";
 package atunse.billing.v1;
 
 import "atunse/core/v1/types.proto";
+import "google/protobuf/duration.proto";
 import "google/protobuf/timestamp.proto";
 
-option go_package = "github.com/jamesadewara/atunse-contracts/gen/go/atunse/billing/v1;billingv1";
+option go_package = "atunse-contracts/atunse/billing/v1;billingv1";
 
 enum HoldState {
   HOLD_STATE_UNSPECIFIED = 0;
@@ -87,6 +88,196 @@ message WalletBalanceResponse {
   atunse.core.v1.OrgId org_id = 3;
 }
 
+// Pack is a credit pack from the global catalog (BILLING.md section 9).
+message Pack {
+  string pack_id = 1;
+  string name = 2;
+  atunse.core.v1.Money credit = 3;
+  atunse.core.v1.Money bonus = 4;
+  atunse.core.v1.Money price = 5;
+  int32 validity_days = 6;
+  int32 sort_order = 7;
+}
+
+message ListPacksRequest {
+  // When true, inactive packs are included (admin surfaces only).
+  bool include_inactive = 1;
+}
+
+message ListPacksResponse {
+  repeated Pack packs = 1;
+}
+
+// PaymentStatus is the checkout state of a pack purchase or top-up.
+enum PaymentStatus {
+  PAYMENT_STATUS_UNSPECIFIED = 0;
+  PAYMENT_STATUS_PENDING = 1;
+  PAYMENT_STATUS_SUCCEEDED = 2;
+  PAYMENT_STATUS_FAILED = 3;
+  PAYMENT_STATUS_EXPIRED = 4;
+  PAYMENT_STATUS_REFUNDED = 5;
+}
+
+message PaymentView {
+  atunse.core.v1.PaymentId payment_id = 1;
+  PaymentStatus status = 2;
+  string checkout_url = 3 [(atunse.core.v1.sensitive) = true];
+  atunse.core.v1.Money amount = 4;
+  string currency = 5;
+  google.protobuf.Timestamp created_at = 6;
+}
+
+message CreatePackPurchaseRequest {
+  string pack_id = 1;
+  string idempotency_key = 2 [(atunse.core.v1.sensitive) = true];
+}
+
+message CreatePackPurchaseResponse {
+  PaymentView payment = 1;
+  atunse.core.v1.OrgId org_id = 2;
+}
+
+message GetPurchaseStatusRequest {
+  atunse.core.v1.PaymentId payment_id = 1;
+}
+
+message GetPurchaseStatusResponse {
+  PaymentView payment = 1;
+  bool credited = 2;
+  atunse.core.v1.OrgId org_id = 3;
+}
+
+message CreateGiftRequest {
+  atunse.core.v1.OrgId recipient_org_id = 1;
+  atunse.core.v1.Money amount = 2;
+  string payer_label = 3 [(atunse.core.v1.sensitive) = true];
+  string note = 4 [(atunse.core.v1.sensitive) = true];
+  bool sender_hidden = 5;
+  string idempotency_key = 6 [(atunse.core.v1.sensitive) = true];
+}
+
+message GiftView {
+  string gift_id = 1;
+  atunse.core.v1.OrgId payer_org_id = 2;
+  atunse.core.v1.OrgId recipient_org_id = 3;
+  string status = 4;
+  string payer_label = 5 [(atunse.core.v1.sensitive) = true];
+  string note = 6 [(atunse.core.v1.sensitive) = true];
+  google.protobuf.Timestamp created_at = 7;
+}
+
+message CreateGiftResponse {
+  GiftView gift = 1;
+  PaymentView payment = 2;
+  atunse.core.v1.OrgId org_id = 3;
+}
+
+// CreditRequest is a pay link: anyone can pay into the owner's wallet
+// without an account (BILLING.md section 10.2).
+message CreditRequest {
+  string credit_request_id = 1;
+  repeated atunse.core.v1.Money amount_options = 2;
+  string currency = 3;
+  google.protobuf.Timestamp expires_at = 4;
+  int32 max_uses = 5;
+  int32 uses = 6;
+  string status = 7;
+  google.protobuf.Timestamp created_at = 8;
+}
+
+message CreateCreditRequestRequest {
+  repeated atunse.core.v1.Money amount_options = 1;
+  string currency = 2;
+  google.protobuf.Duration expires_in = 3;
+  int32 max_uses = 4;
+}
+
+message CreateCreditRequestResponse {
+  CreditRequest credit_request = 1;
+  // code is the public pay-link code; sensitive — shown once, stored hashed.
+  string code = 2 [(atunse.core.v1.sensitive) = true];
+  atunse.core.v1.OrgId org_id = 3;
+}
+
+message ListCreditRequestsRequest {}
+
+message ListCreditRequestsResponse {
+  repeated CreditRequest credit_requests = 1;
+  atunse.core.v1.OrgId org_id = 2;
+}
+
+message RevokeCreditRequestRequest {
+  string credit_request_id = 1;
+}
+
+message RevokeCreditRequestResponse {
+  CreditRequest credit_request = 1;
+  atunse.core.v1.OrgId org_id = 2;
+}
+
+// LedgerEntry is one append-only wallet movement (BILLING.md section 7).
+message LedgerEntry {
+  string entry_id = 1;
+  string kind = 2;
+  string source = 3;
+  atunse.core.v1.Money amount = 4;
+  string ref_type = 5;
+  string ref_id = 6;
+  google.protobuf.Timestamp created_at = 7;
+  google.protobuf.Timestamp expires_at = 8;
+}
+
+message ListCreditHistoryRequest {
+  string currency = 1;
+  atunse.core.v1.PageRequest page = 2;
+}
+
+message ListCreditHistoryResponse {
+  repeated LedgerEntry entries = 1;
+  atunse.core.v1.PageInfo page = 2;
+  atunse.core.v1.OrgId org_id = 3;
+}
+
+message GetWalletSummaryRequest {
+  string currency = 1;
+}
+
+message GetWalletSummaryResponse {
+  atunse.core.v1.Money available = 1;
+  atunse.core.v1.Money held = 2;
+  // next_expiry_at is the soonest expiry among outstanding credit lots.
+  google.protobuf.Timestamp next_expiry_at = 3;
+  atunse.core.v1.OrgId org_id = 4;
+}
+
+// GrantPromoCreditsRequest is the staff/platform-initiated promo grant used by
+// the waitlist: credits earned while waitlisted are recorded as pending and
+// granted here on admission. Promo credits always expire, are never giftable,
+// and draw from a staff-controlled promo budget enforced by Billing.
+// Idempotent on idempotency_key — the waitlist uses
+// "waitlist-grant:{user_id}" so retries and concurrent admissions grant once.
+message GrantPromoCreditsRequest {
+  // Organization wallet to credit; Platform picks the user's home org.
+  atunse.core.v1.OrgId org_id = 1;
+  // User the grant is for; recorded for audit and budget attribution.
+  atunse.core.v1.UserId user_id = 2;
+  // Promo campaign/budget key configured by staff (for example "waitlist-v1").
+  string promo_id = 3;
+  atunse.core.v1.Money amount = 4;
+  // Credits expire after this duration; required for promo grants.
+  google.protobuf.Duration expires_in = 5;
+  string reason = 6 [(atunse.core.v1.sensitive) = true];
+  string idempotency_key = 7 [(atunse.core.v1.sensitive) = true];
+}
+
+message GrantPromoCreditsResponse {
+  string grant_id = 1;
+  string ledger_entry_id = 2;
+  bool already_granted = 3;
+  google.protobuf.Timestamp expires_at = 4;
+  atunse.core.v1.OrgId org_id = 5;
+}
+
 service BillingService {
   rpc Quote(QuoteRequest) returns (QuoteResponse);
   rpc CreateHold(CreateHoldRequest) returns (CreateHoldResponse);
@@ -94,4 +285,14 @@ service BillingService {
   rpc ReleaseHold(ReleaseHoldRequest) returns (ReleaseHoldResponse);
   rpc RefundPayment(RefundPaymentRequest) returns (RefundPaymentResponse);
   rpc WalletBalance(WalletBalanceRequest) returns (WalletBalanceResponse);
+  rpc ListPacks(ListPacksRequest) returns (ListPacksResponse);
+  rpc CreatePackPurchase(CreatePackPurchaseRequest) returns (CreatePackPurchaseResponse);
+  rpc GetPurchaseStatus(GetPurchaseStatusRequest) returns (GetPurchaseStatusResponse);
+  rpc CreateGift(CreateGiftRequest) returns (CreateGiftResponse);
+  rpc CreateCreditRequest(CreateCreditRequestRequest) returns (CreateCreditRequestResponse);
+  rpc ListCreditRequests(ListCreditRequestsRequest) returns (ListCreditRequestsResponse);
+  rpc RevokeCreditRequest(RevokeCreditRequestRequest) returns (RevokeCreditRequestResponse);
+  rpc ListCreditHistory(ListCreditHistoryRequest) returns (ListCreditHistoryResponse);
+  rpc GetWalletSummary(GetWalletSummaryRequest) returns (GetWalletSummaryResponse);
+  rpc GrantPromoCredits(GrantPromoCreditsRequest) returns (GrantPromoCreditsResponse);
 }

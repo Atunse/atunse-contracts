@@ -26,46 +26,70 @@ from atunse.core.v1 import types_pb2 as atunse_dot_core_dot_v1_dot_types__pb2
 from google.protobuf import timestamp_pb2 as google_dot_protobuf_dot_timestamp__pb2
 
 
-DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n!atunse/platform/v1/platform.proto\x12\x12\x61tunse.platform.v1\x1a\x1a\x61tunse/core/v1/types.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\x80\x04\n\x0bTokenClaims\x12\x16\n\x06issuer\x18\x01 \x01(\tR\x06issuer\x12\x1a\n\x08\x61udience\x18\x02 \x01(\tR\x08\x61udience\x12\x1d\n\nsubject_id\x18\x03 \x01(\tR\tsubjectId\x12,\n\x06org_id\x18\x04 \x01(\x0b\x32\x15.atunse.core.v1.OrgIdR\x05orgId\x12\x37\n\x05realm\x18\x05 \x01(\x0e\x32!.atunse.platform.v1.IdentityRealmR\x05realm\x12\x14\n\x05roles\x18\x06 \x03(\tR\x05roles\x12 \n\x0bpermissions\x18\x07 \x03(\tR\x0bpermissions\x12\x19\n\x08token_id\x18\x08 \x01(\tR\x07tokenId\x12\x37\n\tissued_at\x18\t \x01(\x0b\x32\x1a.google.protobuf.TimestampR\x08issuedAt\x12\x39\n\nexpires_at\x18\n \x01(\x0b\x32\x1a.google.protobuf.TimestampR\texpiresAt\x12/\n\x07\x63\x61se_id\x18\x0b \x01(\x0b\x32\x16.atunse.core.v1.CaseIdR\x06\x63\x61seId\x12?\n\x0btoken_scope\x18\x0c \x01(\x0e\x32\x1e.atunse.platform.v1.TokenScopeR\ntokenScope\"\xbd\x01\n\x16\x43heckPermissionRequest\x12%\n\x0epermission_key\x18\x01 \x01(\tR\rpermissionKey\x12#\n\rresource_type\x18\x02 \x01(\tR\x0cresourceType\x12%\n\x0bresource_id\x18\x03 \x01(\tB\x04\xc8\xf3\x18\x01R\nresourceId\x12\x30\n\x11user_access_token\x18\x04 \x01(\tB\x04\xc8\xf3\x18\x01R\x0fuserAccessToken\"\x99\x01\n\x17\x43heckPermissionResponse\x12\x18\n\x07\x61llowed\x18\x01 \x01(\x08R\x07\x61llowed\x12%\n\x0epolicy_version\x18\x02 \x01(\tR\rpolicyVersion\x12=\n\x0c\x65valuated_at\x18\x03 \x01(\x0b\x32\x1a.google.protobuf.TimestampR\x0b\x65valuatedAt\"G\n\x14GetMembershipRequest\x12/\n\x07user_id\x18\x01 \x01(\x0b\x32\x16.atunse.core.v1.UserIdR\x06userId\"\xfe\x01\n\nMembership\x12\x41\n\rmembership_id\x18\x01 \x01(\x0b\x32\x1c.atunse.core.v1.MembershipIdR\x0cmembershipId\x12,\n\x06org_id\x18\x02 \x01(\x0b\x32\x15.atunse.core.v1.OrgIdR\x05orgId\x12/\n\x07user_id\x18\x03 \x01(\x0b\x32\x16.atunse.core.v1.UserIdR\x06userId\x12\x14\n\x05roles\x18\x04 \x03(\tR\x05roles\x12\x16\n\x06\x61\x63tive\x18\x05 \x01(\x08R\x06\x61\x63tive\x12 \n\x0bpermissions\x18\x06 \x03(\tR\x0bpermissions\"W\n\x15GetMembershipResponse\x12>\n\nmembership\x18\x01 \x01(\x0b\x32\x1e.atunse.platform.v1.MembershipR\nmembership\"\x81\x01\n ResolveOrganizationAccessRequest\x12/\n\x07user_id\x18\x01 \x01(\x0b\x32\x16.atunse.core.v1.UserIdR\x06userId\x12,\n\x06org_id\x18\x02 \x01(\x0b\x32\x15.atunse.core.v1.OrgIdR\x05orgId\"c\n!ResolveOrganizationAccessResponse\x12>\n\nmembership\x18\x01 \x01(\x0b\x32\x1e.atunse.platform.v1.MembershipR\nmembership\"E\n\x0fGetGrantRequest\x12\x32\n\x08grant_id\x18\x01 \x01(\x0b\x32\x17.atunse.core.v1.GrantIdR\x07grantId\"\xac\x02\n\x10GetGrantResponse\x12\x32\n\x08grant_id\x18\x01 \x01(\x0b\x32\x17.atunse.core.v1.GrantIdR\x07grantId\x12,\n\x06org_id\x18\x02 \x01(\x0b\x32\x15.atunse.core.v1.OrgIdR\x05orgId\x12\x1a\n\x08provider\x18\x03 \x01(\tR\x08provider\x12\'\n\x0cresource_ref\x18\x04 \x01(\tB\x04\xc8\xf3\x18\x01R\x0bresourceRef\x12\x1c\n\x06scopes\x18\x05 \x03(\tB\x04\xc8\xf3\x18\x01R\x06scopes\x12\x39\n\nexpires_at\x18\x06 \x01(\x0b\x32\x1a.google.protobuf.TimestampR\texpiresAt\x12\x18\n\x07revoked\x18\x07 \x01(\x08R\x07revoked*\x82\x01\n\rIdentityRealm\x12\x1e\n\x1aIDENTITY_REALM_UNSPECIFIED\x10\x00\x12\x1b\n\x17IDENTITY_REALM_CUSTOMER\x10\x01\x12\x18\n\x14IDENTITY_REALM_STAFF\x10\x02\x12\x1a\n\x16IDENTITY_REALM_SERVICE\x10\x03*]\n\nTokenScope\x12\x1b\n\x17TOKEN_SCOPE_UNSPECIFIED\x10\x00\x12\x14\n\x10TOKEN_SCOPE_USER\x10\x01\x12\x1c\n\x18TOKEN_SCOPE_ORGANIZATION\x10\x02\x32\xca\x03\n\x14\x41uthorizationService\x12j\n\x0f\x43heckPermission\x12*.atunse.platform.v1.CheckPermissionRequest\x1a+.atunse.platform.v1.CheckPermissionResponse\x12\x64\n\rGetMembership\x12(.atunse.platform.v1.GetMembershipRequest\x1a).atunse.platform.v1.GetMembershipResponse\x12\x88\x01\n\x19ResolveOrganizationAccess\x12\x34.atunse.platform.v1.ResolveOrganizationAccessRequest\x1a\x35.atunse.platform.v1.ResolveOrganizationAccessResponse\x12U\n\x08GetGrant\x12#.atunse.platform.v1.GetGrantRequest\x1a$.atunse.platform.v1.GetGrantResponseBOZMgithub.com/jamesadewara/atunse-contracts/gen/go/atunse/platform/v1;platformv1b\x06proto3')
+DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n!atunse/platform/v1/platform.proto\x12\x12\x61tunse.platform.v1\x1a\x1a\x61tunse/core/v1/types.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xc4\x04\n\x0bTokenClaims\x12\x16\n\x06issuer\x18\x01 \x01(\tR\x06issuer\x12\x1a\n\x08\x61udience\x18\x02 \x01(\tR\x08\x61udience\x12\x1d\n\nsubject_id\x18\x03 \x01(\tR\tsubjectId\x12,\n\x06org_id\x18\x04 \x01(\x0b\x32\x15.atunse.core.v1.OrgIdR\x05orgId\x12\x37\n\x05realm\x18\x05 \x01(\x0e\x32!.atunse.platform.v1.IdentityRealmR\x05realm\x12\x14\n\x05roles\x18\x06 \x03(\tR\x05roles\x12 \n\x0bpermissions\x18\x07 \x03(\tR\x0bpermissions\x12\x19\n\x08token_id\x18\x08 \x01(\tR\x07tokenId\x12\x37\n\tissued_at\x18\t \x01(\x0b\x32\x1a.google.protobuf.TimestampR\x08issuedAt\x12\x39\n\nexpires_at\x18\n \x01(\x0b\x32\x1a.google.protobuf.TimestampR\texpiresAt\x12/\n\x07\x63\x61se_id\x18\x0b \x01(\x0b\x32\x16.atunse.core.v1.CaseIdR\x06\x63\x61seId\x12?\n\x0btoken_scope\x18\x0c \x01(\x0e\x32\x1e.atunse.platform.v1.TokenScopeR\ntokenScope\x12\x42\n\x0c\x61\x63\x63\x65ss_state\x18\r \x01(\x0e\x32\x1f.atunse.platform.v1.AccessStateR\x0b\x61\x63\x63\x65ssState\"\xbd\x01\n\x16\x43heckPermissionRequest\x12%\n\x0epermission_key\x18\x01 \x01(\tR\rpermissionKey\x12#\n\rresource_type\x18\x02 \x01(\tR\x0cresourceType\x12%\n\x0bresource_id\x18\x03 \x01(\tB\x04\xc8\xf3\x18\x01R\nresourceId\x12\x30\n\x11user_access_token\x18\x04 \x01(\tB\x04\xc8\xf3\x18\x01R\x0fuserAccessToken\"\x99\x01\n\x17\x43heckPermissionResponse\x12\x18\n\x07\x61llowed\x18\x01 \x01(\x08R\x07\x61llowed\x12%\n\x0epolicy_version\x18\x02 \x01(\tR\rpolicyVersion\x12=\n\x0c\x65valuated_at\x18\x03 \x01(\x0b\x32\x1a.google.protobuf.TimestampR\x0b\x65valuatedAt\"\xa7\x02\n\x1dIssueServiceDelegationRequest\x12\x30\n\x11user_access_token\x18\x01 \x01(\tB\x04\xc8\xf3\x18\x01R\x0fuserAccessToken\x12\x1a\n\x08\x61udience\x18\x02 \x01(\tR\x08\x61udience\x12\x32\n\x15source_permission_key\x18\x03 \x01(\tR\x13sourcePermissionKey\x12\x38\n\x18\x64\x65legated_permission_key\x18\x04 \x01(\tR\x16\x64\x65legatedPermissionKey\x12#\n\rresource_type\x18\x05 \x01(\tR\x0cresourceType\x12%\n\x0bresource_id\x18\x06 \x01(\tB\x04\xc8\xf3\x18\x01R\nresourceId\"\x8c\x01\n\x1eIssueServiceDelegationResponse\x12/\n\x10\x64\x65legation_token\x18\x01 \x01(\tB\x04\xc8\xf3\x18\x01R\x0f\x64\x65legationToken\x12\x39\n\nexpires_at\x18\x02 \x01(\x0b\x32\x1a.google.protobuf.TimestampR\texpiresAt\"\xe1\x02\n\x17ServiceDelegationClaims\x12\x13\n\x06issuer\x18\x01 \x01(\tR\x03iss\x12\x15\n\x08\x61udience\x18\x02 \x01(\tR\x03\x61ud\x12\x1e\n\x11\x63\x61ller_service_id\x18\x03 \x01(\tR\x03sub\x12 \n\ractor_user_id\x18\x04 \x01(\tR\tactor_sub\x12\x15\n\x06org_id\x18\x05 \x01(\tR\x05orgId\x12\x19\n\npermission\x18\x06 \x01(\tR\x05scope\x12#\n\rresource_type\x18\x07 \x01(\tR\x0cresourceType\x12\x1f\n\x0bresource_id\x18\x08 \x01(\tR\nresourceId\x12\x15\n\x08token_id\x18\t \x01(\tR\x03jti\x12#\n\x16issued_at_unix_seconds\x18\n \x01(\x03R\x03iat\x12$\n\x17\x65xpires_at_unix_seconds\x18\x0b \x01(\x03R\x03\x65xp\"G\n\x14GetMembershipRequest\x12/\n\x07user_id\x18\x01 \x01(\x0b\x32\x16.atunse.core.v1.UserIdR\x06userId\"\xfe\x01\n\nMembership\x12\x41\n\rmembership_id\x18\x01 \x01(\x0b\x32\x1c.atunse.core.v1.MembershipIdR\x0cmembershipId\x12,\n\x06org_id\x18\x02 \x01(\x0b\x32\x15.atunse.core.v1.OrgIdR\x05orgId\x12/\n\x07user_id\x18\x03 \x01(\x0b\x32\x16.atunse.core.v1.UserIdR\x06userId\x12\x14\n\x05roles\x18\x04 \x03(\tR\x05roles\x12\x16\n\x06\x61\x63tive\x18\x05 \x01(\x08R\x06\x61\x63tive\x12 \n\x0bpermissions\x18\x06 \x03(\tR\x0bpermissions\"W\n\x15GetMembershipResponse\x12>\n\nmembership\x18\x01 \x01(\x0b\x32\x1e.atunse.platform.v1.MembershipR\nmembership\"O\n\x1cListUserOrganizationsRequest\x12/\n\x07user_id\x18\x01 \x01(\x0b\x32\x16.atunse.core.v1.UserIdR\x06userId\"\xb7\x01\n\x0cOrganization\x12,\n\x06org_id\x18\x01 \x01(\x0b\x32\x15.atunse.core.v1.OrgIdR\x05orgId\x12\x12\n\x04name\x18\x02 \x01(\tR\x04name\x12\x12\n\x04slug\x18\x03 \x01(\tR\x04slug\x12\x16\n\x06\x61\x63tive\x18\x04 \x01(\x08R\x06\x61\x63tive\x12\x39\n\ncreated_at\x18\x05 \x01(\x0b\x32\x1a.google.protobuf.TimestampR\tcreatedAt\"g\n\x1dListUserOrganizationsResponse\x12\x46\n\rorganizations\x18\x01 \x03(\x0b\x32 .atunse.platform.v1.OrganizationR\rorganizations\"\x81\x01\n ResolveOrganizationAccessRequest\x12/\n\x07user_id\x18\x01 \x01(\x0b\x32\x16.atunse.core.v1.UserIdR\x06userId\x12,\n\x06org_id\x18\x02 \x01(\x0b\x32\x15.atunse.core.v1.OrgIdR\x05orgId\"c\n!ResolveOrganizationAccessResponse\x12>\n\nmembership\x18\x01 \x01(\x0b\x32\x1e.atunse.platform.v1.MembershipR\nmembership\"E\n\x0fGetGrantRequest\x12\x32\n\x08grant_id\x18\x01 \x01(\x0b\x32\x17.atunse.core.v1.GrantIdR\x07grantId\"\xac\x02\n\x10GetGrantResponse\x12\x32\n\x08grant_id\x18\x01 \x01(\x0b\x32\x17.atunse.core.v1.GrantIdR\x07grantId\x12,\n\x06org_id\x18\x02 \x01(\x0b\x32\x15.atunse.core.v1.OrgIdR\x05orgId\x12\x1a\n\x08provider\x18\x03 \x01(\tR\x08provider\x12\'\n\x0cresource_ref\x18\x04 \x01(\tB\x04\xc8\xf3\x18\x01R\x0bresourceRef\x12\x1c\n\x06scopes\x18\x05 \x03(\tB\x04\xc8\xf3\x18\x01R\x06scopes\x12\x39\n\nexpires_at\x18\x06 \x01(\x0b\x32\x1a.google.protobuf.TimestampR\texpiresAt\x12\x18\n\x07revoked\x18\x07 \x01(\x08R\x07revoked\"H\n\x15GetAccessStateRequest\x12/\n\x07user_id\x18\x01 \x01(\x0b\x32\x16.atunse.core.v1.UserIdR\x06userId\"\x9b\x01\n\x16GetAccessStateResponse\x12\x42\n\x0c\x61\x63\x63\x65ss_state\x18\x01 \x01(\x0e\x32\x1f.atunse.platform.v1.AccessStateR\x0b\x61\x63\x63\x65ssState\x12=\n\x0c\x65valuated_at\x18\x02 \x01(\x0b\x32\x1a.google.protobuf.TimestampR\x0b\x65valuatedAt*\x82\x01\n\rIdentityRealm\x12\x1e\n\x1aIDENTITY_REALM_UNSPECIFIED\x10\x00\x12\x1b\n\x17IDENTITY_REALM_CUSTOMER\x10\x01\x12\x18\n\x14IDENTITY_REALM_STAFF\x10\x02\x12\x1a\n\x16IDENTITY_REALM_SERVICE\x10\x03*]\n\nTokenScope\x12\x1b\n\x17TOKEN_SCOPE_UNSPECIFIED\x10\x00\x12\x14\n\x10TOKEN_SCOPE_USER\x10\x01\x12\x1c\n\x18TOKEN_SCOPE_ORGANIZATION\x10\x02*}\n\x0b\x41\x63\x63\x65ssState\x12\x1c\n\x18\x41\x43\x43\x45SS_STATE_UNSPECIFIED\x10\x00\x12\x1b\n\x17\x41\x43\x43\x45SS_STATE_WAITLISTED\x10\x01\x12\x17\n\x13\x41\x43\x43\x45SS_STATE_ACTIVE\x10\x02\x12\x1a\n\x16\x41\x43\x43\x45SS_STATE_SUSPENDED\x10\x03\x32\xb2\x06\n\x14\x41uthorizationService\x12j\n\x0f\x43heckPermission\x12*.atunse.platform.v1.CheckPermissionRequest\x1a+.atunse.platform.v1.CheckPermissionResponse\x12\x7f\n\x16IssueServiceDelegation\x12\x31.atunse.platform.v1.IssueServiceDelegationRequest\x1a\x32.atunse.platform.v1.IssueServiceDelegationResponse\x12\x64\n\rGetMembership\x12(.atunse.platform.v1.GetMembershipRequest\x1a).atunse.platform.v1.GetMembershipResponse\x12\x88\x01\n\x19ResolveOrganizationAccess\x12\x34.atunse.platform.v1.ResolveOrganizationAccessRequest\x1a\x35.atunse.platform.v1.ResolveOrganizationAccessResponse\x12U\n\x08GetGrant\x12#.atunse.platform.v1.GetGrantRequest\x1a$.atunse.platform.v1.GetGrantResponse\x12g\n\x0eGetAccessState\x12).atunse.platform.v1.GetAccessStateRequest\x1a*.atunse.platform.v1.GetAccessStateResponse\x12|\n\x15ListUserOrganizations\x12\x30.atunse.platform.v1.ListUserOrganizationsRequest\x1a\x31.atunse.platform.v1.ListUserOrganizationsResponseB0Z.atunse-contracts/atunse/platform/v1;platformv1b\x06proto3')
 
 _globals = globals()
 _builder.BuildMessageAndEnumDescriptors(DESCRIPTOR, _globals)
 _builder.BuildTopDescriptorsAndMessages(DESCRIPTOR, 'atunse.platform.v1.platform_pb2', _globals)
 if not _descriptor._USE_C_DESCRIPTORS:
   _globals['DESCRIPTOR']._loaded_options = None
-  _globals['DESCRIPTOR']._serialized_options = b'ZMgithub.com/jamesadewara/atunse-contracts/gen/go/atunse/platform/v1;platformv1'
+  _globals['DESCRIPTOR']._serialized_options = b'Z.atunse-contracts/atunse/platform/v1;platformv1'
   _globals['_CHECKPERMISSIONREQUEST'].fields_by_name['resource_id']._loaded_options = None
   _globals['_CHECKPERMISSIONREQUEST'].fields_by_name['resource_id']._serialized_options = b'\310\363\030\001'
   _globals['_CHECKPERMISSIONREQUEST'].fields_by_name['user_access_token']._loaded_options = None
   _globals['_CHECKPERMISSIONREQUEST'].fields_by_name['user_access_token']._serialized_options = b'\310\363\030\001'
+  _globals['_ISSUESERVICEDELEGATIONREQUEST'].fields_by_name['user_access_token']._loaded_options = None
+  _globals['_ISSUESERVICEDELEGATIONREQUEST'].fields_by_name['user_access_token']._serialized_options = b'\310\363\030\001'
+  _globals['_ISSUESERVICEDELEGATIONREQUEST'].fields_by_name['resource_id']._loaded_options = None
+  _globals['_ISSUESERVICEDELEGATIONREQUEST'].fields_by_name['resource_id']._serialized_options = b'\310\363\030\001'
+  _globals['_ISSUESERVICEDELEGATIONRESPONSE'].fields_by_name['delegation_token']._loaded_options = None
+  _globals['_ISSUESERVICEDELEGATIONRESPONSE'].fields_by_name['delegation_token']._serialized_options = b'\310\363\030\001'
   _globals['_GETGRANTRESPONSE'].fields_by_name['resource_ref']._loaded_options = None
   _globals['_GETGRANTRESPONSE'].fields_by_name['resource_ref']._serialized_options = b'\310\363\030\001'
   _globals['_GETGRANTRESPONSE'].fields_by_name['scopes']._loaded_options = None
   _globals['_GETGRANTRESPONSE'].fields_by_name['scopes']._serialized_options = b'\310\363\030\001'
-  _globals['_IDENTITYREALM']._serialized_start=2008
-  _globals['_IDENTITYREALM']._serialized_end=2138
-  _globals['_TOKENSCOPE']._serialized_start=2140
-  _globals['_TOKENSCOPE']._serialized_end=2233
+  _globals['_IDENTITYREALM']._serialized_start=3477
+  _globals['_IDENTITYREALM']._serialized_end=3607
+  _globals['_TOKENSCOPE']._serialized_start=3609
+  _globals['_TOKENSCOPE']._serialized_end=3702
+  _globals['_ACCESSSTATE']._serialized_start=3704
+  _globals['_ACCESSSTATE']._serialized_end=3829
   _globals['_TOKENCLAIMS']._serialized_start=119
-  _globals['_TOKENCLAIMS']._serialized_end=631
-  _globals['_CHECKPERMISSIONREQUEST']._serialized_start=634
-  _globals['_CHECKPERMISSIONREQUEST']._serialized_end=823
-  _globals['_CHECKPERMISSIONRESPONSE']._serialized_start=826
-  _globals['_CHECKPERMISSIONRESPONSE']._serialized_end=979
-  _globals['_GETMEMBERSHIPREQUEST']._serialized_start=981
-  _globals['_GETMEMBERSHIPREQUEST']._serialized_end=1052
-  _globals['_MEMBERSHIP']._serialized_start=1055
-  _globals['_MEMBERSHIP']._serialized_end=1309
-  _globals['_GETMEMBERSHIPRESPONSE']._serialized_start=1311
-  _globals['_GETMEMBERSHIPRESPONSE']._serialized_end=1398
-  _globals['_RESOLVEORGANIZATIONACCESSREQUEST']._serialized_start=1401
-  _globals['_RESOLVEORGANIZATIONACCESSREQUEST']._serialized_end=1530
-  _globals['_RESOLVEORGANIZATIONACCESSRESPONSE']._serialized_start=1532
-  _globals['_RESOLVEORGANIZATIONACCESSRESPONSE']._serialized_end=1631
-  _globals['_GETGRANTREQUEST']._serialized_start=1633
-  _globals['_GETGRANTREQUEST']._serialized_end=1702
-  _globals['_GETGRANTRESPONSE']._serialized_start=1705
-  _globals['_GETGRANTRESPONSE']._serialized_end=2005
-  _globals['_AUTHORIZATIONSERVICE']._serialized_start=2236
-  _globals['_AUTHORIZATIONSERVICE']._serialized_end=2694
+  _globals['_TOKENCLAIMS']._serialized_end=699
+  _globals['_CHECKPERMISSIONREQUEST']._serialized_start=702
+  _globals['_CHECKPERMISSIONREQUEST']._serialized_end=891
+  _globals['_CHECKPERMISSIONRESPONSE']._serialized_start=894
+  _globals['_CHECKPERMISSIONRESPONSE']._serialized_end=1047
+  _globals['_ISSUESERVICEDELEGATIONREQUEST']._serialized_start=1050
+  _globals['_ISSUESERVICEDELEGATIONREQUEST']._serialized_end=1345
+  _globals['_ISSUESERVICEDELEGATIONRESPONSE']._serialized_start=1348
+  _globals['_ISSUESERVICEDELEGATIONRESPONSE']._serialized_end=1488
+  _globals['_SERVICEDELEGATIONCLAIMS']._serialized_start=1491
+  _globals['_SERVICEDELEGATIONCLAIMS']._serialized_end=1844
+  _globals['_GETMEMBERSHIPREQUEST']._serialized_start=1846
+  _globals['_GETMEMBERSHIPREQUEST']._serialized_end=1917
+  _globals['_MEMBERSHIP']._serialized_start=1920
+  _globals['_MEMBERSHIP']._serialized_end=2174
+  _globals['_GETMEMBERSHIPRESPONSE']._serialized_start=2176
+  _globals['_GETMEMBERSHIPRESPONSE']._serialized_end=2263
+  _globals['_LISTUSERORGANIZATIONSREQUEST']._serialized_start=2265
+  _globals['_LISTUSERORGANIZATIONSREQUEST']._serialized_end=2344
+  _globals['_ORGANIZATION']._serialized_start=2347
+  _globals['_ORGANIZATION']._serialized_end=2530
+  _globals['_LISTUSERORGANIZATIONSRESPONSE']._serialized_start=2532
+  _globals['_LISTUSERORGANIZATIONSRESPONSE']._serialized_end=2635
+  _globals['_RESOLVEORGANIZATIONACCESSREQUEST']._serialized_start=2638
+  _globals['_RESOLVEORGANIZATIONACCESSREQUEST']._serialized_end=2767
+  _globals['_RESOLVEORGANIZATIONACCESSRESPONSE']._serialized_start=2769
+  _globals['_RESOLVEORGANIZATIONACCESSRESPONSE']._serialized_end=2868
+  _globals['_GETGRANTREQUEST']._serialized_start=2870
+  _globals['_GETGRANTREQUEST']._serialized_end=2939
+  _globals['_GETGRANTRESPONSE']._serialized_start=2942
+  _globals['_GETGRANTRESPONSE']._serialized_end=3242
+  _globals['_GETACCESSSTATEREQUEST']._serialized_start=3244
+  _globals['_GETACCESSSTATEREQUEST']._serialized_end=3316
+  _globals['_GETACCESSSTATERESPONSE']._serialized_start=3319
+  _globals['_GETACCESSSTATERESPONSE']._serialized_end=3474
+  _globals['_AUTHORIZATIONSERVICE']._serialized_start=3832
+  _globals['_AUTHORIZATIONSERVICE']._serialized_end=4650
 # @@protoc_insertion_point(module_scope)

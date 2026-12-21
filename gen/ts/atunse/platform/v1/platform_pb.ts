@@ -14,7 +14,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file atunse/platform/v1/platform.proto.
  */
 export const file_atunse_platform_v1_platform: GenFile = /*@__PURE__*/
-  fileDesc("CiFhdHVuc2UvcGxhdGZvcm0vdjEvcGxhdGZvcm0ucHJvdG8SEmF0dW5zZS5wbGF0Zm9ybS52MSKPAwoLVG9rZW5DbGFpbXMSDgoGaXNzdWVyGAEgASgJEhAKCGF1ZGllbmNlGAIgASgJEhIKCnN1YmplY3RfaWQYAyABKAkSJQoGb3JnX2lkGAQgASgLMhUuYXR1bnNlLmNvcmUudjEuT3JnSWQSMAoFcmVhbG0YBSABKA4yIS5hdHVuc2UucGxhdGZvcm0udjEuSWRlbnRpdHlSZWFsbRINCgVyb2xlcxgGIAMoCRITCgtwZXJtaXNzaW9ucxgHIAMoCRIQCgh0b2tlbl9pZBgIIAEoCRItCglpc3N1ZWRfYXQYCSABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEi4KCmV4cGlyZXNfYXQYCiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEicKB2Nhc2VfaWQYCyABKAsyFi5hdHVuc2UuY29yZS52MS5DYXNlSWQSMwoLdG9rZW5fc2NvcGUYDCABKA4yHi5hdHVuc2UucGxhdGZvcm0udjEuVG9rZW5TY29wZSKDAQoWQ2hlY2tQZXJtaXNzaW9uUmVxdWVzdBIWCg5wZXJtaXNzaW9uX2tleRgBIAEoCRIVCg1yZXNvdXJjZV90eXBlGAIgASgJEhkKC3Jlc291cmNlX2lkGAMgASgJQgTI8xgBEh8KEXVzZXJfYWNjZXNzX3Rva2VuGAQgASgJQgTI8xgBInQKF0NoZWNrUGVybWlzc2lvblJlc3BvbnNlEg8KB2FsbG93ZWQYASABKAgSFgoOcG9saWN5X3ZlcnNpb24YAiABKAkSMAoMZXZhbHVhdGVkX2F0GAMgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcCI/ChRHZXRNZW1iZXJzaGlwUmVxdWVzdBInCgd1c2VyX2lkGAEgASgLMhYuYXR1bnNlLmNvcmUudjEuVXNlcklkIsUBCgpNZW1iZXJzaGlwEjMKDW1lbWJlcnNoaXBfaWQYASABKAsyHC5hdHVuc2UuY29yZS52MS5NZW1iZXJzaGlwSWQSJQoGb3JnX2lkGAIgASgLMhUuYXR1bnNlLmNvcmUudjEuT3JnSWQSJwoHdXNlcl9pZBgDIAEoCzIWLmF0dW5zZS5jb3JlLnYxLlVzZXJJZBINCgVyb2xlcxgEIAMoCRIOCgZhY3RpdmUYBSABKAgSEwoLcGVybWlzc2lvbnMYBiADKAkiSwoVR2V0TWVtYmVyc2hpcFJlc3BvbnNlEjIKCm1lbWJlcnNoaXAYASABKAsyHi5hdHVuc2UucGxhdGZvcm0udjEuTWVtYmVyc2hpcCJyCiBSZXNvbHZlT3JnYW5pemF0aW9uQWNjZXNzUmVxdWVzdBInCgd1c2VyX2lkGAEgASgLMhYuYXR1bnNlLmNvcmUudjEuVXNlcklkEiUKBm9yZ19pZBgCIAEoCzIVLmF0dW5zZS5jb3JlLnYxLk9yZ0lkIlcKIVJlc29sdmVPcmdhbml6YXRpb25BY2Nlc3NSZXNwb25zZRIyCgptZW1iZXJzaGlwGAEgASgLMh4uYXR1bnNlLnBsYXRmb3JtLnYxLk1lbWJlcnNoaXAiPAoPR2V0R3JhbnRSZXF1ZXN0EikKCGdyYW50X2lkGAEgASgLMhcuYXR1bnNlLmNvcmUudjEuR3JhbnRJZCLpAQoQR2V0R3JhbnRSZXNwb25zZRIpCghncmFudF9pZBgBIAEoCzIXLmF0dW5zZS5jb3JlLnYxLkdyYW50SWQSJQoGb3JnX2lkGAIgASgLMhUuYXR1bnNlLmNvcmUudjEuT3JnSWQSEAoIcHJvdmlkZXIYAyABKAkSGgoMcmVzb3VyY2VfcmVmGAQgASgJQgTI8xgBEhQKBnNjb3BlcxgFIAMoCUIEyPMYARIuCgpleHBpcmVzX2F0GAYgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIPCgdyZXZva2VkGAcgASgIKoIBCg1JZGVudGl0eVJlYWxtEh4KGklERU5USVRZX1JFQUxNX1VOU1BFQ0lGSUVEEAASGwoXSURFTlRJVFlfUkVBTE1fQ1VTVE9NRVIQARIYChRJREVOVElUWV9SRUFMTV9TVEFGRhACEhoKFklERU5USVRZX1JFQUxNX1NFUlZJQ0UQAypdCgpUb2tlblNjb3BlEhsKF1RPS0VOX1NDT1BFX1VOU1BFQ0lGSUVEEAASFAoQVE9LRU5fU0NPUEVfVVNFUhABEhwKGFRPS0VOX1NDT1BFX09SR0FOSVpBVElPThACMsoDChRBdXRob3JpemF0aW9uU2VydmljZRJqCg9DaGVja1Blcm1pc3Npb24SKi5hdHVuc2UucGxhdGZvcm0udjEuQ2hlY2tQZXJtaXNzaW9uUmVxdWVzdBorLmF0dW5zZS5wbGF0Zm9ybS52MS5DaGVja1Blcm1pc3Npb25SZXNwb25zZRJkCg1HZXRNZW1iZXJzaGlwEiguYXR1bnNlLnBsYXRmb3JtLnYxLkdldE1lbWJlcnNoaXBSZXF1ZXN0GikuYXR1bnNlLnBsYXRmb3JtLnYxLkdldE1lbWJlcnNoaXBSZXNwb25zZRKIAQoZUmVzb2x2ZU9yZ2FuaXphdGlvbkFjY2VzcxI0LmF0dW5zZS5wbGF0Zm9ybS52MS5SZXNvbHZlT3JnYW5pemF0aW9uQWNjZXNzUmVxdWVzdBo1LmF0dW5zZS5wbGF0Zm9ybS52MS5SZXNvbHZlT3JnYW5pemF0aW9uQWNjZXNzUmVzcG9uc2USVQoIR2V0R3JhbnQSIy5hdHVuc2UucGxhdGZvcm0udjEuR2V0R3JhbnRSZXF1ZXN0GiQuYXR1bnNlLnBsYXRmb3JtLnYxLkdldEdyYW50UmVzcG9uc2VCT1pNZ2l0aHViLmNvbS9qYW1lc2FkZXdhcmEvYXR1bnNlLWNvbnRyYWN0cy9nZW4vZ28vYXR1bnNlL3BsYXRmb3JtL3YxO3BsYXRmb3JtdjFiBnByb3RvMw", [file_atunse_core_v1_types, file_google_protobuf_timestamp]);
+  fileDesc("CiFhdHVuc2UvcGxhdGZvcm0vdjEvcGxhdGZvcm0ucHJvdG8SEmF0dW5zZS5wbGF0Zm9ybS52MSLGAwoLVG9rZW5DbGFpbXMSDgoGaXNzdWVyGAEgASgJEhAKCGF1ZGllbmNlGAIgASgJEhIKCnN1YmplY3RfaWQYAyABKAkSJQoGb3JnX2lkGAQgASgLMhUuYXR1bnNlLmNvcmUudjEuT3JnSWQSMAoFcmVhbG0YBSABKA4yIS5hdHVuc2UucGxhdGZvcm0udjEuSWRlbnRpdHlSZWFsbRINCgVyb2xlcxgGIAMoCRITCgtwZXJtaXNzaW9ucxgHIAMoCRIQCgh0b2tlbl9pZBgIIAEoCRItCglpc3N1ZWRfYXQYCSABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEi4KCmV4cGlyZXNfYXQYCiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEicKB2Nhc2VfaWQYCyABKAsyFi5hdHVuc2UuY29yZS52MS5DYXNlSWQSMwoLdG9rZW5fc2NvcGUYDCABKA4yHi5hdHVuc2UucGxhdGZvcm0udjEuVG9rZW5TY29wZRI1CgxhY2Nlc3Nfc3RhdGUYDSABKA4yHy5hdHVuc2UucGxhdGZvcm0udjEuQWNjZXNzU3RhdGUigwEKFkNoZWNrUGVybWlzc2lvblJlcXVlc3QSFgoOcGVybWlzc2lvbl9rZXkYASABKAkSFQoNcmVzb3VyY2VfdHlwZRgCIAEoCRIZCgtyZXNvdXJjZV9pZBgDIAEoCUIEyPMYARIfChF1c2VyX2FjY2Vzc190b2tlbhgEIAEoCUIEyPMYASJ0ChdDaGVja1Blcm1pc3Npb25SZXNwb25zZRIPCgdhbGxvd2VkGAEgASgIEhYKDnBvbGljeV92ZXJzaW9uGAIgASgJEjAKDGV2YWx1YXRlZF9hdBgDIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXAixQEKHUlzc3VlU2VydmljZURlbGVnYXRpb25SZXF1ZXN0Eh8KEXVzZXJfYWNjZXNzX3Rva2VuGAEgASgJQgTI8xgBEhAKCGF1ZGllbmNlGAIgASgJEh0KFXNvdXJjZV9wZXJtaXNzaW9uX2tleRgDIAEoCRIgChhkZWxlZ2F0ZWRfcGVybWlzc2lvbl9rZXkYBCABKAkSFQoNcmVzb3VyY2VfdHlwZRgFIAEoCRIZCgtyZXNvdXJjZV9pZBgGIAEoCUIEyPMYASJwCh5Jc3N1ZVNlcnZpY2VEZWxlZ2F0aW9uUmVzcG9uc2USHgoQZGVsZWdhdGlvbl90b2tlbhgBIAEoCUIEyPMYARIuCgpleHBpcmVzX2F0GAIgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcCLAAgoXU2VydmljZURlbGVnYXRpb25DbGFpbXMSEwoGaXNzdWVyGAEgASgJUgNpc3MSFQoIYXVkaWVuY2UYAiABKAlSA2F1ZBIeChFjYWxsZXJfc2VydmljZV9pZBgDIAEoCVIDc3ViEiAKDWFjdG9yX3VzZXJfaWQYBCABKAlSCWFjdG9yX3N1YhIOCgZvcmdfaWQYBSABKAkSGQoKcGVybWlzc2lvbhgGIAEoCVIFc2NvcGUSFQoNcmVzb3VyY2VfdHlwZRgHIAEoCRITCgtyZXNvdXJjZV9pZBgIIAEoCRIVCgh0b2tlbl9pZBgJIAEoCVIDanRpEiMKFmlzc3VlZF9hdF91bml4X3NlY29uZHMYCiABKANSA2lhdBIkChdleHBpcmVzX2F0X3VuaXhfc2Vjb25kcxgLIAEoA1IDZXhwIj8KFEdldE1lbWJlcnNoaXBSZXF1ZXN0EicKB3VzZXJfaWQYASABKAsyFi5hdHVuc2UuY29yZS52MS5Vc2VySWQixQEKCk1lbWJlcnNoaXASMwoNbWVtYmVyc2hpcF9pZBgBIAEoCzIcLmF0dW5zZS5jb3JlLnYxLk1lbWJlcnNoaXBJZBIlCgZvcmdfaWQYAiABKAsyFS5hdHVuc2UuY29yZS52MS5PcmdJZBInCgd1c2VyX2lkGAMgASgLMhYuYXR1bnNlLmNvcmUudjEuVXNlcklkEg0KBXJvbGVzGAQgAygJEg4KBmFjdGl2ZRgFIAEoCBITCgtwZXJtaXNzaW9ucxgGIAMoCSJLChVHZXRNZW1iZXJzaGlwUmVzcG9uc2USMgoKbWVtYmVyc2hpcBgBIAEoCzIeLmF0dW5zZS5wbGF0Zm9ybS52MS5NZW1iZXJzaGlwIkcKHExpc3RVc2VyT3JnYW5pemF0aW9uc1JlcXVlc3QSJwoHdXNlcl9pZBgBIAEoCzIWLmF0dW5zZS5jb3JlLnYxLlVzZXJJZCKRAQoMT3JnYW5pemF0aW9uEiUKBm9yZ19pZBgBIAEoCzIVLmF0dW5zZS5jb3JlLnYxLk9yZ0lkEgwKBG5hbWUYAiABKAkSDAoEc2x1ZxgDIAEoCRIOCgZhY3RpdmUYBCABKAgSLgoKY3JlYXRlZF9hdBgFIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXAiWAodTGlzdFVzZXJPcmdhbml6YXRpb25zUmVzcG9uc2USNwoNb3JnYW5pemF0aW9ucxgBIAMoCzIgLmF0dW5zZS5wbGF0Zm9ybS52MS5Pcmdhbml6YXRpb24icgogUmVzb2x2ZU9yZ2FuaXphdGlvbkFjY2Vzc1JlcXVlc3QSJwoHdXNlcl9pZBgBIAEoCzIWLmF0dW5zZS5jb3JlLnYxLlVzZXJJZBIlCgZvcmdfaWQYAiABKAsyFS5hdHVuc2UuY29yZS52MS5PcmdJZCJXCiFSZXNvbHZlT3JnYW5pemF0aW9uQWNjZXNzUmVzcG9uc2USMgoKbWVtYmVyc2hpcBgBIAEoCzIeLmF0dW5zZS5wbGF0Zm9ybS52MS5NZW1iZXJzaGlwIjwKD0dldEdyYW50UmVxdWVzdBIpCghncmFudF9pZBgBIAEoCzIXLmF0dW5zZS5jb3JlLnYxLkdyYW50SWQi6QEKEEdldEdyYW50UmVzcG9uc2USKQoIZ3JhbnRfaWQYASABKAsyFy5hdHVuc2UuY29yZS52MS5HcmFudElkEiUKBm9yZ19pZBgCIAEoCzIVLmF0dW5zZS5jb3JlLnYxLk9yZ0lkEhAKCHByb3ZpZGVyGAMgASgJEhoKDHJlc291cmNlX3JlZhgEIAEoCUIEyPMYARIUCgZzY29wZXMYBSADKAlCBMjzGAESLgoKZXhwaXJlc19hdBgGIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASDwoHcmV2b2tlZBgHIAEoCCJAChVHZXRBY2Nlc3NTdGF0ZVJlcXVlc3QSJwoHdXNlcl9pZBgBIAEoCzIWLmF0dW5zZS5jb3JlLnYxLlVzZXJJZCKBAQoWR2V0QWNjZXNzU3RhdGVSZXNwb25zZRI1CgxhY2Nlc3Nfc3RhdGUYASABKA4yHy5hdHVuc2UucGxhdGZvcm0udjEuQWNjZXNzU3RhdGUSMAoMZXZhbHVhdGVkX2F0GAIgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcCqCAQoNSWRlbnRpdHlSZWFsbRIeChpJREVOVElUWV9SRUFMTV9VTlNQRUNJRklFRBAAEhsKF0lERU5USVRZX1JFQUxNX0NVU1RPTUVSEAESGAoUSURFTlRJVFlfUkVBTE1fU1RBRkYQAhIaChZJREVOVElUWV9SRUFMTV9TRVJWSUNFEAMqXQoKVG9rZW5TY29wZRIbChdUT0tFTl9TQ09QRV9VTlNQRUNJRklFRBAAEhQKEFRPS0VOX1NDT1BFX1VTRVIQARIcChhUT0tFTl9TQ09QRV9PUkdBTklaQVRJT04QAip9CgtBY2Nlc3NTdGF0ZRIcChhBQ0NFU1NfU1RBVEVfVU5TUEVDSUZJRUQQABIbChdBQ0NFU1NfU1RBVEVfV0FJVExJU1RFRBABEhcKE0FDQ0VTU19TVEFURV9BQ1RJVkUQAhIaChZBQ0NFU1NfU1RBVEVfU1VTUEVOREVEEAMysgYKFEF1dGhvcml6YXRpb25TZXJ2aWNlEmoKD0NoZWNrUGVybWlzc2lvbhIqLmF0dW5zZS5wbGF0Zm9ybS52MS5DaGVja1Blcm1pc3Npb25SZXF1ZXN0GisuYXR1bnNlLnBsYXRmb3JtLnYxLkNoZWNrUGVybWlzc2lvblJlc3BvbnNlEn8KFklzc3VlU2VydmljZURlbGVnYXRpb24SMS5hdHVuc2UucGxhdGZvcm0udjEuSXNzdWVTZXJ2aWNlRGVsZWdhdGlvblJlcXVlc3QaMi5hdHVuc2UucGxhdGZvcm0udjEuSXNzdWVTZXJ2aWNlRGVsZWdhdGlvblJlc3BvbnNlEmQKDUdldE1lbWJlcnNoaXASKC5hdHVuc2UucGxhdGZvcm0udjEuR2V0TWVtYmVyc2hpcFJlcXVlc3QaKS5hdHVuc2UucGxhdGZvcm0udjEuR2V0TWVtYmVyc2hpcFJlc3BvbnNlEogBChlSZXNvbHZlT3JnYW5pemF0aW9uQWNjZXNzEjQuYXR1bnNlLnBsYXRmb3JtLnYxLlJlc29sdmVPcmdhbml6YXRpb25BY2Nlc3NSZXF1ZXN0GjUuYXR1bnNlLnBsYXRmb3JtLnYxLlJlc29sdmVPcmdhbml6YXRpb25BY2Nlc3NSZXNwb25zZRJVCghHZXRHcmFudBIjLmF0dW5zZS5wbGF0Zm9ybS52MS5HZXRHcmFudFJlcXVlc3QaJC5hdHVuc2UucGxhdGZvcm0udjEuR2V0R3JhbnRSZXNwb25zZRJnCg5HZXRBY2Nlc3NTdGF0ZRIpLmF0dW5zZS5wbGF0Zm9ybS52MS5HZXRBY2Nlc3NTdGF0ZVJlcXVlc3QaKi5hdHVuc2UucGxhdGZvcm0udjEuR2V0QWNjZXNzU3RhdGVSZXNwb25zZRJ8ChVMaXN0VXNlck9yZ2FuaXphdGlvbnMSMC5hdHVuc2UucGxhdGZvcm0udjEuTGlzdFVzZXJPcmdhbml6YXRpb25zUmVxdWVzdBoxLmF0dW5zZS5wbGF0Zm9ybS52MS5MaXN0VXNlck9yZ2FuaXphdGlvbnNSZXNwb25zZUIwWi5hdHVuc2UtY29udHJhY3RzL2F0dW5zZS9wbGF0Zm9ybS92MTtwbGF0Zm9ybXYxYgZwcm90bzM", [file_atunse_core_v1_types, file_google_protobuf_timestamp]);
 
 /**
  * @generated from message atunse.platform.v1.TokenClaims
@@ -81,6 +81,13 @@ export type TokenClaims = Message<"atunse.platform.v1.TokenClaims"> & {
    * @generated from field: atunse.platform.v1.TokenScope token_scope = 12;
    */
   tokenScope: TokenScope;
+
+  /**
+   * Admission state for customer-realm tokens; UNSPECIFIED for staff/service.
+   *
+   * @generated from field: atunse.platform.v1.AccessState access_state = 13;
+   */
+  accessState: AccessState;
 };
 
 /**
@@ -150,6 +157,148 @@ export const CheckPermissionResponseSchema: GenMessage<CheckPermissionResponse> 
   messageDesc(file_atunse_platform_v1_platform, 2);
 
 /**
+ * IssueServiceDelegationRequest asks Platform to exchange an organization-
+ * scoped user permission for one narrowly scoped, service-to-service grant.
+ * Platform derives the organization and actor from user_access_token; callers
+ * must not supply org_id or caller_service_id.
+ *
+ * @generated from message atunse.platform.v1.IssueServiceDelegationRequest
+ */
+export type IssueServiceDelegationRequest = Message<"atunse.platform.v1.IssueServiceDelegationRequest"> & {
+  /**
+   * @generated from field: string user_access_token = 1;
+   */
+  userAccessToken: string;
+
+  /**
+   * @generated from field: string audience = 2;
+   */
+  audience: string;
+
+  /**
+   * @generated from field: string source_permission_key = 3;
+   */
+  sourcePermissionKey: string;
+
+  /**
+   * @generated from field: string delegated_permission_key = 4;
+   */
+  delegatedPermissionKey: string;
+
+  /**
+   * @generated from field: string resource_type = 5;
+   */
+  resourceType: string;
+
+  /**
+   * @generated from field: string resource_id = 6;
+   */
+  resourceId: string;
+};
+
+/**
+ * Describes the message atunse.platform.v1.IssueServiceDelegationRequest.
+ * Use `create(IssueServiceDelegationRequestSchema)` to create a new message.
+ */
+export const IssueServiceDelegationRequestSchema: GenMessage<IssueServiceDelegationRequest> = /*@__PURE__*/
+  messageDesc(file_atunse_platform_v1_platform, 3);
+
+/**
+ * @generated from message atunse.platform.v1.IssueServiceDelegationResponse
+ */
+export type IssueServiceDelegationResponse = Message<"atunse.platform.v1.IssueServiceDelegationResponse"> & {
+  /**
+   * @generated from field: string delegation_token = 1;
+   */
+  delegationToken: string;
+
+  /**
+   * @generated from field: google.protobuf.Timestamp expires_at = 2;
+   */
+  expiresAt?: Timestamp;
+};
+
+/**
+ * Describes the message atunse.platform.v1.IssueServiceDelegationResponse.
+ * Use `create(IssueServiceDelegationResponseSchema)` to create a new message.
+ */
+export const IssueServiceDelegationResponseSchema: GenMessage<IssueServiceDelegationResponse> = /*@__PURE__*/
+  messageDesc(file_atunse_platform_v1_platform, 4);
+
+/**
+ * ServiceDelegationClaims is the payload of a Platform-signed RS256 JWT.
+ * Protobuf JSON names match JWT claims; issued_at_unix_seconds and
+ * expires_at_unix_seconds are NumericDate seconds. The token lifetime is at
+ * most 120 seconds. Downstream services must also bind sub to the verified
+ * caller mTLS identity and enforce the exact audience, permission and resource.
+ *
+ * @generated from message atunse.platform.v1.ServiceDelegationClaims
+ */
+export type ServiceDelegationClaims = Message<"atunse.platform.v1.ServiceDelegationClaims"> & {
+  /**
+   * @generated from field: string issuer = 1 [json_name = "iss"];
+   */
+  issuer: string;
+
+  /**
+   * @generated from field: string audience = 2 [json_name = "aud"];
+   */
+  audience: string;
+
+  /**
+   * @generated from field: string caller_service_id = 3 [json_name = "sub"];
+   */
+  callerServiceId: string;
+
+  /**
+   * @generated from field: string actor_user_id = 4 [json_name = "actor_sub"];
+   */
+  actorUserId: string;
+
+  /**
+   * @generated from field: string org_id = 5;
+   */
+  orgId: string;
+
+  /**
+   * @generated from field: string permission = 6 [json_name = "scope"];
+   */
+  permission: string;
+
+  /**
+   * @generated from field: string resource_type = 7;
+   */
+  resourceType: string;
+
+  /**
+   * @generated from field: string resource_id = 8;
+   */
+  resourceId: string;
+
+  /**
+   * @generated from field: string token_id = 9 [json_name = "jti"];
+   */
+  tokenId: string;
+
+  /**
+   * @generated from field: int64 issued_at_unix_seconds = 10 [json_name = "iat"];
+   */
+  issuedAtUnixSeconds: bigint;
+
+  /**
+   * @generated from field: int64 expires_at_unix_seconds = 11 [json_name = "exp"];
+   */
+  expiresAtUnixSeconds: bigint;
+};
+
+/**
+ * Describes the message atunse.platform.v1.ServiceDelegationClaims.
+ * Use `create(ServiceDelegationClaimsSchema)` to create a new message.
+ */
+export const ServiceDelegationClaimsSchema: GenMessage<ServiceDelegationClaims> = /*@__PURE__*/
+  messageDesc(file_atunse_platform_v1_platform, 5);
+
+/**
  * @generated from message atunse.platform.v1.GetMembershipRequest
  */
 export type GetMembershipRequest = Message<"atunse.platform.v1.GetMembershipRequest"> & {
@@ -164,7 +313,7 @@ export type GetMembershipRequest = Message<"atunse.platform.v1.GetMembershipRequ
  * Use `create(GetMembershipRequestSchema)` to create a new message.
  */
 export const GetMembershipRequestSchema: GenMessage<GetMembershipRequest> = /*@__PURE__*/
-  messageDesc(file_atunse_platform_v1_platform, 3);
+  messageDesc(file_atunse_platform_v1_platform, 6);
 
 /**
  * @generated from message atunse.platform.v1.Membership
@@ -209,7 +358,7 @@ export type Membership = Message<"atunse.platform.v1.Membership"> & {
  * Use `create(MembershipSchema)` to create a new message.
  */
 export const MembershipSchema: GenMessage<Membership> = /*@__PURE__*/
-  messageDesc(file_atunse_platform_v1_platform, 4);
+  messageDesc(file_atunse_platform_v1_platform, 7);
 
 /**
  * @generated from message atunse.platform.v1.GetMembershipResponse
@@ -226,7 +375,78 @@ export type GetMembershipResponse = Message<"atunse.platform.v1.GetMembershipRes
  * Use `create(GetMembershipResponseSchema)` to create a new message.
  */
 export const GetMembershipResponseSchema: GenMessage<GetMembershipResponse> = /*@__PURE__*/
-  messageDesc(file_atunse_platform_v1_platform, 5);
+  messageDesc(file_atunse_platform_v1_platform, 8);
+
+/**
+ * @generated from message atunse.platform.v1.ListUserOrganizationsRequest
+ */
+export type ListUserOrganizationsRequest = Message<"atunse.platform.v1.ListUserOrganizationsRequest"> & {
+  /**
+   * @generated from field: atunse.core.v1.UserId user_id = 1;
+   */
+  userId?: UserId;
+};
+
+/**
+ * Describes the message atunse.platform.v1.ListUserOrganizationsRequest.
+ * Use `create(ListUserOrganizationsRequestSchema)` to create a new message.
+ */
+export const ListUserOrganizationsRequestSchema: GenMessage<ListUserOrganizationsRequest> = /*@__PURE__*/
+  messageDesc(file_atunse_platform_v1_platform, 9);
+
+/**
+ * @generated from message atunse.platform.v1.Organization
+ */
+export type Organization = Message<"atunse.platform.v1.Organization"> & {
+  /**
+   * @generated from field: atunse.core.v1.OrgId org_id = 1;
+   */
+  orgId?: OrgId;
+
+  /**
+   * @generated from field: string name = 2;
+   */
+  name: string;
+
+  /**
+   * @generated from field: string slug = 3;
+   */
+  slug: string;
+
+  /**
+   * @generated from field: bool active = 4;
+   */
+  active: boolean;
+
+  /**
+   * @generated from field: google.protobuf.Timestamp created_at = 5;
+   */
+  createdAt?: Timestamp;
+};
+
+/**
+ * Describes the message atunse.platform.v1.Organization.
+ * Use `create(OrganizationSchema)` to create a new message.
+ */
+export const OrganizationSchema: GenMessage<Organization> = /*@__PURE__*/
+  messageDesc(file_atunse_platform_v1_platform, 10);
+
+/**
+ * @generated from message atunse.platform.v1.ListUserOrganizationsResponse
+ */
+export type ListUserOrganizationsResponse = Message<"atunse.platform.v1.ListUserOrganizationsResponse"> & {
+  /**
+   * @generated from field: repeated atunse.platform.v1.Organization organizations = 1;
+   */
+  organizations: Organization[];
+};
+
+/**
+ * Describes the message atunse.platform.v1.ListUserOrganizationsResponse.
+ * Use `create(ListUserOrganizationsResponseSchema)` to create a new message.
+ */
+export const ListUserOrganizationsResponseSchema: GenMessage<ListUserOrganizationsResponse> = /*@__PURE__*/
+  messageDesc(file_atunse_platform_v1_platform, 11);
 
 /**
  * org_id is an untrusted organization selector. Platform must verify an active
@@ -251,7 +471,7 @@ export type ResolveOrganizationAccessRequest = Message<"atunse.platform.v1.Resol
  * Use `create(ResolveOrganizationAccessRequestSchema)` to create a new message.
  */
 export const ResolveOrganizationAccessRequestSchema: GenMessage<ResolveOrganizationAccessRequest> = /*@__PURE__*/
-  messageDesc(file_atunse_platform_v1_platform, 6);
+  messageDesc(file_atunse_platform_v1_platform, 12);
 
 /**
  * @generated from message atunse.platform.v1.ResolveOrganizationAccessResponse
@@ -268,7 +488,7 @@ export type ResolveOrganizationAccessResponse = Message<"atunse.platform.v1.Reso
  * Use `create(ResolveOrganizationAccessResponseSchema)` to create a new message.
  */
 export const ResolveOrganizationAccessResponseSchema: GenMessage<ResolveOrganizationAccessResponse> = /*@__PURE__*/
-  messageDesc(file_atunse_platform_v1_platform, 7);
+  messageDesc(file_atunse_platform_v1_platform, 13);
 
 /**
  * @generated from message atunse.platform.v1.GetGrantRequest
@@ -285,7 +505,7 @@ export type GetGrantRequest = Message<"atunse.platform.v1.GetGrantRequest"> & {
  * Use `create(GetGrantRequestSchema)` to create a new message.
  */
 export const GetGrantRequestSchema: GenMessage<GetGrantRequest> = /*@__PURE__*/
-  messageDesc(file_atunse_platform_v1_platform, 8);
+  messageDesc(file_atunse_platform_v1_platform, 14);
 
 /**
  * @generated from message atunse.platform.v1.GetGrantResponse
@@ -332,7 +552,51 @@ export type GetGrantResponse = Message<"atunse.platform.v1.GetGrantResponse"> & 
  * Use `create(GetGrantResponseSchema)` to create a new message.
  */
 export const GetGrantResponseSchema: GenMessage<GetGrantResponse> = /*@__PURE__*/
-  messageDesc(file_atunse_platform_v1_platform, 9);
+  messageDesc(file_atunse_platform_v1_platform, 15);
+
+/**
+ * GetAccessStateRequest asks Platform for the current admission state of a
+ * user. Services that enforce access (control-plane, billing, media) call this
+ * when a token's access_state claim is stale or missing, so admission and
+ * suspension take effect without waiting for token expiry.
+ *
+ * @generated from message atunse.platform.v1.GetAccessStateRequest
+ */
+export type GetAccessStateRequest = Message<"atunse.platform.v1.GetAccessStateRequest"> & {
+  /**
+   * @generated from field: atunse.core.v1.UserId user_id = 1;
+   */
+  userId?: UserId;
+};
+
+/**
+ * Describes the message atunse.platform.v1.GetAccessStateRequest.
+ * Use `create(GetAccessStateRequestSchema)` to create a new message.
+ */
+export const GetAccessStateRequestSchema: GenMessage<GetAccessStateRequest> = /*@__PURE__*/
+  messageDesc(file_atunse_platform_v1_platform, 16);
+
+/**
+ * @generated from message atunse.platform.v1.GetAccessStateResponse
+ */
+export type GetAccessStateResponse = Message<"atunse.platform.v1.GetAccessStateResponse"> & {
+  /**
+   * @generated from field: atunse.platform.v1.AccessState access_state = 1;
+   */
+  accessState: AccessState;
+
+  /**
+   * @generated from field: google.protobuf.Timestamp evaluated_at = 2;
+   */
+  evaluatedAt?: Timestamp;
+};
+
+/**
+ * Describes the message atunse.platform.v1.GetAccessStateResponse.
+ * Use `create(GetAccessStateResponseSchema)` to create a new message.
+ */
+export const GetAccessStateResponseSchema: GenMessage<GetAccessStateResponse> = /*@__PURE__*/
+  messageDesc(file_atunse_platform_v1_platform, 17);
 
 /**
  * @generated from enum atunse.platform.v1.IdentityRealm
@@ -400,6 +664,42 @@ export const TokenScopeSchema: GenEnum<TokenScope> = /*@__PURE__*/
   enumDesc(file_atunse_platform_v1_platform, 1);
 
 /**
+ * AccessState is the platform-wide admission state carried in customer tokens.
+ * Waitlisted users may call only waitlist endpoints; services must re-check on
+ * token refresh or through GetAccessState so admission takes effect quickly.
+ * Admitted users never return to WAITLISTED; suspension is a separate state.
+ *
+ * @generated from enum atunse.platform.v1.AccessState
+ */
+export enum AccessState {
+  /**
+   * @generated from enum value: ACCESS_STATE_UNSPECIFIED = 0;
+   */
+  UNSPECIFIED = 0,
+
+  /**
+   * @generated from enum value: ACCESS_STATE_WAITLISTED = 1;
+   */
+  WAITLISTED = 1,
+
+  /**
+   * @generated from enum value: ACCESS_STATE_ACTIVE = 2;
+   */
+  ACTIVE = 2,
+
+  /**
+   * @generated from enum value: ACCESS_STATE_SUSPENDED = 3;
+   */
+  SUSPENDED = 3,
+}
+
+/**
+ * Describes the enum atunse.platform.v1.AccessState.
+ */
+export const AccessStateSchema: GenEnum<AccessState> = /*@__PURE__*/
+  enumDesc(file_atunse_platform_v1_platform, 2);
+
+/**
  * @generated from service atunse.platform.v1.AuthorizationService
  */
 export const AuthorizationService: GenService<{
@@ -410,6 +710,14 @@ export const AuthorizationService: GenService<{
     methodKind: "unary";
     input: typeof CheckPermissionRequestSchema;
     output: typeof CheckPermissionResponseSchema;
+  },
+  /**
+   * @generated from rpc atunse.platform.v1.AuthorizationService.IssueServiceDelegation
+   */
+  issueServiceDelegation: {
+    methodKind: "unary";
+    input: typeof IssueServiceDelegationRequestSchema;
+    output: typeof IssueServiceDelegationResponseSchema;
   },
   /**
    * @generated from rpc atunse.platform.v1.AuthorizationService.GetMembership
@@ -434,6 +742,22 @@ export const AuthorizationService: GenService<{
     methodKind: "unary";
     input: typeof GetGrantRequestSchema;
     output: typeof GetGrantResponseSchema;
+  },
+  /**
+   * @generated from rpc atunse.platform.v1.AuthorizationService.GetAccessState
+   */
+  getAccessState: {
+    methodKind: "unary";
+    input: typeof GetAccessStateRequestSchema;
+    output: typeof GetAccessStateResponseSchema;
+  },
+  /**
+   * @generated from rpc atunse.platform.v1.AuthorizationService.ListUserOrganizations
+   */
+  listUserOrganizations: {
+    methodKind: "unary";
+    input: typeof ListUserOrganizationsRequestSchema;
+    output: typeof ListUserOrganizationsResponseSchema;
   },
 }> = /*@__PURE__*/
   serviceDesc(file_atunse_platform_v1_platform, 0);

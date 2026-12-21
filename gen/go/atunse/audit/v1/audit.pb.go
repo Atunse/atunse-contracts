@@ -7,8 +7,8 @@
 package auditv1
 
 import (
-	v1 "github.com/jamesadewara/atunse-contracts/gen/go/atunse/core/v1"
-	v11 "github.com/jamesadewara/atunse-contracts/gen/go/atunse/events/v1"
+	v1 "atunse-contracts/atunse/core/v1"
+	v11 "atunse-contracts/atunse/events/v1"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	timestamppb "google.golang.org/protobuf/types/known/timestamppb"
@@ -311,12 +311,16 @@ func (x *AppendEventResponse) GetUpstreamAuditId() string {
 }
 
 type ListEventsRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Page          *v1.PageRequest        `protobuf:"bytes,1,opt,name=page,proto3" json:"page,omitempty"`
-	FromTime      *timestamppb.Timestamp `protobuf:"bytes,2,opt,name=from_time,json=fromTime,proto3" json:"from_time,omitempty"`
-	ToTime        *timestamppb.Timestamp `protobuf:"bytes,3,opt,name=to_time,json=toTime,proto3" json:"to_time,omitempty"`
-	Action        string                 `protobuf:"bytes,4,opt,name=action,proto3" json:"action,omitempty"`
-	ResourceType  string                 `protobuf:"bytes,5,opt,name=resource_type,json=resourceType,proto3" json:"resource_type,omitempty"`
+	state        protoimpl.MessageState `protogen:"open.v1"`
+	Page         *v1.PageRequest        `protobuf:"bytes,1,opt,name=page,proto3" json:"page,omitempty"`
+	FromTime     *timestamppb.Timestamp `protobuf:"bytes,2,opt,name=from_time,json=fromTime,proto3" json:"from_time,omitempty"`
+	ToTime       *timestamppb.Timestamp `protobuf:"bytes,3,opt,name=to_time,json=toTime,proto3" json:"to_time,omitempty"`
+	Action       string                 `protobuf:"bytes,4,opt,name=action,proto3" json:"action,omitempty"`
+	ResourceType string                 `protobuf:"bytes,5,opt,name=resource_type,json=resourceType,proto3" json:"resource_type,omitempty"`
+	ResourceId   string                 `protobuf:"bytes,6,opt,name=resource_id,json=resourceId,proto3" json:"resource_id,omitempty"`
+	// resource_type and resource_id must be set together. When set, events are
+	// returned in ascending sequence order after this cursor instead of page-number order.
+	AfterSequence int64 `protobuf:"varint,7,opt,name=after_sequence,json=afterSequence,proto3" json:"after_sequence,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -386,12 +390,29 @@ func (x *ListEventsRequest) GetResourceType() string {
 	return ""
 }
 
+func (x *ListEventsRequest) GetResourceId() string {
+	if x != nil {
+		return x.ResourceId
+	}
+	return ""
+}
+
+func (x *ListEventsRequest) GetAfterSequence() int64 {
+	if x != nil {
+		return x.AfterSequence
+	}
+	return 0
+}
+
 type ListEventsResponse struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Events        []*v11.AuditEvent      `protobuf:"bytes,1,rep,name=events,proto3" json:"events,omitempty"`
-	PageInfo      *v1.PageInfo           `protobuf:"bytes,2,opt,name=page_info,json=pageInfo,proto3" json:"page_info,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	state    protoimpl.MessageState `protogen:"open.v1"`
+	Events   []*v11.AuditEvent      `protobuf:"bytes,1,rep,name=events,proto3" json:"events,omitempty"`
+	PageInfo *v1.PageInfo           `protobuf:"bytes,2,opt,name=page_info,json=pageInfo,proto3" json:"page_info,omitempty"`
+	// The sequence cursor for the last returned event, or the request cursor
+	// when the page is empty.
+	NextAfterSequence int64 `protobuf:"varint,3,opt,name=next_after_sequence,json=nextAfterSequence,proto3" json:"next_after_sequence,omitempty"`
+	unknownFields     protoimpl.UnknownFields
+	sizeCache         protoimpl.SizeCache
 }
 
 func (x *ListEventsResponse) Reset() {
@@ -436,6 +457,13 @@ func (x *ListEventsResponse) GetPageInfo() *v1.PageInfo {
 		return x.PageInfo
 	}
 	return nil
+}
+
+func (x *ListEventsResponse) GetNextAfterSequence() int64 {
+	if x != nil {
+		return x.NextAfterSequence
+	}
+	return 0
 }
 
 type VerifyChainRequest struct {
@@ -589,16 +617,20 @@ const file_atunse_audit_v1_audit_proto_rawDesc = "" +
 	"\n" +
 	"chain_hash\x18\x02 \x01(\tR\tchainHash\x12:\n" +
 	"\x06status\x18\x03 \x01(\x0e2\".atunse.audit.v1.AppendEventStatusR\x06status\x12*\n" +
-	"\x11upstream_audit_id\x18\x04 \x01(\tR\x0fupstreamAuditId\"\xef\x01\n" +
+	"\x11upstream_audit_id\x18\x04 \x01(\tR\x0fupstreamAuditId\"\xbd\x02\n" +
 	"\x11ListEventsRequest\x12/\n" +
 	"\x04page\x18\x01 \x01(\v2\x1b.atunse.core.v1.PageRequestR\x04page\x127\n" +
 	"\tfrom_time\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampR\bfromTime\x123\n" +
 	"\ato_time\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampR\x06toTime\x12\x16\n" +
 	"\x06action\x18\x04 \x01(\tR\x06action\x12#\n" +
-	"\rresource_type\x18\x05 \x01(\tR\fresourceType\"\x81\x01\n" +
+	"\rresource_type\x18\x05 \x01(\tR\fresourceType\x12%\n" +
+	"\vresource_id\x18\x06 \x01(\tB\x04\xc8\xf3\x18\x01R\n" +
+	"resourceId\x12%\n" +
+	"\x0eafter_sequence\x18\a \x01(\x03R\rafterSequence\"\xb1\x01\n" +
 	"\x12ListEventsResponse\x124\n" +
 	"\x06events\x18\x01 \x03(\v2\x1c.atunse.events.v1.AuditEventR\x06events\x125\n" +
-	"\tpage_info\x18\x02 \x01(\v2\x18.atunse.core.v1.PageInfoR\bpageInfo\"\x94\x01\n" +
+	"\tpage_info\x18\x02 \x01(\v2\x18.atunse.core.v1.PageInfoR\bpageInfo\x12.\n" +
+	"\x13next_after_sequence\x18\x03 \x01(\x03R\x11nextAfterSequence\"\x94\x01\n" +
 	"\x12VerifyChainRequest\x12;\n" +
 	"\rfrom_event_id\x18\x01 \x01(\v2\x17.atunse.core.v1.EventIdR\vfromEventId\x12A\n" +
 	"\x10through_event_id\x18\x02 \x01(\v2\x17.atunse.core.v1.EventIdR\x0ethroughEventId\"\xdf\x01\n" +
@@ -616,7 +648,7 @@ const file_atunse_audit_v1_audit_proto_rawDesc = "" +
 	"\vAppendEvent\x12#.atunse.audit.v1.AppendEventRequest\x1a$.atunse.audit.v1.AppendEventResponse\x12U\n" +
 	"\n" +
 	"ListEvents\x12\".atunse.audit.v1.ListEventsRequest\x1a#.atunse.audit.v1.ListEventsResponse\x12X\n" +
-	"\vVerifyChain\x12#.atunse.audit.v1.VerifyChainRequest\x1a$.atunse.audit.v1.VerifyChainResponseBIZGgithub.com/jamesadewara/atunse-contracts/gen/go/atunse/audit/v1;auditv1b\x06proto3"
+	"\vVerifyChain\x12#.atunse.audit.v1.VerifyChainRequest\x1a$.atunse.audit.v1.VerifyChainResponseB*Z(atunse-contracts/atunse/audit/v1;auditv1b\x06proto3"
 
 var (
 	file_atunse_audit_v1_audit_proto_rawDescOnce sync.Once

@@ -1,0 +1,44 @@
+syntax = "proto3";
+
+package atunse.notification.v1;
+
+import "atunse/core/v1/types.proto";
+import "google/protobuf/timestamp.proto";
+
+option go_package = "atunse-contracts/atunse/notification/v1;notificationv1";
+
+enum NotificationType {
+  NOTIFICATION_TYPE_UNSPECIFIED = 0;
+  NOTIFICATION_TYPE_APPROVAL_REQUIRED = 1;
+  NOTIFICATION_TYPE_CASE_COMPLETED = 2;
+  NOTIFICATION_TYPE_ACCESS_EXPIRING = 3;
+  NOTIFICATION_TYPE_PAYMENT_RECEIVED = 4;
+  NOTIFICATION_TYPE_GIFT_RECEIVED = 5;
+  NOTIFICATION_TYPE_LOW_BALANCE = 6;
+}
+
+message NotificationChannelPreferences {
+  bool email = 1;
+  bool push = 2;
+  bool in_app = 3;
+}
+
+message NotificationPreference {
+  NotificationType type = 1;
+  NotificationChannelPreferences channels = 2;
+}
+
+message NotificationPreferences {
+  repeated NotificationPreference preferences = 1;
+}
+
+message NotificationRequested {
+  uint32 schema_version = 1;
+  atunse.core.v1.EventId event_id = 2;
+  atunse.core.v1.OrgId org_id = 3;
+  atunse.core.v1.UserId recipient_user_id = 4 [(atunse.core.v1.sensitive) = true];
+  NotificationType type = 5;
+  map<string, string> template_data = 6 [(atunse.core.v1.sensitive) = true];
+  google.protobuf.Timestamp occurred_at = 7;
+  atunse.core.v1.TraceContext trace = 8;
+}

@@ -7,9 +7,9 @@ import (
 	"time"
 
 	"connectrpc.com/connect/v2"
-	corev1 "github.com/jamesadewara/atunse-contracts/gen/go/atunse/core/v1"
-	platformv1 "github.com/jamesadewara/atunse-contracts/gen/go/atunse/platform/v1"
-	platformv1connect "github.com/jamesadewara/atunse-contracts/gen/go/atunse/platform/v1/platformv1connect"
+	corev1 "atunse-contracts/atunse/core/v1"
+	platformv1 "atunse-contracts/atunse/platform/v1"
+	platformv1connect "atunse-contracts/atunse/platform/v1/platformv1connect"
 	"google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/types/known/timestamppb"
 )
@@ -21,6 +21,7 @@ type PlatformFake struct {
 	userTokens    map[string]*platformv1.TokenClaims
 	memberships   map[string]*platformv1.Membership
 	grants        map[string]*platformv1.GetGrantResponse
+	accessStates  map[string]platformv1.AccessState
 	policyVersion string
 }
 
@@ -29,8 +30,21 @@ func NewPlatformFake() *PlatformFake {
 		userTokens:    make(map[string]*platformv1.TokenClaims),
 		memberships:   make(map[string]*platformv1.Membership),
 		grants:        make(map[string]*platformv1.GetGrantResponse),
+		accessStates:  make(map[string]platformv1.AccessState),
 		policyVersion: "fixture-v1",
 	}
+}
+
+// SetAccessState records a user's admission state for GetAccessState. Tests
+// mirror waitlist admission/suspension here; unknown users return NotFound.
+func (f *PlatformFake) SetAccessState(userID string, state platformv1.AccessState) error {
+	if userID == "" {
+		return fmt.Errorf("user_id is required")
+	}
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	f.accessStates[userID] = state
+	return nil
 }
 
 func (f *PlatformFake) RegisterUserAccessToken(token string, claims *platformv1.TokenClaims) error {
@@ -115,6 +129,63 @@ func (f *PlatformFake) CheckPermission(ctx context.Context, request *platformv1.
 	}, nil
 }
 
+func (f *PlatformFake) IssueServiceDelegation(ctx context.Context, request *platformv1.IssueServiceDelegationRequest) (*platformv1.IssueServiceDelegationResponse, error) {
+	caller, err := requireServiceScope(ctx, "platform.delegation:issue")
+	if err != nil {
+		return nil, err
+	}
+	if caller.GetSubjectId() != "urn:atunse:service:control-plane-delegation" {
+		return nil, newError(connect.CodePermissionDenied, fmt.Errorf("caller is not the Control Plane delegation identity"))
+	}
+	if request.GetUserAccessToken() == "" || request.GetResourceId() == "" {
+		return nil, newError(connect.CodeInvalidArgument, fmt.Errorf("user_access_token and resource_id are required"))
+	}
+	if !allowedServiceDelegation(request) {
+		return nil, newError(connect.CodePermissionDenied, fmt.Errorf("requested delegation is not allowed"))
+	}
+
+	f.mu.RLock()
+	userClaims := f.userTokens[request.GetUserAccessToken()]
+	if userClaims != nil {
+		userClaims = proto.Clone(userClaims).(*platformv1.TokenClaims)
+	}
+	f.mu.RUnlock()
+	if userClaims == nil ||
+		(userClaims.GetRealm() != platformv1.IdentityRealm_IDENTITY_REALM_CUSTOMER &&
+			userClaims.GetRealm() != platformv1.IdentityRealm_IDENTITY_REALM_STAFF) ||
+		userClaims.GetTokenScope() != platformv1.TokenScope_TOKEN_SCOPE_ORGANIZATION ||
+		userClaims.GetOrgId().GetValue() == "" || !userClaims.GetExpiresAt().AsTime().After(time.Now()) {
+		return nil, newError(connect.CodeUnauthenticated, fmt.Errorf("active organization-scoped user token is required"))
+	}
+	for _, permission := range userClaims.GetPermissions() {
+		if permission == request.GetSourcePermissionKey() {
+			return &platformv1.IssueServiceDelegationResponse{
+				DelegationToken: "fixture.delegation.token",
+				ExpiresAt:       timestamppb.New(time.Now().Add(2 * time.Minute)),
+			}, nil
+		}
+	}
+	return nil, newError(connect.CodePermissionDenied, fmt.Errorf("user permission is not allowed"))
+}
+
+func allowedServiceDelegation(request *platformv1.IssueServiceDelegationRequest) bool {
+	if request.GetResourceType() != "case" {
+		return false
+	}
+	switch {
+	case request.GetSourcePermissionKey() == "case:events:read" &&
+		request.GetDelegatedPermissionKey() == "audit.event:read" &&
+		request.GetAudience() == "urn:atunse:service:audit-forwarder":
+		return true
+	case request.GetSourcePermissionKey() == "case:quote:create" &&
+		request.GetDelegatedPermissionKey() == "billing.quote:read" &&
+		request.GetAudience() == "urn:atunse:service:billing":
+		return true
+	default:
+		return false
+	}
+}
+
 func (f *PlatformFake) GetMembership(ctx context.Context, request *platformv1.GetMembershipRequest) (*platformv1.GetMembershipResponse, error) {
 	claims, err := requireScope(ctx, "platform.membership:read")
 	if err != nil {
@@ -152,6 +223,25 @@ func (f *PlatformFake) ResolveOrganizationAccess(ctx context.Context, request *p
 		return nil, newError(connect.CodeNotFound, fmt.Errorf("active membership not found"))
 	}
 	return &platformv1.ResolveOrganizationAccessResponse{Membership: membership}, nil
+}
+
+func (f *PlatformFake) GetAccessState(ctx context.Context, request *platformv1.GetAccessStateRequest) (*platformv1.GetAccessStateResponse, error) {
+	if _, err := requireServiceScope(ctx, "platform.access:read"); err != nil {
+		return nil, err
+	}
+	if request.GetUserId().GetValue() == "" {
+		return nil, newError(connect.CodeInvalidArgument, fmt.Errorf("user_id is required"))
+	}
+	f.mu.RLock()
+	state, ok := f.accessStates[request.GetUserId().GetValue()]
+	f.mu.RUnlock()
+	if !ok {
+		return nil, newError(connect.CodeNotFound, fmt.Errorf("access state not found"))
+	}
+	return &platformv1.GetAccessStateResponse{
+		AccessState:  state,
+		EvaluatedAt:  timestamppb.Now(),
+	}, nil
 }
 
 func (f *PlatformFake) GetGrant(ctx context.Context, request *platformv1.GetGrantRequest) (*platformv1.GetGrantResponse, error) {

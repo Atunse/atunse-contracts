@@ -5,9 +5,9 @@
 package platformv1connect
 
 import (
+	v1 "atunse-contracts/atunse/platform/v1"
 	connect "connectrpc.com/connect/v2"
 	context "context"
-	v1 "github.com/jamesadewara/atunse-contracts/gen/go/atunse/platform/v1"
 	sync "sync"
 )
 
@@ -27,6 +27,9 @@ const (
 	// AuthorizationServiceCheckPermissionProcedure is the procedure name of the AuthorizationService's
 	// CheckPermission RPC.
 	AuthorizationServiceCheckPermissionProcedure = "/atunse.platform.v1.AuthorizationService/CheckPermission"
+	// AuthorizationServiceIssueServiceDelegationProcedure is the procedure name of the
+	// AuthorizationService's IssueServiceDelegation RPC.
+	AuthorizationServiceIssueServiceDelegationProcedure = "/atunse.platform.v1.AuthorizationService/IssueServiceDelegation"
 	// AuthorizationServiceGetMembershipProcedure is the procedure name of the AuthorizationService's
 	// GetMembership RPC.
 	AuthorizationServiceGetMembershipProcedure = "/atunse.platform.v1.AuthorizationService/GetMembership"
@@ -36,6 +39,12 @@ const (
 	// AuthorizationServiceGetGrantProcedure is the procedure name of the AuthorizationService's
 	// GetGrant RPC.
 	AuthorizationServiceGetGrantProcedure = "/atunse.platform.v1.AuthorizationService/GetGrant"
+	// AuthorizationServiceGetAccessStateProcedure is the procedure name of the AuthorizationService's
+	// GetAccessState RPC.
+	AuthorizationServiceGetAccessStateProcedure = "/atunse.platform.v1.AuthorizationService/GetAccessState"
+	// AuthorizationServiceListUserOrganizationsProcedure is the procedure name of the
+	// AuthorizationService's ListUserOrganizations RPC.
+	AuthorizationServiceListUserOrganizationsProcedure = "/atunse.platform.v1.AuthorizationService/ListUserOrganizations"
 )
 
 var (
@@ -44,6 +53,13 @@ var (
 			StreamType: connect.StreamTypeUnary,
 			Schema:     v1.File_atunse_platform_v1_platform_proto.Services().ByName("AuthorizationService").Methods().ByName("CheckPermission"),
 			Procedure:  AuthorizationServiceCheckPermissionProcedure,
+		}
+	})
+	authorizationServiceIssueServiceDelegationSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_atunse_platform_v1_platform_proto.Services().ByName("AuthorizationService").Methods().ByName("IssueServiceDelegation"),
+			Procedure:  AuthorizationServiceIssueServiceDelegationProcedure,
 		}
 	})
 	authorizationServiceGetMembershipSpec = sync.OnceValue(func() connect.Spec {
@@ -67,14 +83,31 @@ var (
 			Procedure:  AuthorizationServiceGetGrantProcedure,
 		}
 	})
+	authorizationServiceGetAccessStateSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_atunse_platform_v1_platform_proto.Services().ByName("AuthorizationService").Methods().ByName("GetAccessState"),
+			Procedure:  AuthorizationServiceGetAccessStateProcedure,
+		}
+	})
+	authorizationServiceListUserOrganizationsSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_atunse_platform_v1_platform_proto.Services().ByName("AuthorizationService").Methods().ByName("ListUserOrganizations"),
+			Procedure:  AuthorizationServiceListUserOrganizationsProcedure,
+		}
+	})
 )
 
 // AuthorizationServiceClient is a client for the atunse.platform.v1.AuthorizationService service.
 type AuthorizationServiceClient interface {
 	CheckPermission(context.Context, *v1.CheckPermissionRequest) (*v1.CheckPermissionResponse, error)
+	IssueServiceDelegation(context.Context, *v1.IssueServiceDelegationRequest) (*v1.IssueServiceDelegationResponse, error)
 	GetMembership(context.Context, *v1.GetMembershipRequest) (*v1.GetMembershipResponse, error)
 	ResolveOrganizationAccess(context.Context, *v1.ResolveOrganizationAccessRequest) (*v1.ResolveOrganizationAccessResponse, error)
 	GetGrant(context.Context, *v1.GetGrantRequest) (*v1.GetGrantResponse, error)
+	GetAccessState(context.Context, *v1.GetAccessStateRequest) (*v1.GetAccessStateResponse, error)
+	ListUserOrganizations(context.Context, *v1.ListUserOrganizationsRequest) (*v1.ListUserOrganizationsResponse, error)
 }
 
 // NewAuthorizationServiceClient constructs a client for the atunse.platform.v1.AuthorizationService
@@ -87,9 +120,12 @@ func NewAuthorizationServiceClient(client *connect.Client) AuthorizationServiceC
 // service.
 type AuthorizationServiceHandler interface {
 	CheckPermission(context.Context, *v1.CheckPermissionRequest) (*v1.CheckPermissionResponse, error)
+	IssueServiceDelegation(context.Context, *v1.IssueServiceDelegationRequest) (*v1.IssueServiceDelegationResponse, error)
 	GetMembership(context.Context, *v1.GetMembershipRequest) (*v1.GetMembershipResponse, error)
 	ResolveOrganizationAccess(context.Context, *v1.ResolveOrganizationAccessRequest) (*v1.ResolveOrganizationAccessResponse, error)
 	GetGrant(context.Context, *v1.GetGrantRequest) (*v1.GetGrantResponse, error)
+	GetAccessState(context.Context, *v1.GetAccessStateRequest) (*v1.GetAccessStateResponse, error)
+	ListUserOrganizations(context.Context, *v1.ListUserOrganizationsRequest) (*v1.ListUserOrganizationsResponse, error)
 }
 
 // RegisterAuthorizationServiceHandler registers svc as the atunse.platform.v1.AuthorizationService
@@ -98,9 +134,12 @@ func RegisterAuthorizationServiceHandler(server *connect.Server, svc Authorizati
 	adapter := authorizationServiceHandler{svc: svc}
 	server.Register(
 		connect.Method{Spec: authorizationServiceCheckPermissionSpec(), Handler: adapter.checkPermission},
+		connect.Method{Spec: authorizationServiceIssueServiceDelegationSpec(), Handler: adapter.issueServiceDelegation},
 		connect.Method{Spec: authorizationServiceGetMembershipSpec(), Handler: adapter.getMembership},
 		connect.Method{Spec: authorizationServiceResolveOrganizationAccessSpec(), Handler: adapter.resolveOrganizationAccess},
 		connect.Method{Spec: authorizationServiceGetGrantSpec(), Handler: adapter.getGrant},
+		connect.Method{Spec: authorizationServiceGetAccessStateSpec(), Handler: adapter.getAccessState},
+		connect.Method{Spec: authorizationServiceListUserOrganizationsSpec(), Handler: adapter.listUserOrganizations},
 	)
 }
 
@@ -109,6 +148,10 @@ type UnimplementedAuthorizationServiceHandler struct{}
 
 func (UnimplementedAuthorizationServiceHandler) CheckPermission(context.Context, *v1.CheckPermissionRequest) (*v1.CheckPermissionResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, "atunse.platform.v1.AuthorizationService.CheckPermission is not implemented")
+}
+
+func (UnimplementedAuthorizationServiceHandler) IssueServiceDelegation(context.Context, *v1.IssueServiceDelegationRequest) (*v1.IssueServiceDelegationResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "atunse.platform.v1.AuthorizationService.IssueServiceDelegation is not implemented")
 }
 
 func (UnimplementedAuthorizationServiceHandler) GetMembership(context.Context, *v1.GetMembershipRequest) (*v1.GetMembershipResponse, error) {
@@ -123,6 +166,14 @@ func (UnimplementedAuthorizationServiceHandler) GetGrant(context.Context, *v1.Ge
 	return nil, connect.NewError(connect.CodeUnimplemented, "atunse.platform.v1.AuthorizationService.GetGrant is not implemented")
 }
 
+func (UnimplementedAuthorizationServiceHandler) GetAccessState(context.Context, *v1.GetAccessStateRequest) (*v1.GetAccessStateResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "atunse.platform.v1.AuthorizationService.GetAccessState is not implemented")
+}
+
+func (UnimplementedAuthorizationServiceHandler) ListUserOrganizations(context.Context, *v1.ListUserOrganizationsRequest) (*v1.ListUserOrganizationsResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "atunse.platform.v1.AuthorizationService.ListUserOrganizations is not implemented")
+}
+
 type authorizationServiceClient struct {
 	client *connect.Client
 }
@@ -130,6 +181,14 @@ type authorizationServiceClient struct {
 func (c *authorizationServiceClient) CheckPermission(ctx context.Context, req *v1.CheckPermissionRequest) (*v1.CheckPermissionResponse, error) {
 	var res v1.CheckPermissionResponse
 	if err := c.client.CallUnary(ctx, authorizationServiceCheckPermissionSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *authorizationServiceClient) IssueServiceDelegation(ctx context.Context, req *v1.IssueServiceDelegationRequest) (*v1.IssueServiceDelegationResponse, error) {
+	var res v1.IssueServiceDelegationResponse
+	if err := c.client.CallUnary(ctx, authorizationServiceIssueServiceDelegationSpec(), req, &res); err != nil {
 		return nil, err
 	}
 	return &res, nil
@@ -159,6 +218,22 @@ func (c *authorizationServiceClient) GetGrant(ctx context.Context, req *v1.GetGr
 	return &res, nil
 }
 
+func (c *authorizationServiceClient) GetAccessState(ctx context.Context, req *v1.GetAccessStateRequest) (*v1.GetAccessStateResponse, error) {
+	var res v1.GetAccessStateResponse
+	if err := c.client.CallUnary(ctx, authorizationServiceGetAccessStateSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *authorizationServiceClient) ListUserOrganizations(ctx context.Context, req *v1.ListUserOrganizationsRequest) (*v1.ListUserOrganizationsResponse, error) {
+	var res v1.ListUserOrganizationsResponse
+	if err := c.client.CallUnary(ctx, authorizationServiceListUserOrganizationsSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
 type authorizationServiceHandler struct{ svc AuthorizationServiceHandler }
 
 func (h authorizationServiceHandler) checkPermission(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
@@ -167,6 +242,18 @@ func (h authorizationServiceHandler) checkPermission(ctx context.Context, _ conn
 		return err
 	}
 	res, err := h.svc.CheckPermission(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h authorizationServiceHandler) issueServiceDelegation(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.IssueServiceDelegationRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.IssueServiceDelegation(ctx, &req)
 	if err != nil {
 		return err
 	}
@@ -203,6 +290,30 @@ func (h authorizationServiceHandler) getGrant(ctx context.Context, _ connect.Spe
 		return err
 	}
 	res, err := h.svc.GetGrant(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h authorizationServiceHandler) getAccessState(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.GetAccessStateRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.GetAccessState(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h authorizationServiceHandler) listUserOrganizations(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ListUserOrganizationsRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.ListUserOrganizations(ctx, &req)
 	if err != nil {
 		return err
 	}

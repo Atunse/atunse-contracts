@@ -234,6 +234,32 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/cases/{caseId}/agent/inference": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                caseId: components["parameters"]["CaseId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Internal sandbox endpoint. Requires a short-lived, per-case bearer
+         *     token issued by the Control Plane. The tier selects a server-configured
+         *     model alias; clients cannot choose a provider or model. The Control
+         *     Plane enforces case, token, time, and spend limits before forwarding
+         *     to the private model proxy. This endpoint never accepts provider keys
+         *     or forwards arbitrary tools.
+         */
+        post: operations["runCaseAgentInference"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/cases/{caseId}/events/stream-token": {
         parameters: {
             query?: never;
@@ -356,6 +382,46 @@ export interface components {
                 before?: string;
                 after?: string;
             }[];
+        };
+        CaseInferenceMessage: {
+            /** @enum {string} */
+            role: "system" | "user" | "assistant";
+            content: string;
+        };
+        CaseInferenceRequest: {
+            /** @enum {string} */
+            step: "intent" | "triage" | "interview" | "diagnose" | "summary" | "report";
+            /** @enum {string} */
+            tier: "small" | "medium" | "strong";
+            messages: components["schemas"]["CaseInferenceMessage"][];
+            maxOutputTokens: number;
+            /**
+             * @default text
+             * @enum {string}
+             */
+            responseFormat: "text" | "json_object";
+        };
+        CaseInferenceResponse: {
+            /** Format: uuid */
+            modelCallId: string;
+            /** @description Resolved model identifier for metering and evaluation. */
+            model: string;
+            content: string;
+            /** @enum {string} */
+            finishReason?: "stop" | "length" | "content_filter" | "other";
+            usage: {
+                /** Format: int64 */
+                inputTokens: number;
+                /** Format: int64 */
+                outputTokens: number;
+                /** Format: int64 */
+                cachedInputTokens: number;
+                /**
+                 * Format: int64
+                 * @description Provider cost reported by the trusted proxy, in estimated USD micros; not a customer quote.
+                 */
+                providerCostMicrosUsd: number;
+            };
         };
         ErrorEnvelope: {
             error: {
@@ -793,6 +859,33 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Accepted"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    runCaseAgentInference: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                caseId: components["parameters"]["CaseId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CaseInferenceRequest"];
+            };
+        };
+        responses: {
+            /** @description Model output and normalized usage for this case-scoped call. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CaseInferenceResponse"];
                 };
             };
             default: components["responses"]["Error"];

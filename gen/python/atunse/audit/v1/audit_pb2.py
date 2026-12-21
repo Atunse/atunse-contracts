@@ -27,14 +27,14 @@ from atunse.events.v1 import events_pb2 as atunse_dot_events_dot_v1_dot_events__
 from google.protobuf import timestamp_pb2 as google_dot_protobuf_dot_timestamp__pb2
 
 
-DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n\x1b\x61tunse/audit/v1/audit.proto\x12\x0f\x61tunse.audit.v1\x1a\x1a\x61tunse/core/v1/types.proto\x1a\x1d\x61tunse/events/v1/events.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xa7\x04\n\x0f\x41uditEventDraft\x12\x32\n\x08\x65vent_id\x18\x01 \x01(\x0b\x32\x17.atunse.core.v1.EventIdR\x07\x65ventId\x12;\n\x0boccurred_at\x18\x02 \x01(\x0b\x32\x1a.google.protobuf.TimestampR\noccurredAt\x12?\n\nactor_type\x18\x03 \x01(\x0e\x32 .atunse.events.v1.AuditActorTypeR\tactorType\x12\x1f\n\x08\x61\x63tor_id\x18\x04 \x01(\tB\x04\xc8\xf3\x18\x01R\x07\x61\x63torId\x12\x16\n\x06\x61\x63tion\x18\x05 \x01(\tR\x06\x61\x63tion\x12#\n\rresource_type\x18\x06 \x01(\tR\x0cresourceType\x12%\n\x0bresource_id\x18\x07 \x01(\tB\x04\xc8\xf3\x18\x01R\nresourceId\x12\x1e\n\x07outcome\x18\x08 \x01(\tB\x04\xc8\xf3\x18\x01R\x07outcome\x12\x32\n\x05trace\x18\t \x01(\x0b\x32\x1c.atunse.core.v1.TraceContextR\x05trace\x12M\n\x07\x64\x65tails\x18\n \x03(\x0b\x32-.atunse.audit.v1.AuditEventDraft.DetailsEntryB\x04\xc8\xf3\x18\x01R\x07\x64\x65tails\x1a:\n\x0c\x44\x65tailsEntry\x12\x10\n\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n\x05value\x18\x02 \x01(\tR\x05value:\x02\x38\x01\"{\n\x12\x41ppendEventRequest\x12\x36\n\x05\x65vent\x18\x01 \x01(\x0b\x32 .atunse.audit.v1.AuditEventDraftR\x05\x65vent\x12-\n\x0fidempotency_key\x18\x02 \x01(\tB\x04\xc8\xf3\x18\x01R\x0eidempotencyKey\"\xd0\x01\n\x13\x41ppendEventResponse\x12\x32\n\x05\x65vent\x18\x01 \x01(\x0b\x32\x1c.atunse.events.v1.AuditEventR\x05\x65vent\x12\x1d\n\nchain_hash\x18\x02 \x01(\tR\tchainHash\x12:\n\x06status\x18\x03 \x01(\x0e\x32\".atunse.audit.v1.AppendEventStatusR\x06status\x12*\n\x11upstream_audit_id\x18\x04 \x01(\tR\x0fupstreamAuditId\"\xef\x01\n\x11ListEventsRequest\x12/\n\x04page\x18\x01 \x01(\x0b\x32\x1b.atunse.core.v1.PageRequestR\x04page\x12\x37\n\tfrom_time\x18\x02 \x01(\x0b\x32\x1a.google.protobuf.TimestampR\x08\x66romTime\x12\x33\n\x07to_time\x18\x03 \x01(\x0b\x32\x1a.google.protobuf.TimestampR\x06toTime\x12\x16\n\x06\x61\x63tion\x18\x04 \x01(\tR\x06\x61\x63tion\x12#\n\rresource_type\x18\x05 \x01(\tR\x0cresourceType\"\x81\x01\n\x12ListEventsResponse\x12\x34\n\x06\x65vents\x18\x01 \x03(\x0b\x32\x1c.atunse.events.v1.AuditEventR\x06\x65vents\x12\x35\n\tpage_info\x18\x02 \x01(\x0b\x32\x18.atunse.core.v1.PageInfoR\x08pageInfo\"\x94\x01\n\x12VerifyChainRequest\x12;\n\rfrom_event_id\x18\x01 \x01(\x0b\x32\x17.atunse.core.v1.EventIdR\x0b\x66romEventId\x12\x41\n\x10through_event_id\x18\x02 \x01(\x0b\x32\x17.atunse.core.v1.EventIdR\x0ethroughEventId\"\xdf\x01\n\x13VerifyChainResponse\x12\x14\n\x05valid\x18\x01 \x01(\x08R\x05valid\x12L\n\x16last_verified_event_id\x18\x02 \x01(\x0b\x32\x17.atunse.core.v1.EventIdR\x13lastVerifiedEventId\x12\'\n\x0csafe_message\x18\x03 \x01(\tB\x04\xc8\xf3\x18\x01R\x0bsafeMessage\x12;\n\x0bverified_at\x18\x04 \x01(\x0b\x32\x1a.google.protobuf.TimestampR\nverifiedAt*{\n\x11\x41ppendEventStatus\x12#\n\x1f\x41PPEND_EVENT_STATUS_UNSPECIFIED\x10\x00\x12\x1e\n\x1a\x41PPEND_EVENT_STATUS_QUEUED\x10\x01\x12!\n\x1d\x41PPEND_EVENT_STATUS_PERSISTED\x10\x02\x32\x99\x02\n\x0c\x41uditService\x12X\n\x0b\x41ppendEvent\x12#.atunse.audit.v1.AppendEventRequest\x1a$.atunse.audit.v1.AppendEventResponse\x12U\n\nListEvents\x12\".atunse.audit.v1.ListEventsRequest\x1a#.atunse.audit.v1.ListEventsResponse\x12X\n\x0bVerifyChain\x12#.atunse.audit.v1.VerifyChainRequest\x1a$.atunse.audit.v1.VerifyChainResponseBIZGgithub.com/jamesadewara/atunse-contracts/gen/go/atunse/audit/v1;auditv1b\x06proto3')
+DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n\x1b\x61tunse/audit/v1/audit.proto\x12\x0f\x61tunse.audit.v1\x1a\x1a\x61tunse/core/v1/types.proto\x1a\x1d\x61tunse/events/v1/events.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xa7\x04\n\x0f\x41uditEventDraft\x12\x32\n\x08\x65vent_id\x18\x01 \x01(\x0b\x32\x17.atunse.core.v1.EventIdR\x07\x65ventId\x12;\n\x0boccurred_at\x18\x02 \x01(\x0b\x32\x1a.google.protobuf.TimestampR\noccurredAt\x12?\n\nactor_type\x18\x03 \x01(\x0e\x32 .atunse.events.v1.AuditActorTypeR\tactorType\x12\x1f\n\x08\x61\x63tor_id\x18\x04 \x01(\tB\x04\xc8\xf3\x18\x01R\x07\x61\x63torId\x12\x16\n\x06\x61\x63tion\x18\x05 \x01(\tR\x06\x61\x63tion\x12#\n\rresource_type\x18\x06 \x01(\tR\x0cresourceType\x12%\n\x0bresource_id\x18\x07 \x01(\tB\x04\xc8\xf3\x18\x01R\nresourceId\x12\x1e\n\x07outcome\x18\x08 \x01(\tB\x04\xc8\xf3\x18\x01R\x07outcome\x12\x32\n\x05trace\x18\t \x01(\x0b\x32\x1c.atunse.core.v1.TraceContextR\x05trace\x12M\n\x07\x64\x65tails\x18\n \x03(\x0b\x32-.atunse.audit.v1.AuditEventDraft.DetailsEntryB\x04\xc8\xf3\x18\x01R\x07\x64\x65tails\x1a:\n\x0c\x44\x65tailsEntry\x12\x10\n\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n\x05value\x18\x02 \x01(\tR\x05value:\x02\x38\x01\"{\n\x12\x41ppendEventRequest\x12\x36\n\x05\x65vent\x18\x01 \x01(\x0b\x32 .atunse.audit.v1.AuditEventDraftR\x05\x65vent\x12-\n\x0fidempotency_key\x18\x02 \x01(\tB\x04\xc8\xf3\x18\x01R\x0eidempotencyKey\"\xd0\x01\n\x13\x41ppendEventResponse\x12\x32\n\x05\x65vent\x18\x01 \x01(\x0b\x32\x1c.atunse.events.v1.AuditEventR\x05\x65vent\x12\x1d\n\nchain_hash\x18\x02 \x01(\tR\tchainHash\x12:\n\x06status\x18\x03 \x01(\x0e\x32\".atunse.audit.v1.AppendEventStatusR\x06status\x12*\n\x11upstream_audit_id\x18\x04 \x01(\tR\x0fupstreamAuditId\"\xbd\x02\n\x11ListEventsRequest\x12/\n\x04page\x18\x01 \x01(\x0b\x32\x1b.atunse.core.v1.PageRequestR\x04page\x12\x37\n\tfrom_time\x18\x02 \x01(\x0b\x32\x1a.google.protobuf.TimestampR\x08\x66romTime\x12\x33\n\x07to_time\x18\x03 \x01(\x0b\x32\x1a.google.protobuf.TimestampR\x06toTime\x12\x16\n\x06\x61\x63tion\x18\x04 \x01(\tR\x06\x61\x63tion\x12#\n\rresource_type\x18\x05 \x01(\tR\x0cresourceType\x12%\n\x0bresource_id\x18\x06 \x01(\tB\x04\xc8\xf3\x18\x01R\nresourceId\x12%\n\x0e\x61\x66ter_sequence\x18\x07 \x01(\x03R\rafterSequence\"\xb1\x01\n\x12ListEventsResponse\x12\x34\n\x06\x65vents\x18\x01 \x03(\x0b\x32\x1c.atunse.events.v1.AuditEventR\x06\x65vents\x12\x35\n\tpage_info\x18\x02 \x01(\x0b\x32\x18.atunse.core.v1.PageInfoR\x08pageInfo\x12.\n\x13next_after_sequence\x18\x03 \x01(\x03R\x11nextAfterSequence\"\x94\x01\n\x12VerifyChainRequest\x12;\n\rfrom_event_id\x18\x01 \x01(\x0b\x32\x17.atunse.core.v1.EventIdR\x0b\x66romEventId\x12\x41\n\x10through_event_id\x18\x02 \x01(\x0b\x32\x17.atunse.core.v1.EventIdR\x0ethroughEventId\"\xdf\x01\n\x13VerifyChainResponse\x12\x14\n\x05valid\x18\x01 \x01(\x08R\x05valid\x12L\n\x16last_verified_event_id\x18\x02 \x01(\x0b\x32\x17.atunse.core.v1.EventIdR\x13lastVerifiedEventId\x12\'\n\x0csafe_message\x18\x03 \x01(\tB\x04\xc8\xf3\x18\x01R\x0bsafeMessage\x12;\n\x0bverified_at\x18\x04 \x01(\x0b\x32\x1a.google.protobuf.TimestampR\nverifiedAt*{\n\x11\x41ppendEventStatus\x12#\n\x1f\x41PPEND_EVENT_STATUS_UNSPECIFIED\x10\x00\x12\x1e\n\x1a\x41PPEND_EVENT_STATUS_QUEUED\x10\x01\x12!\n\x1d\x41PPEND_EVENT_STATUS_PERSISTED\x10\x02\x32\x99\x02\n\x0c\x41uditService\x12X\n\x0b\x41ppendEvent\x12#.atunse.audit.v1.AppendEventRequest\x1a$.atunse.audit.v1.AppendEventResponse\x12U\n\nListEvents\x12\".atunse.audit.v1.ListEventsRequest\x1a#.atunse.audit.v1.ListEventsResponse\x12X\n\x0bVerifyChain\x12#.atunse.audit.v1.VerifyChainRequest\x1a$.atunse.audit.v1.VerifyChainResponseB*Z(atunse-contracts/atunse/audit/v1;auditv1b\x06proto3')
 
 _globals = globals()
 _builder.BuildMessageAndEnumDescriptors(DESCRIPTOR, _globals)
 _builder.BuildTopDescriptorsAndMessages(DESCRIPTOR, 'atunse.audit.v1.audit_pb2', _globals)
 if not _descriptor._USE_C_DESCRIPTORS:
   _globals['DESCRIPTOR']._loaded_options = None
-  _globals['DESCRIPTOR']._serialized_options = b'ZGgithub.com/jamesadewara/atunse-contracts/gen/go/atunse/audit/v1;auditv1'
+  _globals['DESCRIPTOR']._serialized_options = b'Z(atunse-contracts/atunse/audit/v1;auditv1'
   _globals['_AUDITEVENTDRAFT_DETAILSENTRY']._loaded_options = None
   _globals['_AUDITEVENTDRAFT_DETAILSENTRY']._serialized_options = b'8\001'
   _globals['_AUDITEVENTDRAFT'].fields_by_name['actor_id']._loaded_options = None
@@ -47,10 +47,12 @@ if not _descriptor._USE_C_DESCRIPTORS:
   _globals['_AUDITEVENTDRAFT'].fields_by_name['details']._serialized_options = b'\310\363\030\001'
   _globals['_APPENDEVENTREQUEST'].fields_by_name['idempotency_key']._loaded_options = None
   _globals['_APPENDEVENTREQUEST'].fields_by_name['idempotency_key']._serialized_options = b'\310\363\030\001'
+  _globals['_LISTEVENTSREQUEST'].fields_by_name['resource_id']._loaded_options = None
+  _globals['_LISTEVENTSREQUEST'].fields_by_name['resource_id']._serialized_options = b'\310\363\030\001'
   _globals['_VERIFYCHAINRESPONSE'].fields_by_name['safe_message']._loaded_options = None
   _globals['_VERIFYCHAINRESPONSE'].fields_by_name['safe_message']._serialized_options = b'\310\363\030\001'
-  _globals['_APPENDEVENTSTATUS']._serialized_start=1781
-  _globals['_APPENDEVENTSTATUS']._serialized_end=1904
+  _globals['_APPENDEVENTSTATUS']._serialized_start=1907
+  _globals['_APPENDEVENTSTATUS']._serialized_end=2030
   _globals['_AUDITEVENTDRAFT']._serialized_start=141
   _globals['_AUDITEVENTDRAFT']._serialized_end=692
   _globals['_AUDITEVENTDRAFT_DETAILSENTRY']._serialized_start=634
@@ -60,13 +62,13 @@ if not _descriptor._USE_C_DESCRIPTORS:
   _globals['_APPENDEVENTRESPONSE']._serialized_start=820
   _globals['_APPENDEVENTRESPONSE']._serialized_end=1028
   _globals['_LISTEVENTSREQUEST']._serialized_start=1031
-  _globals['_LISTEVENTSREQUEST']._serialized_end=1270
-  _globals['_LISTEVENTSRESPONSE']._serialized_start=1273
-  _globals['_LISTEVENTSRESPONSE']._serialized_end=1402
-  _globals['_VERIFYCHAINREQUEST']._serialized_start=1405
-  _globals['_VERIFYCHAINREQUEST']._serialized_end=1553
-  _globals['_VERIFYCHAINRESPONSE']._serialized_start=1556
-  _globals['_VERIFYCHAINRESPONSE']._serialized_end=1779
-  _globals['_AUDITSERVICE']._serialized_start=1907
-  _globals['_AUDITSERVICE']._serialized_end=2188
+  _globals['_LISTEVENTSREQUEST']._serialized_end=1348
+  _globals['_LISTEVENTSRESPONSE']._serialized_start=1351
+  _globals['_LISTEVENTSRESPONSE']._serialized_end=1528
+  _globals['_VERIFYCHAINREQUEST']._serialized_start=1531
+  _globals['_VERIFYCHAINREQUEST']._serialized_end=1679
+  _globals['_VERIFYCHAINRESPONSE']._serialized_start=1682
+  _globals['_VERIFYCHAINRESPONSE']._serialized_end=1905
+  _globals['_AUDITSERVICE']._serialized_start=2033
+  _globals['_AUDITSERVICE']._serialized_end=2314
 # @@protoc_insertion_point(module_scope)

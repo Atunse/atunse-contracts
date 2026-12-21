@@ -5,9 +5,9 @@
 package billingv1connect
 
 import (
+	v1 "atunse-contracts/atunse/billing/v1"
 	connect "connectrpc.com/connect/v2"
 	context "context"
-	v1 "github.com/jamesadewara/atunse-contracts/gen/go/atunse/billing/v1"
 	sync "sync"
 )
 
@@ -38,6 +38,34 @@ const (
 	// BillingServiceWalletBalanceProcedure is the procedure name of the BillingService's WalletBalance
 	// RPC.
 	BillingServiceWalletBalanceProcedure = "/atunse.billing.v1.BillingService/WalletBalance"
+	// BillingServiceListPacksProcedure is the procedure name of the BillingService's ListPacks RPC.
+	BillingServiceListPacksProcedure = "/atunse.billing.v1.BillingService/ListPacks"
+	// BillingServiceCreatePackPurchaseProcedure is the procedure name of the BillingService's
+	// CreatePackPurchase RPC.
+	BillingServiceCreatePackPurchaseProcedure = "/atunse.billing.v1.BillingService/CreatePackPurchase"
+	// BillingServiceGetPurchaseStatusProcedure is the procedure name of the BillingService's
+	// GetPurchaseStatus RPC.
+	BillingServiceGetPurchaseStatusProcedure = "/atunse.billing.v1.BillingService/GetPurchaseStatus"
+	// BillingServiceCreateGiftProcedure is the procedure name of the BillingService's CreateGift RPC.
+	BillingServiceCreateGiftProcedure = "/atunse.billing.v1.BillingService/CreateGift"
+	// BillingServiceCreateCreditRequestProcedure is the procedure name of the BillingService's
+	// CreateCreditRequest RPC.
+	BillingServiceCreateCreditRequestProcedure = "/atunse.billing.v1.BillingService/CreateCreditRequest"
+	// BillingServiceListCreditRequestsProcedure is the procedure name of the BillingService's
+	// ListCreditRequests RPC.
+	BillingServiceListCreditRequestsProcedure = "/atunse.billing.v1.BillingService/ListCreditRequests"
+	// BillingServiceRevokeCreditRequestProcedure is the procedure name of the BillingService's
+	// RevokeCreditRequest RPC.
+	BillingServiceRevokeCreditRequestProcedure = "/atunse.billing.v1.BillingService/RevokeCreditRequest"
+	// BillingServiceListCreditHistoryProcedure is the procedure name of the BillingService's
+	// ListCreditHistory RPC.
+	BillingServiceListCreditHistoryProcedure = "/atunse.billing.v1.BillingService/ListCreditHistory"
+	// BillingServiceGetWalletSummaryProcedure is the procedure name of the BillingService's
+	// GetWalletSummary RPC.
+	BillingServiceGetWalletSummaryProcedure = "/atunse.billing.v1.BillingService/GetWalletSummary"
+	// BillingServiceGrantPromoCreditsProcedure is the procedure name of the BillingService's
+	// GrantPromoCredits RPC.
+	BillingServiceGrantPromoCreditsProcedure = "/atunse.billing.v1.BillingService/GrantPromoCredits"
 )
 
 var (
@@ -83,6 +111,76 @@ var (
 			Procedure:  BillingServiceWalletBalanceProcedure,
 		}
 	})
+	billingServiceListPacksSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_atunse_billing_v1_billing_proto.Services().ByName("BillingService").Methods().ByName("ListPacks"),
+			Procedure:  BillingServiceListPacksProcedure,
+		}
+	})
+	billingServiceCreatePackPurchaseSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_atunse_billing_v1_billing_proto.Services().ByName("BillingService").Methods().ByName("CreatePackPurchase"),
+			Procedure:  BillingServiceCreatePackPurchaseProcedure,
+		}
+	})
+	billingServiceGetPurchaseStatusSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_atunse_billing_v1_billing_proto.Services().ByName("BillingService").Methods().ByName("GetPurchaseStatus"),
+			Procedure:  BillingServiceGetPurchaseStatusProcedure,
+		}
+	})
+	billingServiceCreateGiftSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_atunse_billing_v1_billing_proto.Services().ByName("BillingService").Methods().ByName("CreateGift"),
+			Procedure:  BillingServiceCreateGiftProcedure,
+		}
+	})
+	billingServiceCreateCreditRequestSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_atunse_billing_v1_billing_proto.Services().ByName("BillingService").Methods().ByName("CreateCreditRequest"),
+			Procedure:  BillingServiceCreateCreditRequestProcedure,
+		}
+	})
+	billingServiceListCreditRequestsSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_atunse_billing_v1_billing_proto.Services().ByName("BillingService").Methods().ByName("ListCreditRequests"),
+			Procedure:  BillingServiceListCreditRequestsProcedure,
+		}
+	})
+	billingServiceRevokeCreditRequestSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_atunse_billing_v1_billing_proto.Services().ByName("BillingService").Methods().ByName("RevokeCreditRequest"),
+			Procedure:  BillingServiceRevokeCreditRequestProcedure,
+		}
+	})
+	billingServiceListCreditHistorySpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_atunse_billing_v1_billing_proto.Services().ByName("BillingService").Methods().ByName("ListCreditHistory"),
+			Procedure:  BillingServiceListCreditHistoryProcedure,
+		}
+	})
+	billingServiceGetWalletSummarySpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_atunse_billing_v1_billing_proto.Services().ByName("BillingService").Methods().ByName("GetWalletSummary"),
+			Procedure:  BillingServiceGetWalletSummaryProcedure,
+		}
+	})
+	billingServiceGrantPromoCreditsSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_atunse_billing_v1_billing_proto.Services().ByName("BillingService").Methods().ByName("GrantPromoCredits"),
+			Procedure:  BillingServiceGrantPromoCreditsProcedure,
+		}
+	})
 )
 
 // BillingServiceClient is a client for the atunse.billing.v1.BillingService service.
@@ -93,6 +191,16 @@ type BillingServiceClient interface {
 	ReleaseHold(context.Context, *v1.ReleaseHoldRequest) (*v1.ReleaseHoldResponse, error)
 	RefundPayment(context.Context, *v1.RefundPaymentRequest) (*v1.RefundPaymentResponse, error)
 	WalletBalance(context.Context, *v1.WalletBalanceRequest) (*v1.WalletBalanceResponse, error)
+	ListPacks(context.Context, *v1.ListPacksRequest) (*v1.ListPacksResponse, error)
+	CreatePackPurchase(context.Context, *v1.CreatePackPurchaseRequest) (*v1.CreatePackPurchaseResponse, error)
+	GetPurchaseStatus(context.Context, *v1.GetPurchaseStatusRequest) (*v1.GetPurchaseStatusResponse, error)
+	CreateGift(context.Context, *v1.CreateGiftRequest) (*v1.CreateGiftResponse, error)
+	CreateCreditRequest(context.Context, *v1.CreateCreditRequestRequest) (*v1.CreateCreditRequestResponse, error)
+	ListCreditRequests(context.Context, *v1.ListCreditRequestsRequest) (*v1.ListCreditRequestsResponse, error)
+	RevokeCreditRequest(context.Context, *v1.RevokeCreditRequestRequest) (*v1.RevokeCreditRequestResponse, error)
+	ListCreditHistory(context.Context, *v1.ListCreditHistoryRequest) (*v1.ListCreditHistoryResponse, error)
+	GetWalletSummary(context.Context, *v1.GetWalletSummaryRequest) (*v1.GetWalletSummaryResponse, error)
+	GrantPromoCredits(context.Context, *v1.GrantPromoCreditsRequest) (*v1.GrantPromoCreditsResponse, error)
 }
 
 // NewBillingServiceClient constructs a client for the atunse.billing.v1.BillingService service.
@@ -109,6 +217,16 @@ type BillingServiceHandler interface {
 	ReleaseHold(context.Context, *v1.ReleaseHoldRequest) (*v1.ReleaseHoldResponse, error)
 	RefundPayment(context.Context, *v1.RefundPaymentRequest) (*v1.RefundPaymentResponse, error)
 	WalletBalance(context.Context, *v1.WalletBalanceRequest) (*v1.WalletBalanceResponse, error)
+	ListPacks(context.Context, *v1.ListPacksRequest) (*v1.ListPacksResponse, error)
+	CreatePackPurchase(context.Context, *v1.CreatePackPurchaseRequest) (*v1.CreatePackPurchaseResponse, error)
+	GetPurchaseStatus(context.Context, *v1.GetPurchaseStatusRequest) (*v1.GetPurchaseStatusResponse, error)
+	CreateGift(context.Context, *v1.CreateGiftRequest) (*v1.CreateGiftResponse, error)
+	CreateCreditRequest(context.Context, *v1.CreateCreditRequestRequest) (*v1.CreateCreditRequestResponse, error)
+	ListCreditRequests(context.Context, *v1.ListCreditRequestsRequest) (*v1.ListCreditRequestsResponse, error)
+	RevokeCreditRequest(context.Context, *v1.RevokeCreditRequestRequest) (*v1.RevokeCreditRequestResponse, error)
+	ListCreditHistory(context.Context, *v1.ListCreditHistoryRequest) (*v1.ListCreditHistoryResponse, error)
+	GetWalletSummary(context.Context, *v1.GetWalletSummaryRequest) (*v1.GetWalletSummaryResponse, error)
+	GrantPromoCredits(context.Context, *v1.GrantPromoCreditsRequest) (*v1.GrantPromoCreditsResponse, error)
 }
 
 // RegisterBillingServiceHandler registers svc as the atunse.billing.v1.BillingService
@@ -122,6 +240,16 @@ func RegisterBillingServiceHandler(server *connect.Server, svc BillingServiceHan
 		connect.Method{Spec: billingServiceReleaseHoldSpec(), Handler: adapter.releaseHold},
 		connect.Method{Spec: billingServiceRefundPaymentSpec(), Handler: adapter.refundPayment},
 		connect.Method{Spec: billingServiceWalletBalanceSpec(), Handler: adapter.walletBalance},
+		connect.Method{Spec: billingServiceListPacksSpec(), Handler: adapter.listPacks},
+		connect.Method{Spec: billingServiceCreatePackPurchaseSpec(), Handler: adapter.createPackPurchase},
+		connect.Method{Spec: billingServiceGetPurchaseStatusSpec(), Handler: adapter.getPurchaseStatus},
+		connect.Method{Spec: billingServiceCreateGiftSpec(), Handler: adapter.createGift},
+		connect.Method{Spec: billingServiceCreateCreditRequestSpec(), Handler: adapter.createCreditRequest},
+		connect.Method{Spec: billingServiceListCreditRequestsSpec(), Handler: adapter.listCreditRequests},
+		connect.Method{Spec: billingServiceRevokeCreditRequestSpec(), Handler: adapter.revokeCreditRequest},
+		connect.Method{Spec: billingServiceListCreditHistorySpec(), Handler: adapter.listCreditHistory},
+		connect.Method{Spec: billingServiceGetWalletSummarySpec(), Handler: adapter.getWalletSummary},
+		connect.Method{Spec: billingServiceGrantPromoCreditsSpec(), Handler: adapter.grantPromoCredits},
 	)
 }
 
@@ -150,6 +278,46 @@ func (UnimplementedBillingServiceHandler) RefundPayment(context.Context, *v1.Ref
 
 func (UnimplementedBillingServiceHandler) WalletBalance(context.Context, *v1.WalletBalanceRequest) (*v1.WalletBalanceResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, "atunse.billing.v1.BillingService.WalletBalance is not implemented")
+}
+
+func (UnimplementedBillingServiceHandler) ListPacks(context.Context, *v1.ListPacksRequest) (*v1.ListPacksResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "atunse.billing.v1.BillingService.ListPacks is not implemented")
+}
+
+func (UnimplementedBillingServiceHandler) CreatePackPurchase(context.Context, *v1.CreatePackPurchaseRequest) (*v1.CreatePackPurchaseResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "atunse.billing.v1.BillingService.CreatePackPurchase is not implemented")
+}
+
+func (UnimplementedBillingServiceHandler) GetPurchaseStatus(context.Context, *v1.GetPurchaseStatusRequest) (*v1.GetPurchaseStatusResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "atunse.billing.v1.BillingService.GetPurchaseStatus is not implemented")
+}
+
+func (UnimplementedBillingServiceHandler) CreateGift(context.Context, *v1.CreateGiftRequest) (*v1.CreateGiftResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "atunse.billing.v1.BillingService.CreateGift is not implemented")
+}
+
+func (UnimplementedBillingServiceHandler) CreateCreditRequest(context.Context, *v1.CreateCreditRequestRequest) (*v1.CreateCreditRequestResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "atunse.billing.v1.BillingService.CreateCreditRequest is not implemented")
+}
+
+func (UnimplementedBillingServiceHandler) ListCreditRequests(context.Context, *v1.ListCreditRequestsRequest) (*v1.ListCreditRequestsResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "atunse.billing.v1.BillingService.ListCreditRequests is not implemented")
+}
+
+func (UnimplementedBillingServiceHandler) RevokeCreditRequest(context.Context, *v1.RevokeCreditRequestRequest) (*v1.RevokeCreditRequestResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "atunse.billing.v1.BillingService.RevokeCreditRequest is not implemented")
+}
+
+func (UnimplementedBillingServiceHandler) ListCreditHistory(context.Context, *v1.ListCreditHistoryRequest) (*v1.ListCreditHistoryResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "atunse.billing.v1.BillingService.ListCreditHistory is not implemented")
+}
+
+func (UnimplementedBillingServiceHandler) GetWalletSummary(context.Context, *v1.GetWalletSummaryRequest) (*v1.GetWalletSummaryResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "atunse.billing.v1.BillingService.GetWalletSummary is not implemented")
+}
+
+func (UnimplementedBillingServiceHandler) GrantPromoCredits(context.Context, *v1.GrantPromoCreditsRequest) (*v1.GrantPromoCreditsResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "atunse.billing.v1.BillingService.GrantPromoCredits is not implemented")
 }
 
 type billingServiceClient struct {
@@ -199,6 +367,86 @@ func (c *billingServiceClient) RefundPayment(ctx context.Context, req *v1.Refund
 func (c *billingServiceClient) WalletBalance(ctx context.Context, req *v1.WalletBalanceRequest) (*v1.WalletBalanceResponse, error) {
 	var res v1.WalletBalanceResponse
 	if err := c.client.CallUnary(ctx, billingServiceWalletBalanceSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *billingServiceClient) ListPacks(ctx context.Context, req *v1.ListPacksRequest) (*v1.ListPacksResponse, error) {
+	var res v1.ListPacksResponse
+	if err := c.client.CallUnary(ctx, billingServiceListPacksSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *billingServiceClient) CreatePackPurchase(ctx context.Context, req *v1.CreatePackPurchaseRequest) (*v1.CreatePackPurchaseResponse, error) {
+	var res v1.CreatePackPurchaseResponse
+	if err := c.client.CallUnary(ctx, billingServiceCreatePackPurchaseSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *billingServiceClient) GetPurchaseStatus(ctx context.Context, req *v1.GetPurchaseStatusRequest) (*v1.GetPurchaseStatusResponse, error) {
+	var res v1.GetPurchaseStatusResponse
+	if err := c.client.CallUnary(ctx, billingServiceGetPurchaseStatusSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *billingServiceClient) CreateGift(ctx context.Context, req *v1.CreateGiftRequest) (*v1.CreateGiftResponse, error) {
+	var res v1.CreateGiftResponse
+	if err := c.client.CallUnary(ctx, billingServiceCreateGiftSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *billingServiceClient) CreateCreditRequest(ctx context.Context, req *v1.CreateCreditRequestRequest) (*v1.CreateCreditRequestResponse, error) {
+	var res v1.CreateCreditRequestResponse
+	if err := c.client.CallUnary(ctx, billingServiceCreateCreditRequestSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *billingServiceClient) ListCreditRequests(ctx context.Context, req *v1.ListCreditRequestsRequest) (*v1.ListCreditRequestsResponse, error) {
+	var res v1.ListCreditRequestsResponse
+	if err := c.client.CallUnary(ctx, billingServiceListCreditRequestsSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *billingServiceClient) RevokeCreditRequest(ctx context.Context, req *v1.RevokeCreditRequestRequest) (*v1.RevokeCreditRequestResponse, error) {
+	var res v1.RevokeCreditRequestResponse
+	if err := c.client.CallUnary(ctx, billingServiceRevokeCreditRequestSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *billingServiceClient) ListCreditHistory(ctx context.Context, req *v1.ListCreditHistoryRequest) (*v1.ListCreditHistoryResponse, error) {
+	var res v1.ListCreditHistoryResponse
+	if err := c.client.CallUnary(ctx, billingServiceListCreditHistorySpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *billingServiceClient) GetWalletSummary(ctx context.Context, req *v1.GetWalletSummaryRequest) (*v1.GetWalletSummaryResponse, error) {
+	var res v1.GetWalletSummaryResponse
+	if err := c.client.CallUnary(ctx, billingServiceGetWalletSummarySpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *billingServiceClient) GrantPromoCredits(ctx context.Context, req *v1.GrantPromoCreditsRequest) (*v1.GrantPromoCreditsResponse, error) {
+	var res v1.GrantPromoCreditsResponse
+	if err := c.client.CallUnary(ctx, billingServiceGrantPromoCreditsSpec(), req, &res); err != nil {
 		return nil, err
 	}
 	return &res, nil
@@ -272,6 +520,126 @@ func (h billingServiceHandler) walletBalance(ctx context.Context, _ connect.Spec
 		return err
 	}
 	res, err := h.svc.WalletBalance(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h billingServiceHandler) listPacks(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ListPacksRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.ListPacks(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h billingServiceHandler) createPackPurchase(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.CreatePackPurchaseRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.CreatePackPurchase(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h billingServiceHandler) getPurchaseStatus(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.GetPurchaseStatusRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.GetPurchaseStatus(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h billingServiceHandler) createGift(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.CreateGiftRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.CreateGift(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h billingServiceHandler) createCreditRequest(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.CreateCreditRequestRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.CreateCreditRequest(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h billingServiceHandler) listCreditRequests(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ListCreditRequestsRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.ListCreditRequests(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h billingServiceHandler) revokeCreditRequest(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.RevokeCreditRequestRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.RevokeCreditRequest(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h billingServiceHandler) listCreditHistory(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ListCreditHistoryRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.ListCreditHistory(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h billingServiceHandler) getWalletSummary(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.GetWalletSummaryRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.GetWalletSummary(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h billingServiceHandler) grantPromoCredits(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.GrantPromoCreditsRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.GrantPromoCredits(ctx, &req)
 	if err != nil {
 		return err
 	}

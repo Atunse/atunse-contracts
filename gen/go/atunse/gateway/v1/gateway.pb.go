@@ -7,8 +7,8 @@
 package gatewayv1
 
 import (
-	v11 "github.com/jamesadewara/atunse-contracts/gen/go/atunse/cases/v1"
-	v1 "github.com/jamesadewara/atunse-contracts/gen/go/atunse/core/v1"
+	v11 "atunse-contracts/atunse/cases/v1"
+	v1 "atunse-contracts/atunse/core/v1"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	timestamppb "google.golang.org/protobuf/types/known/timestamppb"
@@ -1086,7 +1086,7 @@ const file_atunse_gateway_v1_gateway_proto_rawDesc = "" +
 	"\tApplyPlan\x12#.atunse.gateway.v1.ApplyPlanRequest\x1a$.atunse.gateway.v1.ApplyPlanResponse\x12Y\n" +
 	"\n" +
 	"VerifyPlan\x12$.atunse.gateway.v1.VerifyPlanRequest\x1a%.atunse.gateway.v1.VerifyPlanResponse\x12h\n" +
-	"\x0fRestoreSnapshot\x12).atunse.gateway.v1.RestoreSnapshotRequest\x1a*.atunse.gateway.v1.RestoreSnapshotResponseBMZKgithub.com/jamesadewara/atunse-contracts/gen/go/atunse/gateway/v1;gatewayv1b\x06proto3"
+	"\x0fRestoreSnapshot\x12).atunse.gateway.v1.RestoreSnapshotRequest\x1a*.atunse.gateway.v1.RestoreSnapshotResponseB.Z,atunse-contracts/atunse/gateway/v1;gatewayv1b\x06proto3"
 
 var (
 	file_atunse_gateway_v1_gateway_proto_rawDescOnce sync.Once

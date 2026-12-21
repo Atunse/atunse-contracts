@@ -6,7 +6,7 @@ import "atunse/cases/v1/types.proto";
 import "atunse/core/v1/types.proto";
 import "google/protobuf/timestamp.proto";
 
-option go_package = "github.com/jamesadewara/atunse-contracts/gen/go/atunse/events/v1;eventsv1";
+option go_package = "atunse-contracts/atunse/events/v1;eventsv1";
 
 enum ToolCallStatus {
   TOOL_CALL_STATUS_UNSPECIFIED = 0;
@@ -97,6 +97,60 @@ message CaseClosed {
   google.protobuf.Timestamp closed_at = 2;
 }
 
+// Waitlist lifecycle events. These are platform events, not case events, so
+// they ride PlatformEvent rather than CaseEvent.
+message UserWaitlisted {
+  atunse.core.v1.UserId user_id = 1;
+  // Referral attribution is recorded by hash/opaque id, never the raw email.
+  string referral_code_hash = 2;
+}
+
+message UserAdmitted {
+  atunse.core.v1.UserId user_id = 1;
+  string admitted_by = 2;
+  int64 rank_at_admission = 3;
+  int64 points_at_admission = 4;
+}
+
+message ReferralVerified {
+  atunse.core.v1.UserId referrer_user_id = 1;
+  atunse.core.v1.UserId referee_user_id = 2;
+  int64 points_awarded = 3;
+}
+
+message PointsChanged {
+  atunse.core.v1.UserId user_id = 1;
+  int64 delta_points = 2;
+  int64 balance_after = 3;
+  string source = 4;
+  string reason = 5 [(atunse.core.v1.sensitive) = true];
+}
+
+message WaitlistModeChanged {
+  string previous_mode = 1;
+  string current_mode = 2;
+  string changed_by = 3;
+  string reason = 4 [(atunse.core.v1.sensitive) = true];
+}
+
+// PlatformEvent carries non-case platform lifecycle events. org_id is absent:
+// waitlist events are user-scoped until admission creates org context.
+message PlatformEvent {
+  uint32 schema_version = 1;
+  atunse.core.v1.EventId event_id = 2;
+  google.protobuf.Timestamp occurred_at = 3;
+  AuditActorType actor_type = 4;
+  string actor_id = 5 [(atunse.core.v1.sensitive) = true];
+  atunse.core.v1.TraceContext trace = 6;
+  oneof payload {
+    UserWaitlisted user_waitlisted = 10;
+    UserAdmitted user_admitted = 11;
+    ReferralVerified referral_verified = 12;
+    PointsChanged points_changed = 13;
+    WaitlistModeChanged waitlist_mode_changed = 14;
+  }
+}
+
 message CaseEvent {
   uint32 schema_version = 1;
   atunse.core.v1.EventId event_id = 2;
@@ -122,6 +176,73 @@ message CaseEvent {
   }
 }
 
+// Auth events for notification delivery
+message EmailVerificationRequested {
+  atunse.core.v1.UserId account_id = 1;
+  string address = 2 [(atunse.core.v1.sensitive) = true];
+  string action_url = 3 [(atunse.core.v1.sensitive) = true];
+  int32 expires_minutes = 4;
+}
+
+message PasswordResetRequested {
+  atunse.core.v1.UserId account_id = 1;
+  string address = 2 [(atunse.core.v1.sensitive) = true];
+  string action_url = 3 [(atunse.core.v1.sensitive) = true];
+  int32 expires_minutes = 4;
+}
+
+message EmailChangeRequested {
+  atunse.core.v1.UserId account_id = 1;
+  string address = 2 [(atunse.core.v1.sensitive) = true];
+  string action_url = 3 [(atunse.core.v1.sensitive) = true];
+  int32 expires_minutes = 4;
+}
+
+message LegalDocument {
+  string type = 1;
+  string version = 2;
+  string title = 3;
+  string url = 4;
+  string sha256 = 5;
+  google.protobuf.Timestamp effective_at = 6;
+}
+
+message DeliveryChannel {
+  string channel = 1; // "email", "in_app", "push"
+  bool mandatory = 2;
+}
+
+message LegalDocumentUpdated {
+  atunse.core.v1.UserId account_id = 1;
+  string address = 2 [(atunse.core.v1.sensitive) = true];
+  bool mandatory = 3;
+  repeated DeliveryChannel delivery_channels = 4;
+  LegalDocument document = 5;
+}
+
+enum AuthActorType {
+  AUTH_ACTOR_TYPE_UNSPECIFIED = 0;
+  AUTH_ACTOR_TYPE_USER = 1;
+  AUTH_ACTOR_TYPE_STAFF = 2;
+}
+
+message AuthEvent {
+  uint32 schema_version = 1;
+  atunse.core.v1.EventId event_id = 2;
+  google.protobuf.Timestamp occurred_at = 3;
+  AuthActorType actor_type = 4;
+  string actor_id = 5 [(atunse.core.v1.sensitive) = true];
+  string request_id = 6;
+  google.protobuf.Timestamp expires_at = 7;
+  atunse.core.v1.TraceContext trace = 8;
+  oneof payload {
+    EmailVerificationRequested email_verification_requested = 10;
+    PasswordResetRequested password_reset_requested = 11;
+    EmailChangeRequested email_change_requested = 12;
+    LegalDocumentUpdated legal_document_updated = 13;
+  }
+}
+
 message AuditEvent {
   uint32 schema_version = 1;
   atunse.core.v1.EventId event_id = 2;
@@ -135,4 +256,6 @@ message AuditEvent {
   string outcome = 10 [(atunse.core.v1.sensitive) = true];
   atunse.core.v1.TraceContext trace = 11;
   map<string, string> details = 12 [(atunse.core.v1.sensitive) = true];
+  // Server-assigned per-audit chain position, not part of the canonical event payload.
+  int64 sequence = 13;
 }

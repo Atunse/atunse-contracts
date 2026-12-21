@@ -6,7 +6,7 @@ import type { GenEnum, GenFile, GenMessage } from "@bufbuild/protobuf/codegenv1"
 import { enumDesc, fileDesc, messageDesc } from "@bufbuild/protobuf/codegenv1";
 import type { ApprovalBinding, CaseState, CostUpdate, DiagnosisReport, EvidenceRef, FixProposal, Grant } from "../../cases/v1/types_pb";
 import { file_atunse_cases_v1_types } from "../../cases/v1/types_pb";
-import type { CaseId, Error, EventId, OrgId, PlanId, SnapshotId, ToolCallId, TraceContext } from "../../core/v1/types_pb";
+import type { CaseId, Error, EventId, OrgId, PlanId, SnapshotId, ToolCallId, TraceContext, UserId } from "../../core/v1/types_pb";
 import { file_atunse_core_v1_types } from "../../core/v1/types_pb";
 import type { Timestamp } from "@bufbuild/protobuf/wkt";
 import { file_google_protobuf_timestamp } from "@bufbuild/protobuf/wkt";
@@ -16,7 +16,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file atunse/events/v1/events.proto.
  */
 export const file_atunse_events_v1_events: GenFile = /*@__PURE__*/
-  fileDesc("Ch1hdHVuc2UvZXZlbnRzL3YxL2V2ZW50cy5wcm90bxIQYXR1bnNlLmV2ZW50cy52MSKPAQoQQ2FzZVN0YXRlQ2hhbmdlZBIyCg5wcmV2aW91c19zdGF0ZRgBIAEoDjIaLmF0dW5zZS5jYXNlcy52MS5DYXNlU3RhdGUSMQoNY3VycmVudF9zdGF0ZRgCIAEoDjIaLmF0dW5zZS5jYXNlcy52MS5DYXNlU3RhdGUSFAoGcmVhc29uGAMgASgJQgTI8xgBIqMBCg9Ub29sQ2FsbFN0YXJ0ZWQSMAoMdG9vbF9jYWxsX2lkGAEgASgLMhouYXR1bnNlLmNvcmUudjEuVG9vbENhbGxJZBIRCgl0b29sX25hbWUYAiABKAkSGwoNaW5wdXRfc3VtbWFyeRgDIAEoCUIEyPMYARIuCgpzdGFydGVkX2F0GAQgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcCLrAQoQVG9vbENhbGxGaW5pc2hlZBIwCgx0b29sX2NhbGxfaWQYASABKAsyGi5hdHVuc2UuY29yZS52MS5Ub29sQ2FsbElkEjAKBnN0YXR1cxgCIAEoDjIgLmF0dW5zZS5ldmVudHMudjEuVG9vbENhbGxTdGF0dXMSHAoOb3V0cHV0X3N1bW1hcnkYAyABKAlCBMjzGAESJAoFZXJyb3IYBCABKAsyFS5hdHVuc2UuY29yZS52MS5FcnJvchIvCgtmaW5pc2hlZF9hdBgFIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXAiPwoNRXZpZGVuY2VBZGRlZBIuCghldmlkZW5jZRgBIAEoCzIcLmF0dW5zZS5jYXNlcy52MS5FdmlkZW5jZVJlZiJGChJEaWFnbm9zaXNQdWJsaXNoZWQSMAoGcmVwb3J0GAEgASgLMiAuYXR1bnNlLmNhc2VzLnYxLkRpYWdub3Npc1JlcG9ydCJGChRGaXhQcm9wb3NhbFB1Ymxpc2hlZBIuCghwcm9wb3NhbBgBIAEoCzIcLmF0dW5zZS5jYXNlcy52MS5GaXhQcm9wb3NhbCJGChBBcHByb3ZhbFJlY29yZGVkEjIKCGFwcHJvdmFsGAEgASgLMiAuYXR1bnNlLmNhc2VzLnYxLkFwcHJvdmFsQmluZGluZyI6CgtDb3N0VXBkYXRlZBIrCgZ1cGRhdGUYASABKAsyGy5hdHVuc2UuY2FzZXMudjEuQ29zdFVwZGF0ZSI1CgxHcmFudENoYW5nZWQSJQoFZ3JhbnQYASABKAsyFi5hdHVuc2UuY2FzZXMudjEuR3JhbnQilwEKDVNuYXBzaG90VGFrZW4SLwoLc25hcHNob3RfaWQYASABKAsyGi5hdHVuc2UuY29yZS52MS5TbmFwc2hvdElkEicKB3BsYW5faWQYAiABKAsyFi5hdHVuc2UuY29yZS52MS5QbGFuSWQSLAoIdGFrZW5fYXQYAyABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wInkKC1BsYW5BcHBsaWVkEicKB3BsYW5faWQYASABKAsyFi5hdHVuc2UuY29yZS52MS5QbGFuSWQSEQoJcGxhbl9oYXNoGAIgASgJEi4KCmFwcGxpZWRfYXQYAyABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wIpgBChVWZXJpZmljYXRpb25Db21wbGV0ZWQSJwoHcGxhbl9pZBgBIAEoCzIWLmF0dW5zZS5jb3JlLnYxLlBsYW5JZBIOCgZwYXNzZWQYAiABKAgSFQoHc3VtbWFyeRgDIAEoCUIEyPMYARIvCgt2ZXJpZmllZF9hdBgEIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXAiqwEKDFBsYW5SZXN0b3JlZBInCgdwbGFuX2lkGAEgASgLMhYuYXR1bnNlLmNvcmUudjEuUGxhbklkEi8KC3NuYXBzaG90X2lkGAIgASgLMhouYXR1bnNlLmNvcmUudjEuU25hcHNob3RJZBIQCgh2ZXJpZmllZBgDIAEoCBIvCgtyZXN0b3JlZF9hdBgEIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXAiUgoKQ2FzZUNsb3NlZBIVCgdvdXRjb21lGAEgASgJQgTI8xgBEi0KCWNsb3NlZF9hdBgCIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXAi7AgKCUNhc2VFdmVudBIWCg5zY2hlbWFfdmVyc2lvbhgBIAEoDRIpCghldmVudF9pZBgCIAEoCzIXLmF0dW5zZS5jb3JlLnYxLkV2ZW50SWQSJQoGb3JnX2lkGAMgASgLMhUuYXR1bnNlLmNvcmUudjEuT3JnSWQSJwoHY2FzZV9pZBgEIAEoCzIWLmF0dW5zZS5jb3JlLnYxLkNhc2VJZBIvCgtvY2N1cnJlZF9hdBgFIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASKwoFdHJhY2UYBiABKAsyHC5hdHVuc2UuY29yZS52MS5UcmFjZUNvbnRleHQSOwoNc3RhdGVfY2hhbmdlZBgKIAEoCzIiLmF0dW5zZS5ldmVudHMudjEuQ2FzZVN0YXRlQ2hhbmdlZEgAEj4KEXRvb2xfY2FsbF9zdGFydGVkGAsgASgLMiEuYXR1bnNlLmV2ZW50cy52MS5Ub29sQ2FsbFN0YXJ0ZWRIABJAChJ0b29sX2NhbGxfZmluaXNoZWQYDCABKAsyIi5hdHVuc2UuZXZlbnRzLnYxLlRvb2xDYWxsRmluaXNoZWRIABI5Cg5ldmlkZW5jZV9hZGRlZBgNIAEoCzIfLmF0dW5zZS5ldmVudHMudjEuRXZpZGVuY2VBZGRlZEgAEkMKE2RpYWdub3Npc19wdWJsaXNoZWQYDiABKAsyJC5hdHVuc2UuZXZlbnRzLnYxLkRpYWdub3Npc1B1Ymxpc2hlZEgAEkgKFmZpeF9wcm9wb3NhbF9wdWJsaXNoZWQYDyABKAsyJi5hdHVuc2UuZXZlbnRzLnYxLkZpeFByb3Bvc2FsUHVibGlzaGVkSAASPwoRYXBwcm92YWxfcmVjb3JkZWQYECABKAsyIi5hdHVuc2UuZXZlbnRzLnYxLkFwcHJvdmFsUmVjb3JkZWRIABI1Cgxjb3N0X3VwZGF0ZWQYESABKAsyHS5hdHVuc2UuZXZlbnRzLnYxLkNvc3RVcGRhdGVkSAASNwoNZ3JhbnRfY2hhbmdlZBgSIAEoCzIeLmF0dW5zZS5ldmVudHMudjEuR3JhbnRDaGFuZ2VkSAASOQoOc25hcHNob3RfdGFrZW4YEyABKAsyHy5hdHVuc2UuZXZlbnRzLnYxLlNuYXBzaG90VGFrZW5IABI1CgxwbGFuX2FwcGxpZWQYFCABKAsyHS5hdHVuc2UuZXZlbnRzLnYxLlBsYW5BcHBsaWVkSAASSQoWdmVyaWZpY2F0aW9uX2NvbXBsZXRlZBgVIAEoCzInLmF0dW5zZS5ldmVudHMudjEuVmVyaWZpY2F0aW9uQ29tcGxldGVkSAASNwoNcGxhbl9yZXN0b3JlZBgWIAEoCzIeLmF0dW5zZS5ldmVudHMudjEuUGxhblJlc3RvcmVkSAASMwoLY2FzZV9jbG9zZWQYFyABKAsyHC5hdHVuc2UuZXZlbnRzLnYxLkNhc2VDbG9zZWRIAEIJCgdwYXlsb2FkIu0DCgpBdWRpdEV2ZW50EhYKDnNjaGVtYV92ZXJzaW9uGAEgASgNEikKCGV2ZW50X2lkGAIgASgLMhcuYXR1bnNlLmNvcmUudjEuRXZlbnRJZBIlCgZvcmdfaWQYAyABKAsyFS5hdHVuc2UuY29yZS52MS5PcmdJZBIvCgtvY2N1cnJlZF9hdBgEIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASNAoKYWN0b3JfdHlwZRgFIAEoDjIgLmF0dW5zZS5ldmVudHMudjEuQXVkaXRBY3RvclR5cGUSFgoIYWN0b3JfaWQYBiABKAlCBMjzGAESDgoGYWN0aW9uGAcgASgJEhUKDXJlc291cmNlX3R5cGUYCCABKAkSGQoLcmVzb3VyY2VfaWQYCSABKAlCBMjzGAESFQoHb3V0Y29tZRgKIAEoCUIEyPMYARIrCgV0cmFjZRgLIAEoCzIcLmF0dW5zZS5jb3JlLnYxLlRyYWNlQ29udGV4dBJACgdkZXRhaWxzGAwgAygLMikuYXR1bnNlLmV2ZW50cy52MS5BdWRpdEV2ZW50LkRldGFpbHNFbnRyeUIEyPMYARouCgxEZXRhaWxzRW50cnkSCwoDa2V5GAEgASgJEg0KBXZhbHVlGAIgASgJOgI4ASpvCg5Ub29sQ2FsbFN0YXR1cxIgChxUT09MX0NBTExfU1RBVFVTX1VOU1BFQ0lGSUVEEAASHgoaVE9PTF9DQUxMX1NUQVRVU19TVUNDRUVERUQQARIbChdUT09MX0NBTExfU1RBVFVTX0ZBSUxFRBACKogBCg5BdWRpdEFjdG9yVHlwZRIgChxBVURJVF9BQ1RPUl9UWVBFX1VOU1BFQ0lGSUVEEAASGQoVQVVESVRfQUNUT1JfVFlQRV9VU0VSEAESHAoYQVVESVRfQUNUT1JfVFlQRV9TRVJWSUNFEAISGwoXQVVESVRfQUNUT1JfVFlQRV9TWVNURU0QA0JLWklnaXRodWIuY29tL2phbWVzYWRld2FyYS9hdHVuc2UtY29udHJhY3RzL2dlbi9nby9hdHVuc2UvZXZlbnRzL3YxO2V2ZW50c3YxYgZwcm90bzM", [file_atunse_cases_v1_types, file_atunse_core_v1_types, file_google_protobuf_timestamp]);
+  fileDesc("Ch1hdHVuc2UvZXZlbnRzL3YxL2V2ZW50cy5wcm90bxIQYXR1bnNlLmV2ZW50cy52MSKPAQoQQ2FzZVN0YXRlQ2hhbmdlZBIyCg5wcmV2aW91c19zdGF0ZRgBIAEoDjIaLmF0dW5zZS5jYXNlcy52MS5DYXNlU3RhdGUSMQoNY3VycmVudF9zdGF0ZRgCIAEoDjIaLmF0dW5zZS5jYXNlcy52MS5DYXNlU3RhdGUSFAoGcmVhc29uGAMgASgJQgTI8xgBIqMBCg9Ub29sQ2FsbFN0YXJ0ZWQSMAoMdG9vbF9jYWxsX2lkGAEgASgLMhouYXR1bnNlLmNvcmUudjEuVG9vbENhbGxJZBIRCgl0b29sX25hbWUYAiABKAkSGwoNaW5wdXRfc3VtbWFyeRgDIAEoCUIEyPMYARIuCgpzdGFydGVkX2F0GAQgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcCLrAQoQVG9vbENhbGxGaW5pc2hlZBIwCgx0b29sX2NhbGxfaWQYASABKAsyGi5hdHVuc2UuY29yZS52MS5Ub29sQ2FsbElkEjAKBnN0YXR1cxgCIAEoDjIgLmF0dW5zZS5ldmVudHMudjEuVG9vbENhbGxTdGF0dXMSHAoOb3V0cHV0X3N1bW1hcnkYAyABKAlCBMjzGAESJAoFZXJyb3IYBCABKAsyFS5hdHVuc2UuY29yZS52MS5FcnJvchIvCgtmaW5pc2hlZF9hdBgFIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXAiPwoNRXZpZGVuY2VBZGRlZBIuCghldmlkZW5jZRgBIAEoCzIcLmF0dW5zZS5jYXNlcy52MS5FdmlkZW5jZVJlZiJGChJEaWFnbm9zaXNQdWJsaXNoZWQSMAoGcmVwb3J0GAEgASgLMiAuYXR1bnNlLmNhc2VzLnYxLkRpYWdub3Npc1JlcG9ydCJGChRGaXhQcm9wb3NhbFB1Ymxpc2hlZBIuCghwcm9wb3NhbBgBIAEoCzIcLmF0dW5zZS5jYXNlcy52MS5GaXhQcm9wb3NhbCJGChBBcHByb3ZhbFJlY29yZGVkEjIKCGFwcHJvdmFsGAEgASgLMiAuYXR1bnNlLmNhc2VzLnYxLkFwcHJvdmFsQmluZGluZyI6CgtDb3N0VXBkYXRlZBIrCgZ1cGRhdGUYASABKAsyGy5hdHVuc2UuY2FzZXMudjEuQ29zdFVwZGF0ZSI1CgxHcmFudENoYW5nZWQSJQoFZ3JhbnQYASABKAsyFi5hdHVuc2UuY2FzZXMudjEuR3JhbnQilwEKDVNuYXBzaG90VGFrZW4SLwoLc25hcHNob3RfaWQYASABKAsyGi5hdHVuc2UuY29yZS52MS5TbmFwc2hvdElkEicKB3BsYW5faWQYAiABKAsyFi5hdHVuc2UuY29yZS52MS5QbGFuSWQSLAoIdGFrZW5fYXQYAyABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wInkKC1BsYW5BcHBsaWVkEicKB3BsYW5faWQYASABKAsyFi5hdHVuc2UuY29yZS52MS5QbGFuSWQSEQoJcGxhbl9oYXNoGAIgASgJEi4KCmFwcGxpZWRfYXQYAyABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wIpgBChVWZXJpZmljYXRpb25Db21wbGV0ZWQSJwoHcGxhbl9pZBgBIAEoCzIWLmF0dW5zZS5jb3JlLnYxLlBsYW5JZBIOCgZwYXNzZWQYAiABKAgSFQoHc3VtbWFyeRgDIAEoCUIEyPMYARIvCgt2ZXJpZmllZF9hdBgEIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXAiqwEKDFBsYW5SZXN0b3JlZBInCgdwbGFuX2lkGAEgASgLMhYuYXR1bnNlLmNvcmUudjEuUGxhbklkEi8KC3NuYXBzaG90X2lkGAIgASgLMhouYXR1bnNlLmNvcmUudjEuU25hcHNob3RJZBIQCgh2ZXJpZmllZBgDIAEoCBIvCgtyZXN0b3JlZF9hdBgEIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXAiUgoKQ2FzZUNsb3NlZBIVCgdvdXRjb21lGAEgASgJQgTI8xgBEi0KCWNsb3NlZF9hdBgCIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXAiVQoOVXNlcldhaXRsaXN0ZWQSJwoHdXNlcl9pZBgBIAEoCzIWLmF0dW5zZS5jb3JlLnYxLlVzZXJJZBIaChJyZWZlcnJhbF9jb2RlX2hhc2gYAiABKAkihAEKDFVzZXJBZG1pdHRlZBInCgd1c2VyX2lkGAEgASgLMhYuYXR1bnNlLmNvcmUudjEuVXNlcklkEhMKC2FkbWl0dGVkX2J5GAIgASgJEhkKEXJhbmtfYXRfYWRtaXNzaW9uGAMgASgDEhsKE3BvaW50c19hdF9hZG1pc3Npb24YBCABKAMijQEKEFJlZmVycmFsVmVyaWZpZWQSMAoQcmVmZXJyZXJfdXNlcl9pZBgBIAEoCzIWLmF0dW5zZS5jb3JlLnYxLlVzZXJJZBIvCg9yZWZlcmVlX3VzZXJfaWQYAiABKAsyFi5hdHVuc2UuY29yZS52MS5Vc2VySWQSFgoOcG9pbnRzX2F3YXJkZWQYAyABKAMiiwEKDVBvaW50c0NoYW5nZWQSJwoHdXNlcl9pZBgBIAEoCzIWLmF0dW5zZS5jb3JlLnYxLlVzZXJJZBIUCgxkZWx0YV9wb2ludHMYAiABKAMSFQoNYmFsYW5jZV9hZnRlchgDIAEoAxIOCgZzb3VyY2UYBCABKAkSFAoGcmVhc29uGAUgASgJQgTI8xgBImwKE1dhaXRsaXN0TW9kZUNoYW5nZWQSFQoNcHJldmlvdXNfbW9kZRgBIAEoCRIUCgxjdXJyZW50X21vZGUYAiABKAkSEgoKY2hhbmdlZF9ieRgDIAEoCRIUCgZyZWFzb24YBCABKAlCBMjzGAEiwwQKDVBsYXRmb3JtRXZlbnQSFgoOc2NoZW1hX3ZlcnNpb24YASABKA0SKQoIZXZlbnRfaWQYAiABKAsyFy5hdHVuc2UuY29yZS52MS5FdmVudElkEi8KC29jY3VycmVkX2F0GAMgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBI0CgphY3Rvcl90eXBlGAQgASgOMiAuYXR1bnNlLmV2ZW50cy52MS5BdWRpdEFjdG9yVHlwZRIWCghhY3Rvcl9pZBgFIAEoCUIEyPMYARIrCgV0cmFjZRgGIAEoCzIcLmF0dW5zZS5jb3JlLnYxLlRyYWNlQ29udGV4dBI7Cg91c2VyX3dhaXRsaXN0ZWQYCiABKAsyIC5hdHVuc2UuZXZlbnRzLnYxLlVzZXJXYWl0bGlzdGVkSAASNwoNdXNlcl9hZG1pdHRlZBgLIAEoCzIeLmF0dW5zZS5ldmVudHMudjEuVXNlckFkbWl0dGVkSAASPwoRcmVmZXJyYWxfdmVyaWZpZWQYDCABKAsyIi5hdHVuc2UuZXZlbnRzLnYxLlJlZmVycmFsVmVyaWZpZWRIABI5Cg5wb2ludHNfY2hhbmdlZBgNIAEoCzIfLmF0dW5zZS5ldmVudHMudjEuUG9pbnRzQ2hhbmdlZEgAEkYKFXdhaXRsaXN0X21vZGVfY2hhbmdlZBgOIAEoCzIlLmF0dW5zZS5ldmVudHMudjEuV2FpdGxpc3RNb2RlQ2hhbmdlZEgAQgkKB3BheWxvYWQi7AgKCUNhc2VFdmVudBIWCg5zY2hlbWFfdmVyc2lvbhgBIAEoDRIpCghldmVudF9pZBgCIAEoCzIXLmF0dW5zZS5jb3JlLnYxLkV2ZW50SWQSJQoGb3JnX2lkGAMgASgLMhUuYXR1bnNlLmNvcmUudjEuT3JnSWQSJwoHY2FzZV9pZBgEIAEoCzIWLmF0dW5zZS5jb3JlLnYxLkNhc2VJZBIvCgtvY2N1cnJlZF9hdBgFIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASKwoFdHJhY2UYBiABKAsyHC5hdHVuc2UuY29yZS52MS5UcmFjZUNvbnRleHQSOwoNc3RhdGVfY2hhbmdlZBgKIAEoCzIiLmF0dW5zZS5ldmVudHMudjEuQ2FzZVN0YXRlQ2hhbmdlZEgAEj4KEXRvb2xfY2FsbF9zdGFydGVkGAsgASgLMiEuYXR1bnNlLmV2ZW50cy52MS5Ub29sQ2FsbFN0YXJ0ZWRIABJAChJ0b29sX2NhbGxfZmluaXNoZWQYDCABKAsyIi5hdHVuc2UuZXZlbnRzLnYxLlRvb2xDYWxsRmluaXNoZWRIABI5Cg5ldmlkZW5jZV9hZGRlZBgNIAEoCzIfLmF0dW5zZS5ldmVudHMudjEuRXZpZGVuY2VBZGRlZEgAEkMKE2RpYWdub3Npc19wdWJsaXNoZWQYDiABKAsyJC5hdHVuc2UuZXZlbnRzLnYxLkRpYWdub3Npc1B1Ymxpc2hlZEgAEkgKFmZpeF9wcm9wb3NhbF9wdWJsaXNoZWQYDyABKAsyJi5hdHVuc2UuZXZlbnRzLnYxLkZpeFByb3Bvc2FsUHVibGlzaGVkSAASPwoRYXBwcm92YWxfcmVjb3JkZWQYECABKAsyIi5hdHVuc2UuZXZlbnRzLnYxLkFwcHJvdmFsUmVjb3JkZWRIABI1Cgxjb3N0X3VwZGF0ZWQYESABKAsyHS5hdHVuc2UuZXZlbnRzLnYxLkNvc3RVcGRhdGVkSAASNwoNZ3JhbnRfY2hhbmdlZBgSIAEoCzIeLmF0dW5zZS5ldmVudHMudjEuR3JhbnRDaGFuZ2VkSAASOQoOc25hcHNob3RfdGFrZW4YEyABKAsyHy5hdHVuc2UuZXZlbnRzLnYxLlNuYXBzaG90VGFrZW5IABI1CgxwbGFuX2FwcGxpZWQYFCABKAsyHS5hdHVuc2UuZXZlbnRzLnYxLlBsYW5BcHBsaWVkSAASSQoWdmVyaWZpY2F0aW9uX2NvbXBsZXRlZBgVIAEoCzInLmF0dW5zZS5ldmVudHMudjEuVmVyaWZpY2F0aW9uQ29tcGxldGVkSAASNwoNcGxhbl9yZXN0b3JlZBgWIAEoCzIeLmF0dW5zZS5ldmVudHMudjEuUGxhblJlc3RvcmVkSAASMwoLY2FzZV9jbG9zZWQYFyABKAsyHC5hdHVuc2UuZXZlbnRzLnYxLkNhc2VDbG9zZWRIAEIJCgdwYXlsb2FkIpIBChpFbWFpbFZlcmlmaWNhdGlvblJlcXVlc3RlZBIqCgphY2NvdW50X2lkGAEgASgLMhYuYXR1bnNlLmNvcmUudjEuVXNlcklkEhUKB2FkZHJlc3MYAiABKAlCBMjzGAESGAoKYWN0aW9uX3VybBgDIAEoCUIEyPMYARIXCg9leHBpcmVzX21pbnV0ZXMYBCABKAUijgEKFlBhc3N3b3JkUmVzZXRSZXF1ZXN0ZWQSKgoKYWNjb3VudF9pZBgBIAEoCzIWLmF0dW5zZS5jb3JlLnYxLlVzZXJJZBIVCgdhZGRyZXNzGAIgASgJQgTI8xgBEhgKCmFjdGlvbl91cmwYAyABKAlCBMjzGAESFwoPZXhwaXJlc19taW51dGVzGAQgASgFIowBChRFbWFpbENoYW5nZVJlcXVlc3RlZBIqCgphY2NvdW50X2lkGAEgASgLMhYuYXR1bnNlLmNvcmUudjEuVXNlcklkEhUKB2FkZHJlc3MYAiABKAlCBMjzGAESGAoKYWN0aW9uX3VybBgDIAEoCUIEyPMYARIXCg9leHBpcmVzX21pbnV0ZXMYBCABKAUijAEKDUxlZ2FsRG9jdW1lbnQSDAoEdHlwZRgBIAEoCRIPCgd2ZXJzaW9uGAIgASgJEg0KBXRpdGxlGAMgASgJEgsKA3VybBgEIAEoCRIOCgZzaGEyNTYYBSABKAkSMAoMZWZmZWN0aXZlX2F0GAYgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcCI1Cg9EZWxpdmVyeUNoYW5uZWwSDwoHY2hhbm5lbBgBIAEoCRIRCgltYW5kYXRvcnkYAiABKAgi3QEKFExlZ2FsRG9jdW1lbnRVcGRhdGVkEioKCmFjY291bnRfaWQYASABKAsyFi5hdHVuc2UuY29yZS52MS5Vc2VySWQSFQoHYWRkcmVzcxgCIAEoCUIEyPMYARIRCgltYW5kYXRvcnkYAyABKAgSPAoRZGVsaXZlcnlfY2hhbm5lbHMYBCADKAsyIS5hdHVuc2UuZXZlbnRzLnYxLkRlbGl2ZXJ5Q2hhbm5lbBIxCghkb2N1bWVudBgFIAEoCzIfLmF0dW5zZS5ldmVudHMudjEuTGVnYWxEb2N1bWVudCKABQoJQXV0aEV2ZW50EhYKDnNjaGVtYV92ZXJzaW9uGAEgASgNEikKCGV2ZW50X2lkGAIgASgLMhcuYXR1bnNlLmNvcmUudjEuRXZlbnRJZBIvCgtvY2N1cnJlZF9hdBgDIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASMwoKYWN0b3JfdHlwZRgEIAEoDjIfLmF0dW5zZS5ldmVudHMudjEuQXV0aEFjdG9yVHlwZRIWCghhY3Rvcl9pZBgFIAEoCUIEyPMYARISCgpyZXF1ZXN0X2lkGAYgASgJEi4KCmV4cGlyZXNfYXQYByABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEisKBXRyYWNlGAggASgLMhwuYXR1bnNlLmNvcmUudjEuVHJhY2VDb250ZXh0ElQKHGVtYWlsX3ZlcmlmaWNhdGlvbl9yZXF1ZXN0ZWQYCiABKAsyLC5hdHVuc2UuZXZlbnRzLnYxLkVtYWlsVmVyaWZpY2F0aW9uUmVxdWVzdGVkSAASTAoYcGFzc3dvcmRfcmVzZXRfcmVxdWVzdGVkGAsgASgLMiguYXR1bnNlLmV2ZW50cy52MS5QYXNzd29yZFJlc2V0UmVxdWVzdGVkSAASSAoWZW1haWxfY2hhbmdlX3JlcXVlc3RlZBgMIAEoCzImLmF0dW5zZS5ldmVudHMudjEuRW1haWxDaGFuZ2VSZXF1ZXN0ZWRIABJIChZsZWdhbF9kb2N1bWVudF91cGRhdGVkGA0gASgLMiYuYXR1bnNlLmV2ZW50cy52MS5MZWdhbERvY3VtZW50VXBkYXRlZEgAQgkKB3BheWxvYWQi/wMKCkF1ZGl0RXZlbnQSFgoOc2NoZW1hX3ZlcnNpb24YASABKA0SKQoIZXZlbnRfaWQYAiABKAsyFy5hdHVuc2UuY29yZS52MS5FdmVudElkEiUKBm9yZ19pZBgDIAEoCzIVLmF0dW5zZS5jb3JlLnYxLk9yZ0lkEi8KC29jY3VycmVkX2F0GAQgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBI0CgphY3Rvcl90eXBlGAUgASgOMiAuYXR1bnNlLmV2ZW50cy52MS5BdWRpdEFjdG9yVHlwZRIWCghhY3Rvcl9pZBgGIAEoCUIEyPMYARIOCgZhY3Rpb24YByABKAkSFQoNcmVzb3VyY2VfdHlwZRgIIAEoCRIZCgtyZXNvdXJjZV9pZBgJIAEoCUIEyPMYARIVCgdvdXRjb21lGAogASgJQgTI8xgBEisKBXRyYWNlGAsgASgLMhwuYXR1bnNlLmNvcmUudjEuVHJhY2VDb250ZXh0EkAKB2RldGFpbHMYDCADKAsyKS5hdHVuc2UuZXZlbnRzLnYxLkF1ZGl0RXZlbnQuRGV0YWlsc0VudHJ5QgTI8xgBEhAKCHNlcXVlbmNlGA0gASgDGi4KDERldGFpbHNFbnRyeRILCgNrZXkYASABKAkSDQoFdmFsdWUYAiABKAk6AjgBKm8KDlRvb2xDYWxsU3RhdHVzEiAKHFRPT0xfQ0FMTF9TVEFUVVNfVU5TUEVDSUZJRUQQABIeChpUT09MX0NBTExfU1RBVFVTX1NVQ0NFRURFRBABEhsKF1RPT0xfQ0FMTF9TVEFUVVNfRkFJTEVEEAIqiAEKDkF1ZGl0QWN0b3JUeXBlEiAKHEFVRElUX0FDVE9SX1RZUEVfVU5TUEVDSUZJRUQQABIZChVBVURJVF9BQ1RPUl9UWVBFX1VTRVIQARIcChhBVURJVF9BQ1RPUl9UWVBFX1NFUlZJQ0UQAhIbChdBVURJVF9BQ1RPUl9UWVBFX1NZU1RFTRADKmUKDUF1dGhBY3RvclR5cGUSHwobQVVUSF9BQ1RPUl9UWVBFX1VOU1BFQ0lGSUVEEAASGAoUQVVUSF9BQ1RPUl9UWVBFX1VTRVIQARIZChVBVVRIX0FDVE9SX1RZUEVfU1RBRkYQAkIsWiphdHVuc2UtY29udHJhY3RzL2F0dW5zZS9ldmVudHMvdjE7ZXZlbnRzdjFiBnByb3RvMw", [file_atunse_cases_v1_types, file_atunse_core_v1_types, file_google_protobuf_timestamp]);
 
 /**
  * @generated from message atunse.events.v1.CaseStateChanged
@@ -357,6 +357,241 @@ export const CaseClosedSchema: GenMessage<CaseClosed> = /*@__PURE__*/
   messageDesc(file_atunse_events_v1_events, 13);
 
 /**
+ * Waitlist lifecycle events. These are platform events, not case events, so
+ * they ride PlatformEvent rather than CaseEvent.
+ *
+ * @generated from message atunse.events.v1.UserWaitlisted
+ */
+export type UserWaitlisted = Message<"atunse.events.v1.UserWaitlisted"> & {
+  /**
+   * @generated from field: atunse.core.v1.UserId user_id = 1;
+   */
+  userId?: UserId;
+
+  /**
+   * Referral attribution is recorded by hash/opaque id, never the raw email.
+   *
+   * @generated from field: string referral_code_hash = 2;
+   */
+  referralCodeHash: string;
+};
+
+/**
+ * Describes the message atunse.events.v1.UserWaitlisted.
+ * Use `create(UserWaitlistedSchema)` to create a new message.
+ */
+export const UserWaitlistedSchema: GenMessage<UserWaitlisted> = /*@__PURE__*/
+  messageDesc(file_atunse_events_v1_events, 14);
+
+/**
+ * @generated from message atunse.events.v1.UserAdmitted
+ */
+export type UserAdmitted = Message<"atunse.events.v1.UserAdmitted"> & {
+  /**
+   * @generated from field: atunse.core.v1.UserId user_id = 1;
+   */
+  userId?: UserId;
+
+  /**
+   * @generated from field: string admitted_by = 2;
+   */
+  admittedBy: string;
+
+  /**
+   * @generated from field: int64 rank_at_admission = 3;
+   */
+  rankAtAdmission: bigint;
+
+  /**
+   * @generated from field: int64 points_at_admission = 4;
+   */
+  pointsAtAdmission: bigint;
+};
+
+/**
+ * Describes the message atunse.events.v1.UserAdmitted.
+ * Use `create(UserAdmittedSchema)` to create a new message.
+ */
+export const UserAdmittedSchema: GenMessage<UserAdmitted> = /*@__PURE__*/
+  messageDesc(file_atunse_events_v1_events, 15);
+
+/**
+ * @generated from message atunse.events.v1.ReferralVerified
+ */
+export type ReferralVerified = Message<"atunse.events.v1.ReferralVerified"> & {
+  /**
+   * @generated from field: atunse.core.v1.UserId referrer_user_id = 1;
+   */
+  referrerUserId?: UserId;
+
+  /**
+   * @generated from field: atunse.core.v1.UserId referee_user_id = 2;
+   */
+  refereeUserId?: UserId;
+
+  /**
+   * @generated from field: int64 points_awarded = 3;
+   */
+  pointsAwarded: bigint;
+};
+
+/**
+ * Describes the message atunse.events.v1.ReferralVerified.
+ * Use `create(ReferralVerifiedSchema)` to create a new message.
+ */
+export const ReferralVerifiedSchema: GenMessage<ReferralVerified> = /*@__PURE__*/
+  messageDesc(file_atunse_events_v1_events, 16);
+
+/**
+ * @generated from message atunse.events.v1.PointsChanged
+ */
+export type PointsChanged = Message<"atunse.events.v1.PointsChanged"> & {
+  /**
+   * @generated from field: atunse.core.v1.UserId user_id = 1;
+   */
+  userId?: UserId;
+
+  /**
+   * @generated from field: int64 delta_points = 2;
+   */
+  deltaPoints: bigint;
+
+  /**
+   * @generated from field: int64 balance_after = 3;
+   */
+  balanceAfter: bigint;
+
+  /**
+   * @generated from field: string source = 4;
+   */
+  source: string;
+
+  /**
+   * @generated from field: string reason = 5;
+   */
+  reason: string;
+};
+
+/**
+ * Describes the message atunse.events.v1.PointsChanged.
+ * Use `create(PointsChangedSchema)` to create a new message.
+ */
+export const PointsChangedSchema: GenMessage<PointsChanged> = /*@__PURE__*/
+  messageDesc(file_atunse_events_v1_events, 17);
+
+/**
+ * @generated from message atunse.events.v1.WaitlistModeChanged
+ */
+export type WaitlistModeChanged = Message<"atunse.events.v1.WaitlistModeChanged"> & {
+  /**
+   * @generated from field: string previous_mode = 1;
+   */
+  previousMode: string;
+
+  /**
+   * @generated from field: string current_mode = 2;
+   */
+  currentMode: string;
+
+  /**
+   * @generated from field: string changed_by = 3;
+   */
+  changedBy: string;
+
+  /**
+   * @generated from field: string reason = 4;
+   */
+  reason: string;
+};
+
+/**
+ * Describes the message atunse.events.v1.WaitlistModeChanged.
+ * Use `create(WaitlistModeChangedSchema)` to create a new message.
+ */
+export const WaitlistModeChangedSchema: GenMessage<WaitlistModeChanged> = /*@__PURE__*/
+  messageDesc(file_atunse_events_v1_events, 18);
+
+/**
+ * PlatformEvent carries non-case platform lifecycle events. org_id is absent:
+ * waitlist events are user-scoped until admission creates org context.
+ *
+ * @generated from message atunse.events.v1.PlatformEvent
+ */
+export type PlatformEvent = Message<"atunse.events.v1.PlatformEvent"> & {
+  /**
+   * @generated from field: uint32 schema_version = 1;
+   */
+  schemaVersion: number;
+
+  /**
+   * @generated from field: atunse.core.v1.EventId event_id = 2;
+   */
+  eventId?: EventId;
+
+  /**
+   * @generated from field: google.protobuf.Timestamp occurred_at = 3;
+   */
+  occurredAt?: Timestamp;
+
+  /**
+   * @generated from field: atunse.events.v1.AuditActorType actor_type = 4;
+   */
+  actorType: AuditActorType;
+
+  /**
+   * @generated from field: string actor_id = 5;
+   */
+  actorId: string;
+
+  /**
+   * @generated from field: atunse.core.v1.TraceContext trace = 6;
+   */
+  trace?: TraceContext;
+
+  /**
+   * @generated from oneof atunse.events.v1.PlatformEvent.payload
+   */
+  payload: {
+    /**
+     * @generated from field: atunse.events.v1.UserWaitlisted user_waitlisted = 10;
+     */
+    value: UserWaitlisted;
+    case: "userWaitlisted";
+  } | {
+    /**
+     * @generated from field: atunse.events.v1.UserAdmitted user_admitted = 11;
+     */
+    value: UserAdmitted;
+    case: "userAdmitted";
+  } | {
+    /**
+     * @generated from field: atunse.events.v1.ReferralVerified referral_verified = 12;
+     */
+    value: ReferralVerified;
+    case: "referralVerified";
+  } | {
+    /**
+     * @generated from field: atunse.events.v1.PointsChanged points_changed = 13;
+     */
+    value: PointsChanged;
+    case: "pointsChanged";
+  } | {
+    /**
+     * @generated from field: atunse.events.v1.WaitlistModeChanged waitlist_mode_changed = 14;
+     */
+    value: WaitlistModeChanged;
+    case: "waitlistModeChanged";
+  } | { case: undefined; value?: undefined };
+};
+
+/**
+ * Describes the message atunse.events.v1.PlatformEvent.
+ * Use `create(PlatformEventSchema)` to create a new message.
+ */
+export const PlatformEventSchema: GenMessage<PlatformEvent> = /*@__PURE__*/
+  messageDesc(file_atunse_events_v1_events, 19);
+
+/**
  * @generated from message atunse.events.v1.CaseEvent
  */
 export type CaseEvent = Message<"atunse.events.v1.CaseEvent"> & {
@@ -485,7 +720,289 @@ export type CaseEvent = Message<"atunse.events.v1.CaseEvent"> & {
  * Use `create(CaseEventSchema)` to create a new message.
  */
 export const CaseEventSchema: GenMessage<CaseEvent> = /*@__PURE__*/
-  messageDesc(file_atunse_events_v1_events, 14);
+  messageDesc(file_atunse_events_v1_events, 20);
+
+/**
+ * Auth events for notification delivery
+ *
+ * @generated from message atunse.events.v1.EmailVerificationRequested
+ */
+export type EmailVerificationRequested = Message<"atunse.events.v1.EmailVerificationRequested"> & {
+  /**
+   * @generated from field: atunse.core.v1.UserId account_id = 1;
+   */
+  accountId?: UserId;
+
+  /**
+   * @generated from field: string address = 2;
+   */
+  address: string;
+
+  /**
+   * @generated from field: string action_url = 3;
+   */
+  actionUrl: string;
+
+  /**
+   * @generated from field: int32 expires_minutes = 4;
+   */
+  expiresMinutes: number;
+};
+
+/**
+ * Describes the message atunse.events.v1.EmailVerificationRequested.
+ * Use `create(EmailVerificationRequestedSchema)` to create a new message.
+ */
+export const EmailVerificationRequestedSchema: GenMessage<EmailVerificationRequested> = /*@__PURE__*/
+  messageDesc(file_atunse_events_v1_events, 21);
+
+/**
+ * @generated from message atunse.events.v1.PasswordResetRequested
+ */
+export type PasswordResetRequested = Message<"atunse.events.v1.PasswordResetRequested"> & {
+  /**
+   * @generated from field: atunse.core.v1.UserId account_id = 1;
+   */
+  accountId?: UserId;
+
+  /**
+   * @generated from field: string address = 2;
+   */
+  address: string;
+
+  /**
+   * @generated from field: string action_url = 3;
+   */
+  actionUrl: string;
+
+  /**
+   * @generated from field: int32 expires_minutes = 4;
+   */
+  expiresMinutes: number;
+};
+
+/**
+ * Describes the message atunse.events.v1.PasswordResetRequested.
+ * Use `create(PasswordResetRequestedSchema)` to create a new message.
+ */
+export const PasswordResetRequestedSchema: GenMessage<PasswordResetRequested> = /*@__PURE__*/
+  messageDesc(file_atunse_events_v1_events, 22);
+
+/**
+ * @generated from message atunse.events.v1.EmailChangeRequested
+ */
+export type EmailChangeRequested = Message<"atunse.events.v1.EmailChangeRequested"> & {
+  /**
+   * @generated from field: atunse.core.v1.UserId account_id = 1;
+   */
+  accountId?: UserId;
+
+  /**
+   * @generated from field: string address = 2;
+   */
+  address: string;
+
+  /**
+   * @generated from field: string action_url = 3;
+   */
+  actionUrl: string;
+
+  /**
+   * @generated from field: int32 expires_minutes = 4;
+   */
+  expiresMinutes: number;
+};
+
+/**
+ * Describes the message atunse.events.v1.EmailChangeRequested.
+ * Use `create(EmailChangeRequestedSchema)` to create a new message.
+ */
+export const EmailChangeRequestedSchema: GenMessage<EmailChangeRequested> = /*@__PURE__*/
+  messageDesc(file_atunse_events_v1_events, 23);
+
+/**
+ * @generated from message atunse.events.v1.LegalDocument
+ */
+export type LegalDocument = Message<"atunse.events.v1.LegalDocument"> & {
+  /**
+   * @generated from field: string type = 1;
+   */
+  type: string;
+
+  /**
+   * @generated from field: string version = 2;
+   */
+  version: string;
+
+  /**
+   * @generated from field: string title = 3;
+   */
+  title: string;
+
+  /**
+   * @generated from field: string url = 4;
+   */
+  url: string;
+
+  /**
+   * @generated from field: string sha256 = 5;
+   */
+  sha256: string;
+
+  /**
+   * @generated from field: google.protobuf.Timestamp effective_at = 6;
+   */
+  effectiveAt?: Timestamp;
+};
+
+/**
+ * Describes the message atunse.events.v1.LegalDocument.
+ * Use `create(LegalDocumentSchema)` to create a new message.
+ */
+export const LegalDocumentSchema: GenMessage<LegalDocument> = /*@__PURE__*/
+  messageDesc(file_atunse_events_v1_events, 24);
+
+/**
+ * @generated from message atunse.events.v1.DeliveryChannel
+ */
+export type DeliveryChannel = Message<"atunse.events.v1.DeliveryChannel"> & {
+  /**
+   * "email", "in_app", "push"
+   *
+   * @generated from field: string channel = 1;
+   */
+  channel: string;
+
+  /**
+   * @generated from field: bool mandatory = 2;
+   */
+  mandatory: boolean;
+};
+
+/**
+ * Describes the message atunse.events.v1.DeliveryChannel.
+ * Use `create(DeliveryChannelSchema)` to create a new message.
+ */
+export const DeliveryChannelSchema: GenMessage<DeliveryChannel> = /*@__PURE__*/
+  messageDesc(file_atunse_events_v1_events, 25);
+
+/**
+ * @generated from message atunse.events.v1.LegalDocumentUpdated
+ */
+export type LegalDocumentUpdated = Message<"atunse.events.v1.LegalDocumentUpdated"> & {
+  /**
+   * @generated from field: atunse.core.v1.UserId account_id = 1;
+   */
+  accountId?: UserId;
+
+  /**
+   * @generated from field: string address = 2;
+   */
+  address: string;
+
+  /**
+   * @generated from field: bool mandatory = 3;
+   */
+  mandatory: boolean;
+
+  /**
+   * @generated from field: repeated atunse.events.v1.DeliveryChannel delivery_channels = 4;
+   */
+  deliveryChannels: DeliveryChannel[];
+
+  /**
+   * @generated from field: atunse.events.v1.LegalDocument document = 5;
+   */
+  document?: LegalDocument;
+};
+
+/**
+ * Describes the message atunse.events.v1.LegalDocumentUpdated.
+ * Use `create(LegalDocumentUpdatedSchema)` to create a new message.
+ */
+export const LegalDocumentUpdatedSchema: GenMessage<LegalDocumentUpdated> = /*@__PURE__*/
+  messageDesc(file_atunse_events_v1_events, 26);
+
+/**
+ * @generated from message atunse.events.v1.AuthEvent
+ */
+export type AuthEvent = Message<"atunse.events.v1.AuthEvent"> & {
+  /**
+   * @generated from field: uint32 schema_version = 1;
+   */
+  schemaVersion: number;
+
+  /**
+   * @generated from field: atunse.core.v1.EventId event_id = 2;
+   */
+  eventId?: EventId;
+
+  /**
+   * @generated from field: google.protobuf.Timestamp occurred_at = 3;
+   */
+  occurredAt?: Timestamp;
+
+  /**
+   * @generated from field: atunse.events.v1.AuthActorType actor_type = 4;
+   */
+  actorType: AuthActorType;
+
+  /**
+   * @generated from field: string actor_id = 5;
+   */
+  actorId: string;
+
+  /**
+   * @generated from field: string request_id = 6;
+   */
+  requestId: string;
+
+  /**
+   * @generated from field: google.protobuf.Timestamp expires_at = 7;
+   */
+  expiresAt?: Timestamp;
+
+  /**
+   * @generated from field: atunse.core.v1.TraceContext trace = 8;
+   */
+  trace?: TraceContext;
+
+  /**
+   * @generated from oneof atunse.events.v1.AuthEvent.payload
+   */
+  payload: {
+    /**
+     * @generated from field: atunse.events.v1.EmailVerificationRequested email_verification_requested = 10;
+     */
+    value: EmailVerificationRequested;
+    case: "emailVerificationRequested";
+  } | {
+    /**
+     * @generated from field: atunse.events.v1.PasswordResetRequested password_reset_requested = 11;
+     */
+    value: PasswordResetRequested;
+    case: "passwordResetRequested";
+  } | {
+    /**
+     * @generated from field: atunse.events.v1.EmailChangeRequested email_change_requested = 12;
+     */
+    value: EmailChangeRequested;
+    case: "emailChangeRequested";
+  } | {
+    /**
+     * @generated from field: atunse.events.v1.LegalDocumentUpdated legal_document_updated = 13;
+     */
+    value: LegalDocumentUpdated;
+    case: "legalDocumentUpdated";
+  } | { case: undefined; value?: undefined };
+};
+
+/**
+ * Describes the message atunse.events.v1.AuthEvent.
+ * Use `create(AuthEventSchema)` to create a new message.
+ */
+export const AuthEventSchema: GenMessage<AuthEvent> = /*@__PURE__*/
+  messageDesc(file_atunse_events_v1_events, 27);
 
 /**
  * @generated from message atunse.events.v1.AuditEvent
@@ -550,6 +1067,13 @@ export type AuditEvent = Message<"atunse.events.v1.AuditEvent"> & {
    * @generated from field: map<string, string> details = 12;
    */
   details: { [key: string]: string };
+
+  /**
+   * Server-assigned per-audit chain position, not part of the canonical event payload.
+   *
+   * @generated from field: int64 sequence = 13;
+   */
+  sequence: bigint;
 };
 
 /**
@@ -557,7 +1081,7 @@ export type AuditEvent = Message<"atunse.events.v1.AuditEvent"> & {
  * Use `create(AuditEventSchema)` to create a new message.
  */
 export const AuditEventSchema: GenMessage<AuditEvent> = /*@__PURE__*/
-  messageDesc(file_atunse_events_v1_events, 15);
+  messageDesc(file_atunse_events_v1_events, 28);
 
 /**
  * @generated from enum atunse.events.v1.ToolCallStatus
@@ -615,4 +1139,30 @@ export enum AuditActorType {
  */
 export const AuditActorTypeSchema: GenEnum<AuditActorType> = /*@__PURE__*/
   enumDesc(file_atunse_events_v1_events, 1);
+
+/**
+ * @generated from enum atunse.events.v1.AuthActorType
+ */
+export enum AuthActorType {
+  /**
+   * @generated from enum value: AUTH_ACTOR_TYPE_UNSPECIFIED = 0;
+   */
+  UNSPECIFIED = 0,
+
+  /**
+   * @generated from enum value: AUTH_ACTOR_TYPE_USER = 1;
+   */
+  USER = 1,
+
+  /**
+   * @generated from enum value: AUTH_ACTOR_TYPE_STAFF = 2;
+   */
+  STAFF = 2,
+}
+
+/**
+ * Describes the enum atunse.events.v1.AuthActorType.
+ */
+export const AuthActorTypeSchema: GenEnum<AuthActorType> = /*@__PURE__*/
+  enumDesc(file_atunse_events_v1_events, 2);
 
