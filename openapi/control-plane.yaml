@@ -606,9 +606,12 @@ components:
   schemas:
     Project:
       type: object
-      required: [projectId, name, hostname, createdAt]
+      required: [projectId, orgId, name, hostname, createdAt]
       properties:
         projectId:
+          type: string
+          format: uuid
+        orgId:
           type: string
           format: uuid
         name:

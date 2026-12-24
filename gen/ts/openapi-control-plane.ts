@@ -309,6 +309,8 @@ export interface components {
         Project: {
             /** Format: uuid */
             projectId: string;
+            /** Format: uuid */
+            orgId: string;
             name: string;
             hostname: string;
             /** Format: date-time */
