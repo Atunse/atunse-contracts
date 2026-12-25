@@ -172,6 +172,37 @@ paths:
   /v1/cases/{caseId}/messages:
     parameters:
       - $ref: "#/components/parameters/CaseId"
+    get:
+      operationId: listCaseMessages
+      x-authorization:
+        permissionKey: case:read
+        resourceType: case
+        resourceId: path.caseId
+        tokenContext: organization_access_token
+      tags: [Cases]
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: cursor
+          in: query
+          schema:
+            type: string
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 100
+      responses:
+        "200":
+          description: Recent case messages scoped to the authenticated organization.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CaseMessageList"
+        default:
+          $ref: "#/components/responses/Error"
     post:
       operationId: sendCaseMessage
       x-authorization:
@@ -659,6 +690,41 @@ components:
               type: integer
               format: int64
               minimum: 0
+    CaseMessage:
+      type: object
+      required: [messageId, caseId, author, kind, text, createdAt]
+      properties:
+        messageId:
+          type: string
+          format: uuid
+        caseId:
+          type: string
+          format: uuid
+        author:
+          type: string
+          enum: [user, agent, system]
+        kind:
+          type: string
+          enum: [text, card]
+        text:
+          type: string
+          maxLength: 10000
+          x-sensitive: true
+        createdAt:
+          type: string
+          format: date-time
+      additionalProperties: false
+    CaseMessageList:
+      type: object
+      required: [messages, pageInfo]
+      properties:
+        messages:
+          type: array
+          items:
+            $ref: "#/components/schemas/CaseMessage"
+        pageInfo:
+          $ref: "./common.yaml#/components/schemas/PageInfo"
+      additionalProperties: false
     CreateCaseRequest:
       type: object
       required: [message]

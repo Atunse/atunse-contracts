@@ -63,7 +63,7 @@ export interface paths {
             };
             cookie?: never;
         };
-        get?: never;
+        get: operations["listCaseMessages"];
         put?: never;
         post: operations["sendCaseMessage"];
         delete?: never;
@@ -336,6 +336,23 @@ export interface components {
             /** Format: int64 */
             lastEventSequence?: number;
         };
+        CaseMessage: {
+            /** Format: uuid */
+            messageId: string;
+            /** Format: uuid */
+            caseId: string;
+            /** @enum {string} */
+            author: "user" | "agent" | "system";
+            /** @enum {string} */
+            kind: "text" | "card";
+            text: string;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        CaseMessageList: {
+            messages: components["schemas"]["CaseMessage"][];
+            pageInfo: components["schemas"]["PageInfo"];
+        };
         CreateCaseRequest: {
             message: string;
             /** Format: uuid */
@@ -589,6 +606,32 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CaseDetail"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    listCaseMessages: {
+        parameters: {
+            query?: {
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                caseId: components["parameters"]["CaseId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Recent case messages scoped to the authenticated organization. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CaseMessageList"];
                 };
             };
             default: components["responses"]["Error"];

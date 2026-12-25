@@ -127,6 +127,7 @@ mutating it.
 | `listCases` | `case:read` | authenticated organization | organization access token |
 | `createCase` | `case:create` | authenticated organization | organization access token |
 | `getCase` | `case:read` | path `caseId` | organization access token |
+| `listCaseMessages` | `case:read` | path `caseId` | organization access token |
 | `sendCaseMessage` | `case:message:send` | path `caseId` | organization access token |
 | `createTaskQuote` | `case:quote:create` | path `caseId` | organization access token |
 | `startTask` | `case:task:start` | path `caseId` | organization access token |
