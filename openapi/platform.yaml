@@ -76,6 +76,16 @@ paths:
                   type: string
                   format: password
                   x-sensitive: true
+                deviceCredential:
+                  type: string
+                  minLength: 64
+                  maxLength: 64
+                  pattern: "^[a-f0-9]{64}$"
+                  x-sensitive: true
+                  description: >
+                    Random browser-held credential used only to recognize this
+                    device. It does not replace the password or act as a
+                    second factor.
               additionalProperties: false
       responses:
         "200":
@@ -549,7 +559,7 @@ paths:
       description: Accepts either user-scoped or organization-scoped tokens and lists only the token subject's sessions.
       responses:
         "200":
-          description: Active sessions for the authenticated user.
+          description: Current active sessions for the authenticated user. Expired or revoked sessions are not reported as active.
           content:
             application/json:
               schema:
@@ -579,6 +589,128 @@ paths:
       responses:
         "204":
           description: Session revoked.
+        default:
+          $ref: "#/components/responses/Error"
+  /v1/me/devices:
+    get:
+      operationId: listDevices
+      tags: [Account]
+      security:
+        - BearerAuth: []
+      description: >
+        Lists the authenticated user's recognized devices, including active,
+        pending-approval, and blocked devices. IP addresses and user-agent data
+        are sensitive personal information and are returned only to the
+        authenticated account owner.
+      responses:
+        "200":
+          description: Known devices and current device-approval policy.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [requireApprovedDevices, devices]
+                properties:
+                  requireApprovedDevices:
+                    type: boolean
+                  devices:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Device"
+        default:
+          $ref: "#/components/responses/Error"
+  /v1/me/devices/{deviceId}:
+    patch:
+      operationId: updateDevice
+      tags: [Account]
+      security:
+        - BearerAuth: []
+      description: >
+        Owner-scoped device approval/block and display-name update. Blocking a
+        device revokes its Auth sessions, and Auth rejects tokens associated
+        with the blocked device. Services that validate only the signed access
+        token may continue to accept an already-issued token until it expires.
+        Approving a pending device permits its existing browser credential to
+        sign in.
+      parameters:
+        - name: deviceId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                allowed:
+                  type: boolean
+                  description: True approves the device; false blocks it and revokes its active sessions.
+                deviceName:
+                  type: string
+                  minLength: 1
+                  maxLength: 80
+              additionalProperties: false
+              minProperties: 1
+      responses:
+        "200":
+          description: Updated device.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Device"
+        default:
+          $ref: "#/components/responses/Error"
+  /v1/me/device-policy:
+    get:
+      operationId: getDevicePolicy
+      tags: [Account]
+      security:
+        - BearerAuth: []
+      responses:
+        "200":
+          description: Device approval policy for the authenticated account.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [requireApprovedDevices]
+                properties:
+                  requireApprovedDevices:
+                    type: boolean
+        default:
+          $ref: "#/components/responses/Error"
+    patch:
+      operationId: updateDevicePolicy
+      tags: [Account]
+      security:
+        - BearerAuth: []
+      description: When enabled, previously unseen device credentials must be approved by an already signed-in device before sign-in succeeds.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [requireApprovedDevices]
+              properties:
+                requireApprovedDevices:
+                  type: boolean
+              additionalProperties: false
+      responses:
+        "200":
+          description: Updated device approval policy.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [requireApprovedDevices]
+                properties:
+                  requireApprovedDevices:
+                    type: boolean
         default:
           $ref: "#/components/responses/Error"
   /v1/organizations:
@@ -1324,7 +1456,8 @@ components:
       additionalProperties: false
     Session:
       type: object
-      required: [sessionId, createdAt, current]
+      required:
+        [sessionId, deviceId, deviceName, createdAt, lastSeenAt, expiresAt, userAgent, ipAddress, current]
       properties:
         sessionId:
           type: string
@@ -1335,12 +1468,54 @@ components:
         lastSeenAt:
           type: string
           format: date-time
+        expiresAt:
+          type: string
+          format: date-time
         current:
           type: boolean
         userAgent:
           type: string
+        deviceId:
+          type: string
+          format: uuid
+          nullable: true
+        deviceName:
+          type: string
+        ipAddress:
+          type: string
+          nullable: true
         approximateLocation:
           type: string
+      additionalProperties: false
+    Device:
+      type: object
+      required:
+        [deviceId, deviceName, status, userAgent, ipAddress, firstSeenAt, lastSeenAt, activeSessions]
+      properties:
+        deviceId:
+          type: string
+          format: uuid
+        deviceName:
+          type: string
+        status:
+          type: string
+          enum: [allowed, pending, blocked]
+        userAgent:
+          type: string
+        ipAddress:
+          type: string
+          nullable: true
+        firstSeenAt:
+          type: string
+          format: date-time
+        lastSeenAt:
+          type: string
+          format: date-time
+        activeSessions:
+          type: integer
+          minimum: 0
+        current:
+          type: boolean
       additionalProperties: false
     Organization:
       type: object

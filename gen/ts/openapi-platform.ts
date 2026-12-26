@@ -321,6 +321,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/me/devices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Lists the authenticated user's recognized devices, including active, pending-approval, and blocked devices. IP addresses and user-agent data are sensitive personal information and are returned only to the authenticated account owner. */
+        get: operations["listDevices"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/me/devices/{deviceId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** @description Owner-scoped device approval/block and display-name update. Blocking a device revokes its Auth sessions, and Auth rejects tokens associated with the blocked device. Services that validate only the signed access token may continue to accept an already-issued token until it expires. Approving a pending device permits its existing browser credential to sign in. */
+        patch: operations["updateDevice"];
+        trace?: never;
+    };
+    "/v1/me/device-policy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getDevicePolicy"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** @description When enabled, previously unseen device credentials must be approved by an already signed-in device before sign-in succeeds. */
+        patch: operations["updateDevicePolicy"];
+        trace?: never;
+    };
     "/v1/organizations": {
         parameters: {
             query?: never;
@@ -715,10 +766,31 @@ export interface components {
             /** Format: date-time */
             createdAt: string;
             /** Format: date-time */
-            lastSeenAt?: string;
+            lastSeenAt: string;
+            /** Format: date-time */
+            expiresAt: string;
             current: boolean;
-            userAgent?: string;
+            userAgent: string;
+            /** Format: uuid */
+            deviceId: string | null;
+            deviceName: string;
+            ipAddress: string | null;
             approximateLocation?: string;
+        };
+        Device: {
+            /** Format: uuid */
+            deviceId: string;
+            deviceName: string;
+            /** @enum {string} */
+            status: "allowed" | "pending" | "blocked";
+            userAgent: string;
+            ipAddress: string | null;
+            /** Format: date-time */
+            firstSeenAt: string;
+            /** Format: date-time */
+            lastSeenAt: string;
+            activeSessions: number;
+            current?: boolean;
         };
         Organization: {
             /** Format: uuid */
@@ -963,6 +1035,8 @@ export interface operations {
                     email: string;
                     /** Format: password */
                     password: string;
+                    /** @description Random browser-held credential used only to recognize this device. It does not replace the password or act as a second factor. */
+                    deviceCredential?: string;
                 };
             };
         };
@@ -1463,7 +1537,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Active sessions for the authenticated user. */
+            /** @description Current active sessions for the authenticated user. Expired or revoked sessions are not reported as active. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -1494,6 +1568,113 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    listDevices: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Known devices and current device-approval policy. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        requireApprovedDevices: boolean;
+                        devices: components["schemas"]["Device"][];
+                    };
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    updateDevice: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                deviceId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @description True approves the device; false blocks it and revokes its active sessions. */
+                    allowed?: boolean;
+                    deviceName?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Updated device. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Device"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    getDevicePolicy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Device approval policy for the authenticated account. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        requireApprovedDevices: boolean;
+                    };
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    updateDevicePolicy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    requireApprovedDevices: boolean;
+                };
+            };
+        };
+        responses: {
+            /** @description Updated device approval policy. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        requireApprovedDevices: boolean;
+                    };
+                };
             };
             default: components["responses"]["Error"];
         };
